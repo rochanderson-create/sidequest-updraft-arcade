@@ -26,6 +26,13 @@ dialog{width:min(640px,94vw);max-height:88svh;overflow:auto;box-shadow:0 20px 80
 @media(max-height:530px) and (orientation:landscape){header{height:40px}.strip{height:24px}#stage{min-height:185px;height:57svh}.lobby h1{font-size:37px;margin:6px 0}.primary{padding:10px 16px}.routes{flex-direction:row-reverse}.foot{margin-top:5px}.touch button{height:38px}}
 #redeemForm{display:flex;gap:8px;flex-wrap:wrap}#redeemForm label{width:100%;color:#bbb;font-size:13px}#codeInput{min-width:100px;flex:1;padding:11px;background:#141418;border:1px solid #59595c;border-radius:6px;color:white;font:14px var(--mono)}.tabs{overflow-x:auto}.tabs button{white-space:nowrap}.routelist{min-width:0}
 #sfxToggle{font:12px var(--mono);padding:8px;border:1px solid var(--line);border-radius:5px;white-space:nowrap}#sfxToggle[aria-pressed="true"]{color:#ffc5a7}#sfxToggle:hover{background:#343438}
+.lobby{max-width:82%}.lobby h1{font-weight:850;letter-spacing:-.085em;margin:8px 0 4px;font-size:clamp(60px,9vw,136px)}.lobby h1 span,#briefTitle span{color:var(--accent)}#routeTitle{font:600 clamp(19px,2.4vw,35px)/1.2 system-ui;margin:0 0 22px;letter-spacing:-.045em}.crew-link{pointer-events:auto;font-size:13px;text-decoration:underline;text-underline-offset:4px;padding:12px;color:#fff}.lobby .primary{display:inline-flex}
+.routes{display:block;padding:12px}.route-stats{margin:0 0 9px}.routelist{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}.routelist button{min-width:0;text-align:left;padding:9px 7px;border:1px solid #39393c;border-radius:4px}.routelist strong,.routelist small{display:block}.routelist strong{font:600 12px system-ui}.routelist small{font-size:10px;color:#bdbcc1;margin-top:3px}.routelist button[aria-pressed=true]{border-color:#e98d60;background:#332a26}.routelist button[aria-pressed=true]:before{display:none}
+#briefing{color:#f2ede5;width:min(660px,94vw);padding:clamp(18px,4vw,36px);border:1px solid #4c4c50;border-radius:12px;background:#181a1c}.signal-line{display:flex;justify-content:space-between;color:#ff995e;font:12px var(--mono);letter-spacing:.1em;border-bottom:1px solid #454546;padding-bottom:12px}#briefTitle{font:800 clamp(44px,8vw,78px)/1 system-ui;letter-spacing:-.085em;margin:18px 0 8px}#briefing p{max-width:47ch;color:#cecbca;line-height:1.5;margin:0}#lineup{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:20px 0}#lineup figure{margin:0;text-align:center;min-width:0}#lineup canvas{display:block;width:100%;height:auto;background:#24282a;border-bottom:1px solid #46504d}#lineup figcaption{font:10px var(--mono);margin-top:5px}
+body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;border-radius:0;z-index:20}body.in-run #stage:fullscreen{height:100%}.in-run .hud{top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}.in-run .touch{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}.touch button:last-child{margin-left:auto}
+@media(max-width:850px){.routelist{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){#lineup{grid-template-columns:repeat(5,minmax(0,1fr))}#lineup canvas{max-height:54px;object-fit:contain}.routelist button{white-space:normal}.lobby{top:36%}.crew-link{padding:9px;font-size:12px}.routes{padding:8px 3px}}
+@media(max-height:480px){#briefing{padding:12px 18px}#briefTitle{font-size:35px;margin:7px 0}#lineup{margin:8px 0}#lineup canvas{max-height:36px;object-fit:contain}}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -36,20 +43,23 @@ dialog{width:min(640px,94vw);max-height:88svh;overflow:auto;box-shadow:0 20px 80
 <symbol id="close-icon" viewBox="0 0 256 256"><path d="m56 56 144 144m0-144L56 200" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></symbol>
 </defs></svg>
 <main>
-<header><a class="logo" href="./" aria-label="Sidequest home"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span>SIDEQUEST<span class="word-dot">.</span></a><div class="head-controls"><span class="wallet" aria-label="Cell balance"><i class="cell" aria-hidden="true"></i><b id="wallet">0</b><span>cells</span></span><button id="openLocker" class="lockerbtn"><svg><use href="#pack-icon"/></svg>Locker</button></div></header>
+<header><a class="logo" href="./" aria-label="Sidequest home"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span>SIDEQUEST<span class="word-dot">.</span></a><div class="head-controls"><span class="wallet" aria-label="Token balance"><i class="cell" aria-hidden="true"></i><b id="wallet">0</b><span>tokens</span></span><button id="openLocker" class="lockerbtn"><svg><use href="#pack-icon"/></svg>Locker</button></div></header>
 <section class="deck" aria-label="Updraft arcade"><div class="strip"><div class="game-id"><i></i> UPDRAFT <b>/</b> ARCADE</div><span class="grille" aria-hidden="true"></span><span class="status"><i></i><span id="stateLabel">STANDBY</span></span></div>
 <div id="stage" tabindex="-1"><canvas id="world" aria-label="Vertical platform game. Use arrow keys to steer and Space to boost. Land on crates to collect gear."></canvas>
-<div class="lobby" id="lobby"><span class="routeid" id="routeId">01 / 08 • ROOFTOPS</span><h1 id="routeTitle">Night<br>Relay</h1><button class="primary" id="play"><svg><use href="#play-icon"/></svg>Play</button></div>
-<div class="hud" id="hud" hidden><span><small>ALT</small> <b id="alt">0</b> m</span><span id="fuel">BOOST ●</span><span>+<b id="earned">0</b> <i class="cell"></i></span><button class="square" id="pause" aria-label="Pause game"><svg><use href="#pause-icon"/></svg></button></div>
+<div class="lobby" id="lobby"><span class="routeid" id="routeId">01 / 08 • ROOFTOPS</span><h1>Updraft<span>.</span></h1><p id="routeTitle">Night Relay</p><button class="primary" id="play"><svg><use href="#play-icon"/></svg>Play</button><button class="crew-link" id="crewButton">Meet the crew</button></div>
+<div class="hud" id="hud" hidden><span><small>ALT</small> <b id="alt">0</b> m</span><span id="fuel">BOOST ●</span><span><span class="sr">Tokens earned </span>+<b id="earned">0</b> <i class="cell"></i></span><button class="square" id="pause" aria-label="Pause game"><svg><use href="#pause-icon"/></svg></button></div>
 <div id="message" hidden></div>
-<div class="cover" id="cover" hidden><div class="panel"><span class="routeid" id="summaryTag"></span><h2 id="summaryTitle"></h2><p id="summaryText"></p><div class="actions"><button id="again" class="primary"></button><button id="menu" class="secondary">Menu</button></div></div></div></div>
+<div class="cover" id="cover" hidden><div class="panel"><span class="routeid" id="summaryTag"></span><h2 id="summaryTitle"></h2><p id="summaryText"></p><div class="actions"><button id="again" class="primary"></button><button id="menu" class="secondary">Menu</button></div></div></div><div id="touch" class="touch" hidden><button data-move="left" aria-label="Steer left">←</button><button data-move="right" aria-label="Steer right">→</button><button data-move="jet"><svg><use href="#bolt-icon"/></svg>Boost</button></div></div>
 <div class="routes"><div class="route-stats"><span id="difficulty"></span><span class="separator">/</span><span>BEST <strong id="best">0 m</strong></span></div><div class="routelist" id="routes" aria-label="Select course" role="group"></div></div></section>
-<div id="touch" class="touch" hidden><button data-move="left" aria-label="Steer left">←</button><button data-move="right" aria-label="Steer right">→</button><button data-move="jet"><svg><use href="#bolt-icon"/></svg>Boost</button></div>
+
 <section class="foot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>SPACE</kbd> boost <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
 </main>
-<dialog id="locker"><div class="dialogtop"><h2>Locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b></span><button class="square" id="closeLocker" aria-label="Close locker"><svg><use href="#close-icon"/></svg></button></div>
+<dialog id="briefing" aria-labelledby="briefTitle"><div class="signal-line"><span>UPDRAFT FM</span><span>23:48</span></div>
+<h2 id="briefTitle">Dead air<span>.</span></h2><p>The summit antenna went quiet halfway through a song. Your crew has one spare transmitter. Bounce from roof to roof and get it on the air.</p>
+<div id="lineup" aria-label="Flight crew"></div><button id="enterArcade" class="primary">Enter arcade</button></dialog>
+<dialog id="locker"><div class="dialogtop"><h2>Locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b> tokens</span><button class="square" id="closeLocker" aria-label="Close locker"><svg><use href="#close-icon"/></svg></button></div>
 <nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="accessories">Accessories</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
-<div id="merch" class="merch"></div><section id="codePanel" hidden><h3>Redeem a code</h3><form id="redeemForm"><label for="codeInput">Pilot voucher or cell code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form><p id="tickets"></p></section><div id="savePanel" hidden><h3>Take your locker with you</h3><p>Copy a save link and open it on your other device. It carries your current cells, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></dialog>
+<div id="merch" class="merch"></div><section id="codePanel" hidden><h3>Redeem tokens</h3><form id="redeemForm"><label for="codeInput">Token code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><h3>Take your locker with you</h3><p>Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></dialog>
 <dialog id="restore"><h2>Load this locker?</h2><p id="restoreInfo"></p><p>This replaces the save in this browser.</p><div class="actions"><button class="primary" id="loadSave">Load save</button><button class="secondary" id="keepSave">Keep current</button></div></dialog>
 <div class="sr" role="status" id="announce"></div><script>"use strict";
 const ART = (() => {
@@ -60,7 +70,9 @@ const ART = (() => {
     {id:"berry",name:"Berry",desc:"Star hat and moon wand.",cost:1200,colors:["#302633","#514766","#8988b0","#ffdc8e","#e9ad8d","#b9a5ce"],shape:["        11      ","       1311     ","      13331     ","     1334331    ","    13333331    ","   1223333331   ","  122222222221  ","     155551   4 ","     115151  444","     155551   4 ","    12366321  2 ","   123333332112 ","  1233433333152 ","  1222222221  2 "," 122333333221   "," 111111111111   ","   1221 1221    "]},
     {id:"volt",name:"Volt",desc:"An antenna bot in brass.",cost:1600,colors:["#222834","#997335","#f0bf55","#fff7a7","#669f9c","#d7ebde"],shape:["       44       ","       24       ","    122222221   ","   12333333321  ","   13555555531  ","  2135445445312 ","  2135555555312 ","   12233333321  ","     222222     ","  221333333122  ","  321364463123  ","  321333333123  ","   1122222211   ","    12  21      ","   1331 1331    ","   1111 1111    "]},
     {id:"rook",name:"Rook",desc:"Midnight crow courier.",cost:2200,colors:["#252535","#50526a","#8493b5","#f6b075","#ebe1d5","#cb7654"],shape:["      12        ","    12221       ","   1232221      ","  122333221     ","   122253211    ","   1222511444   ","    122222144   ","     166661     ","   123662221    ","  12232222221   "," 122332222221   ","  12232222111   ","   12222221     ","    112211      ","    14  14      ","   444  444     "]},
-    {id:"nova",name:"Nova",desc:"A comet with glass fins.",cost:3000,colors:["#302a4e","#74609b","#aa91da","#8ae6db","#fcd8a1","#eddcf5"],shape:["    4           ","     44   4     ","    1442241     ","   123333321    ","  12446644321   ","  13411411431   ","   134444431    ","    1333331     ","    2255222  4  ","   12355332144  ","  41233333214   ","   122333221    ","    1222221     ","     41 14      ","    441 144     "]}
+    {id:"nova",name:"Nova",desc:"A comet with glass fins.",cost:3000,colors:["#302a4e","#74609b","#aa91da","#8ae6db","#fcd8a1","#eddcf5"],shape:["    4           ","     44   4     ","    1442241     ","   123333321    ","  12446644321   ","  13411411431   ","   134444431    ","    1333331     ","    2255222  4  ","   12355332144  ","  41233333214   ","   122333221    ","    1222221     ","     41 14      ","    441 144     "]},
+    {"id":"latch","name":"Latch","desc":"Dock crab with cobalt claws and a tool belt.","cost":1800,"colors":["#182939","#396486","#77a9ba","#e2c991","#c0784d","#fff3c2"],"shape":[" 3 3        3 3"," 333   4 4  333"," 221  16 61 122","  22 1333331 22","   22323332322","    132222231","     1455541","     1554551","   22155555122","  32  12221  23"," 33   22 22   33","     333 333"]},
+    {"id":"wick","name":"Wick","desc":"A marsh firefly carrying the last live beacon.","cost":2600,"colors":["#263538","#477270","#85bc9c","#ffe18a","#cd9a49","#e4f5cf"],"shape":["   4       4","    2     2","     23332","    1366631","    1313131","     13331","  66  222  66"," 6333133313336","  66312421366","    3144413","      454","      242","     22 22","    33   33"]}
   ];
   const jets=[
     {id:"pulse",name:"Pulse",desc:"One strong shot per landing.",cost:0,power:465,charges:1,body:"#879b95",fire:"#ff9560",type:0},
@@ -71,7 +83,7 @@ const ART = (() => {
   const maps=[
     ["Night Relay","ROOFTOPS","Rookie","Bounce between rooftops. Orange springs launch you higher.","#161824","#393141","#d59168","#ffc58a","#524559","#37374b","#232633",25,47,68],
     ["Lunar Drift","OBSERVATORY","Easy","Blue platforms glide. Aim for where they will be when you land.","#0f172b","#283e59","#829ca9","#d0e3db","#41546c","#2a4155","#1d2b3b",28,51,65],
-    ["Moss Circuit","CANOPY","Medium","Climb through narrow branches and catch the cells between them.","#121c24","#304b47","#9caa85","#f3d29d","#47675b","#2c4c44","#1d3335",30,56,61],
+    ["Moss Circuit","CANOPY","Medium","Climb through narrow branches and catch the tokens between them.","#121c24","#304b47","#9caa85","#f3d29d","#47675b","#2c4c44","#1d3335",30,56,61],
     ["Ember Stack","FOUNDRY","Hard","Striped red platforms crumble after your first landing.","#201627","#583246","#c66d4f","#ffaf70","#684452","#4c3544","#352735",33,59,56],
     ["Gale Spire","WIND FARM","Expert","Follow the wind arrow. Gusts push you sideways as you climb.","#12182c","#304962","#93b2ad","#dae9c7","#50687b","#344c60","#233748",36,62,53],
     ["Signal Zero","SUMMIT","Master","Narrow moving pads, crosswinds, and crumbling ledges share one route.","#100f22","#38334f","#867790","#e3c0ed","#514966","#38334e","#272537",39,65,49],
@@ -141,7 +153,16 @@ const ART = (() => {
     if(type==="spring")for(let b=-1;b<=1;b++){const cx=x+w/2+b*7,up=flash>0?2:4;line(c,cx-2,y-1,cx,y-up,col);line(c,cx,y-up,cx+2,y-1,col)}
     if(type==="goal"||type==="save"){const a=x+5;rect(c,a,y-16,1,16,col);rect(c,a+1,y-16,8,4,col)}
   }
-  function cell(c,x,y,t){y+=Math.sin(t*3+x)*1.4;rect(c,x-1,y-4,3,8,"#ffd198");rect(c,x-3,y-2,7,4,"#ff9862");rect(c,x,y-2,1,3,"#ffebbb")}
+  function cell(c,x,y,t,value=1){
+    y+=Math.sin(t*3+x)*1.4;
+    if(value===5){
+      for(let i=-4;i<=4;i++){const r=4-Math.abs(i);rect(c,x-r,y+i,2*r+1,1,"#aa76da")}
+      rect(c,x-1,y-3,2,3,"#f2d6ff");rect(c,x,y+1,2,2,"#764aaf");
+    }else{
+      rect(c,x-2,y-4,5,8,"#ce824b");rect(c,x-3,y-2,7,4,"#f3b467");
+      rect(c,x-1,y-3,2,5,"#ffe2a1");
+    }
+  }
   return {pilots,jets,maps,rect,line,hash,pilot,sprite,pack,scenery,pad,cell};
 })();
 </script><script>"use strict";
@@ -154,7 +175,7 @@ const Cargo = (() => {
     {id:"star",name:"Comet pin",desc:"A small enamel star on your suit."},
     {id:"halo",name:"Orbit ring",desc:"A floating ring with a tiny satellite."}
   ];
-  const palettes={fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
+  const palettes={latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
   function palette(p){return palettes[p.id]||palettes.fern}
   function accessory(c,id,p,x,y,s=1,face=1,t=0){
     if(!id)return;
@@ -169,12 +190,17 @@ const Cargo = (() => {
     c.restore();
   }
   function crate(c,x,y,rare){
-    const outer=rare?"#494163":"#66442f",inner=rare?"#a789cb":"#d69356",metal=rare?"#ffe4ff":"#ffdb9e";
-    ART.rect(c,x-10,y-16,20,16,outer);ART.rect(c,x-9,y-15,18,13,inner);
-    ART.line(c,x-8,y-14,x+7,y-3,outer);ART.line(c,x-8,y-3,x+7,y-14,outer);
-    ART.rect(c,x-10,y-16,20,2,metal);ART.rect(c,x-10,y-3,20,2,metal);
-    ART.rect(c,x-2,y-10,5,5,outer);ART.rect(c,x,y-9,2,3,metal);
-    if(rare){ART.rect(c,x-1,y-22,2,4,metal);ART.rect(c,x-2,y-21,4,2,metal)}
+    const plank=["#3f5366","#384c60","#40576a"];
+    ART.rect(c,x-9,y-16,18,16,"#283542");
+    for(let i=0;i<3;i++){
+      const top=y-14+i*4;
+      ART.rect(c,x-8,top,16,3,plank[i]);
+      ART.rect(c,x-6+i*3,top+1,4,1,"#344859");
+    }
+    ART.line(c,x-7,y-3,x+6,y-14,"#54697a");
+    ART.rect(c,x-8,y-15,16,1,"#586d7b");
+    for(const dx of [-7,6])ART.rect(c,x+dx,y-3,1,1,"#82909a");
+    if(rare)ART.rect(c,x-1,y-12,3,2,"#9388a5");
   }
   function canopy(c,x,y,p){
     const [a,b]=palette(p);for(let i=-15;i<=15;i++){const dy=Math.round(Math.sqrt(Math.max(0,225-i*i))*.65);ART.rect(c,x+i,y-32-dy,1,dy+2,Math.floor((i+15)/5)%2?a:b)}
@@ -186,7 +212,7 @@ const Cargo = (() => {
 const Locker = (() => {
   const $=id=>document.getElementById(id), key="sidequest.updraft.v2";
   const number=(n,cap)=>Number.isSafeInteger(n)?Math.max(0,Math.min(cap,n)):0;
-  const base=()=>({v:2,cells:0,pilots:ART.pilots.filter(x=>!x.cost).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:ART.maps.map(()=>0),map:0,accessories:[],wear:"",tickets:[],redeemed:[]});
+  const base=()=>({v:2,cells:0,pilots:ART.pilots.filter(x=>!x.cost).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:ART.maps.map(()=>0),map:0,accessories:[],wear:"",redeemed:[]});
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
     const p=base();p.cells=number(raw.cells,9999999);p.map=number(raw.map,ART.maps.length-1);
@@ -196,12 +222,14 @@ const Locker = (() => {
     if(p.pilots.includes(raw.pilot))p.pilot=raw.pilot;if(p.jets.includes(raw.jet))p.jet=raw.jet;
     p.accessories=Cargo.accessories.filter(a=>Array.isArray(raw.accessories)&&raw.accessories.includes(a.id)).map(a=>a.id);
     p.wear=p.accessories.includes(raw.wear)?raw.wear:"";
-    p.tickets=ART.pilots.filter(a=>!p.pilots.includes(a.id)&&Array.isArray(raw.tickets)&&raw.tickets.includes(a.id)).map(a=>a.id);
+    // Older saves may have paid for a pilot before redeeming its voucher.
+    for(const pilot of ART.pilots){
+      if(Array.isArray(raw.tickets)&&raw.tickets.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
+    }
     p.redeemed=Object.keys(promos).filter(code=>Array.isArray(raw.redeemed)&&raw.redeemed.includes(code));
     p.best=p.best.map((_,i)=>number(raw.best?.[i],10000));return p;
   }
   const promos={UPDRAFT600:600, SKYHIGH900:900};
-  const ticketCode=id=>"PILOT-"+id.toUpperCase();
   let profile=base(),tab="pilots",pending=null,storeOK=true;
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
   function sync(){try{localStorage.setItem(key,JSON.stringify(profile))}catch{storeOK=false}
@@ -213,8 +241,7 @@ const Locker = (() => {
     const grid=$("merch"),save=tab==="save",codes=tab==="codes",wearables=tab==="accessories";
     grid.replaceChildren();grid.hidden=save||codes;$("savePanel").hidden=!save;$("codePanel").hidden=!codes;
     document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
-    if(codes){$("tickets").textContent=profile.tickets.length?"Purchased codes: "+profile.tickets.map(ticketCode).join(", "):"Buy a pilot code in Pilots, or enter a cell code.";return}
-    if(save)return;
+    if(codes||save)return;
     for(const item of wearables?Cargo.accessories:ART.pilots){
       const owned=profile[tab].includes(item.id),active=(wearables?profile.wear:profile.pilot)===item.id;
       const card=document.createElement("article");card.className="item"+(active?" equipped":"");
@@ -226,17 +253,14 @@ const Locker = (() => {
       const h=document.createElement("h3");h.textContent=item.name;
       const desc=document.createElement("p");desc.textContent=item.desc;
       const button=document.createElement("button");button.className="gear-action";
-      const ticket=profile.tickets.includes(item.id);
-      button.textContent=active?(wearables?"Remove":"Equipped"):owned?"Equip":wearables?"Find in crates":ticket?"View code":"Buy code · "+item.cost+" cells";
+      button.textContent=active?(wearables?"Remove":"Equipped"):owned?"Equip":wearables?"Find in crates": "Buy · "+item.cost+" tokens";
       button.disabled=(active&&!wearables)||(wearables&&!owned);
       button.setAttribute("aria-label",item.name+" — "+button.textContent);
       button.onclick=()=>{
         if(!owned&&!wearables){
-          if(!ticket){
-            if(profile.cells<item.cost){$("lockerNote").textContent="Earn "+(item.cost-profile.cells)+" more cells for "+item.name+".";return}
-            profile.cells-=item.cost;profile.tickets.push(item.id);sync();
-          }
-          tab="codes";drawStore();$("codeInput").value=ticketCode(item.id);$("lockerNote").textContent="Your voucher is ready. Redeem it to equip "+item.name+".";$("codeInput").focus();return;
+          if(profile.cells<item.cost){$("lockerNote").textContent="Earn "+(item.cost-profile.cells)+" more tokens for "+item.name+".";return}
+          profile.cells-=item.cost;
+          profile.pilots.push(item.id);
         }
         if(wearables)profile.wear=active?"":item.id;else profile.pilot=item.id;
         sync();drawStore();$("lockerNote").textContent=item.name+(active?" removed.":" equipped.");
@@ -246,14 +270,14 @@ const Locker = (() => {
   }
   function mount(onRestore){
     $("redeemForm").onsubmit=e=>{
-      e.preventDefault();const code=$("codeInput").value.trim().toUpperCase(),id=profile.tickets.find(id=>ticketCode(id)===code);
+      e.preventDefault();const code=$("codeInput").value.trim().toUpperCase();
       let message;
-      if(id){profile.tickets=profile.tickets.filter(v=>v!==id);profile.pilots.push(id);profile.pilot=id;message=choice("pilots").name+" unlocked and equipped."}
-      else if(Object.hasOwn(promos,code)&&!profile.redeemed.includes(code)){profile.cells+=promos[code];profile.redeemed.push(code);message="Added "+promos[code]+" cells."}
-      else{message=profile.redeemed.includes(code)?"This code was already redeemed.":"Unknown code or no matching purchased voucher."}
+      if(Object.prototype.hasOwnProperty.call(promos,code)&&!profile.redeemed.includes(code)){
+        profile.cells+=promos[code];profile.redeemed.push(code);message="Added "+promos[code]+" tokens.";
+      }else{message=profile.redeemed.includes(code)?"This code was already redeemed.":"Unknown token code."}
       sync();drawStore();$("lockerNote").textContent=message;
     };
-    sync();$("openLocker").onclick=()=>{drawStore();$("lockerNote").textContent=storeOK?"Collect cells on a run to unlock gear.":"Browser storage is unavailable. Copy a save link to keep your gear.";$("locker").showModal()};
+    sync();$("openLocker").onclick=()=>{drawStore();$("lockerNote").textContent=storeOK?"Collect tokens on a run to unlock gear.":"Browser storage is unavailable. Copy a save link to keep your gear.";$("locker").showModal()};
     $("closeLocker").onclick=()=>$("locker").close();
     document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$("lockerNote").textContent="";$("saveURL").hidden=true;drawStore()});
     $("export").onclick=async()=>{
@@ -263,7 +287,7 @@ const Locker = (() => {
     const fragment=location.hash.slice(1);
     if(fragment.startsWith("locker=")){
       try{if(fragment.length>6000)throw Error();pending=valid(JSON.parse(atob(fragment.slice(7).replace(/-/g,"+").replace(/_/g,"/"))));
-        $("restoreInfo").textContent=pending.cells+" cells · "+pending.pilots.length+" pilots · "+pending.jets.length+" jetpacks.";$("restore").showModal();
+        $("restoreInfo").textContent=pending.cells+" tokens · "+pending.pilots.length+" pilots · "+pending.jets.length+" jetpacks.";$("restore").showModal();
       }catch{$("announce").textContent="This save link could not be read."}
       history.replaceState(null,"",location.pathname+location.search);
     }
@@ -560,13 +584,18 @@ const Effects = (() => {
   }
   function openBox(box){
     box.open=true;Effects.play("crate");const pilot=Locker.choice("pilots"),[body,fireColour]=Cargo.palette(pilot);
-    spark(pos(box.pad),box.pad.z+13,"#e1ae71",22,104);z=box.pad.z+16;vz=390;charges=1;
+    for(let i=0;i<8;i++){
+      particles.push({x:pos(box.pad)+(i%4-1.5)*4,z:box.pad.z+4+Math.floor(i/4)*7,
+        vx:(i%4-1.5)*17,vz:-32-Math.random()*30,life:.43+Math.random()*.17,
+        width:i%3+3,color:i%2?"#637d90":"#425b70"});
+    }
+    z=box.pad.z+16;vz=390;charges=1;
     if(box.rare){Effects.play("rare");const variant=ART.jets[1+Math.floor(Math.random()*3)];packItem={...variant,body,fire:fireColour};
       boosts=variant.id==="twin"?5:3;say(pilot.name+"’s "+variant.name+" · "+boosts+" shots");return}
     if(Math.random()<.38&&!chute){chute=true;say("Rescue chute packed");return}
     const found=Locker.discover();
     if(found)say(found.name+" · added to Locker");
-    else if(!chute){chute=true;say("Rescue chute packed")}else{earn(40);say("Crate · +40 cells")}
+    else if(!chute){chute=true;say("Rescue chute packed")}else{earn(40);say("Crate · +40 tokens")}
   }
   function beginRescue(){
     Effects.play("chute");chute=false;const candidates=pads.filter(p=>!p.broken&&["pad","save","spring"].includes(p.kind)&&p.z<=z-10);
@@ -599,11 +628,14 @@ const Effects = (() => {
       const count=Math.min(4,boxes.length-j),skip=j===0&&count>1?1:0;
       boxes[j+skip+Math.floor(Math.random()*(count-skip))].rare=true;
     }
-    goal=elevation;cells=pads.filter(p=>p.i%3===1||p.i%8===5).map(p=>({pad:p,z:p.z+23,got:false}));
+    goal=elevation;
+    const occupied=new Set(boxes.map(box=>box.pad));
+    cells=pads.filter(p=>p.i>0&&p.kind!=="goal"&&!occupied.has(p)&&(p.i%2===0||p.i%5===0))
+      .map((pad,index)=>({pad,z:pad.z+23,got:false,value:index%5===3?5:1}));
   }
   function pos(p){return p.x+(p.kind==="move"?Math.sin(runTime*(1.25+map*.085)+p.i)*(13+map):0)}
   function wind(){return map<4?0:Math.sin(runTime*.72+z*.0018)*(map===4?38:46)}
-  const sy=v=>h-30+cam-v;
+  const sy=v=>h-(matchMedia("(pointer: coarse)").matches?48:30)+cam-v;
   function spark(at,height,color,count,power=60){
     for(let i=0;i<count;i++){const angle=Math.random()*Math.PI*2,s=(.3+Math.random()*.7)*power;particles.push({x:at,z:height,vx:Math.cos(angle)*s,vz:Math.sin(angle)*s+17,life:.28+Math.random()*.3,color})}
   }
@@ -623,14 +655,30 @@ const Effects = (() => {
   }
   function select(i){
     map=i;Locker.select(i);const m=maps[i];build();
-    $("routeTitle").replaceChildren(document.createTextNode(m[0].split(" ")[0]),document.createElement("br"),document.createTextNode(m[0].split(" ").slice(1).join(" ")));
+    $("routeTitle").textContent=m[0];
     $("routeId").textContent="0"+(i+1)+" / 08 • "+m[1];$("difficulty").textContent=m[2].toUpperCase();
     $("mechanic").textContent=m[3]+" Land on crates to smash them.";$("best").textContent=Locker.data.best[i]+" m";
     document.querySelectorAll("#routes button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
   }
   function record(){Locker.record(map,meters(peak));$("best").textContent=Locker.data.best[map]+" m"}
   function earn(n){earnings+=n;Locker.earn(n)}
+  const stage=$("stage");
+  const fullElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  function expand(){
+    document.body.classList.add("in-run");
+    const enter=stage.requestFullscreen||stage.webkitRequestFullscreen;
+    if(enter&&!fullElement()){try{enter.call(stage)?.catch?.(()=>{})}catch{}}
+    size();
+  }
+  function collapse(){
+    document.body.classList.remove("in-run");
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(fullElement()===stage&&exit){try{exit.call(document)?.catch?.(()=>{})}catch{}}
+  }
+  function fullscreenChanged(){if(!fullElement()&&mode==="play")pause()}
+  for(const event of ["fullscreenchange","webkitfullscreenchange"])document.addEventListener(event,fullscreenChanged);
   function start(retry=false){
+    expand();
     Effects.unlock();
     chute=false;rescue=null;boosts=0;packItem=null;usedRibbons.clear();
     if(!retry){build();checkpoint=0;peak=0;earnings=0;savedFlags.clear();runTime=0}
@@ -644,7 +692,7 @@ const Effects = (() => {
     $("summaryText").textContent=details;$("again").textContent=action;$("again").focus({preventScroll:true});
   }
   function pause(){
-    if(mode==="play")overlay("paused","Paused",meters(peak)+" m climbed · "+earnings+" cells earned","Resume");
+    if(mode==="play")overlay("paused","Paused",meters(peak)+" m climbed · "+earnings+" tokens earned","Resume");
     else if(mode==="paused"){mode="play";ui();$("stage").focus({preventScroll:true})}
   }
   function fire(){
@@ -660,13 +708,13 @@ const Effects = (() => {
   function land(p){
     z=p.z;p.hit=.22;charges=1;
     if(p.kind==="goal"){
-      Effects.play("flag");earn(100+map*12);record();overlay("won","Summit reached",meters(goal)+" m · "+earnings+" cells banked",map===maps.length-1?"Run again":"Next course");return;
+      Effects.play("flag");earn(100+map*12);record();overlay("won","Summit reached",meters(goal)+" m · "+earnings+" tokens banked",map===maps.length-1?"Run again":"Next course");return;
     }
     if(p.kind==="break"){p.broken=true;spark(x,z,"#ff9c7d",15);say("Pad crumbled")}
     const spring=p.kind==="spring"||(map===7&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0);vz=spring?545:390;
     if(spring){Effects.play("spring");fx=.48;chain=(p.i>lastSpring&&lastSpring>=0&&p.i-lastSpring<=6)?chain+1:1;lastSpring=p.i;say(chain>1?"Spring chain ×"+chain:"Spring boost")}
     if(p.kind==="save"&&p.i>checkpoint){
-      checkpoint=p.i;if(!savedFlags.has(p.i)){savedFlags.add(p.i);earn(30)}say("Checkpoint · +30 cells");
+      checkpoint=p.i;if(!savedFlags.has(p.i)){savedFlags.add(p.i);earn(30)}say("Checkpoint · +30 tokens");
     }
     spark(x,z,spring?"#ffad72":"#9eb0b3",spring?12:5);
   }
@@ -684,12 +732,12 @@ const Effects = (() => {
     if(mode!=="play")return;
     for(const cell of cells){
       const cx=pos(cell.pad);if(!cell.got&&Math.abs(x-cx)<15&&Math.abs(z+9-cell.z)<18){
-        cell.got=true;Effects.play("cell");charges=1;earn(20);spark(cx,cell.z,"#ffc487",9);say("+20 cells · jet ready")
+        cell.got=true;Effects.play("cell");charges=1;earn(cell.value);spark(cx,cell.z,cell.value===5?"#ce9df4":"#ffc487",9);say(cell.value===5?"+5 tokens":"+1 token")
       }
     }
     localPeak=Math.max(localPeak,z);peak=Math.max(peak,z);cam+=(Math.max(0,localPeak-h*.42)-cam)*Math.min(1,dt*10);
     if(chute&&vz<0&&z<cam+3){beginRescue();return}
-    if(z<cam-47){record();overlay("lost","Missed the pad",meters(peak)+" m · "+earnings+" cells banked",checkpoint?"From checkpoint":"Try again");return}
+    if(z<cam-47){record();overlay("lost","Missed the pad",meters(peak)+" m · "+earnings+" tokens banked",checkpoint?"From checkpoint":"Try again");return}
     if(fx>0){fx-=dt;if(Math.random()<.56)spark(x,z,jet().fire,1,25)}
     pads.forEach(p=>p.hit=Math.max(0,p.hit-dt));
     for(let i=particles.length-1;i>=0;i--){const a=particles[i];a.life-=dt;if(a.life<=0){particles.splice(i,1);continue}a.x+=a.vx*dt;a.z+=a.vz*dt;a.vz-=138*dt}
@@ -714,8 +762,8 @@ const Effects = (() => {
     for(const p of pads){const y=sy(p.z);if(p.broken||y< -20||y>h+5)continue;ART.pad(c,w/2+pos(p)-p.width/2,y,p.width,map===7&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0?"spring":p.kind,p.hit);
       if(map===6&&p.i%5===3&&!usedRibbons.has(p.i)){const cx=w/2+pos(p);for(let i=-1;i<=1;i++){const lift=(runTime*12)%8;ART.line(c,cx+i*9-3,y-28-lift,cx+i*9,y-32-lift,"#a2dccc");ART.line(c,cx+i*9,y-32-lift,cx+i*9+3,y-28-lift,"#a2dccc")}}}
     for(const b of boxes){const y=sy(b.pad.z);if(!b.open&&y>=0&&y<h+20)Cargo.crate(c,w/2+pos(b.pad),y,b.rare)}
-    cells.forEach(q=>{const y=sy(q.z);if(!q.got&&y>0&&y<h)ART.cell(c,w/2+pos(q.pad),y,t)});
-    particles.forEach(q=>{c.globalAlpha=clamp(q.life*3,0,1);ART.rect(c,w/2+q.x,sy(q.z),2,2,q.color)});c.globalAlpha=1;
+    cells.forEach(q=>{const y=sy(q.z);if(!q.got&&y>0&&y<h)ART.cell(c,w/2+pos(q.pad),y,t,q.value)});
+    particles.forEach(q=>{c.globalAlpha=clamp(q.life*3,0,1);ART.rect(c,w/2+q.x,sy(q.z),q.width||2,2,q.color)});c.globalAlpha=1;
     if(map>=4){
       const flow=wind();c.globalAlpha=.42;
       for(let i=0;i<7;i++){const flight=((ART.hash(i+3)*w+flow*t*.4)%w+w)%w;ART.rect(c,flight,i*h/8+12,Math.max(2,Math.abs(flow)*.2),1,"#c4d9df")}c.globalAlpha=1;
@@ -729,10 +777,11 @@ const Effects = (() => {
     if(mode==="play"){bank+=elapsed;while(bank>=1/120&&mode==="play"){step(1/120);bank-=1/120}}
     if(mode==="play"||mode==="idle")clock+=elapsed;draw(clock);requestAnimationFrame(frame);
   }
-  maps.forEach((m,i)=>{const b=document.createElement("button");b.textContent=m[0];b.setAttribute("aria-label",m[0]+", "+m[2]);b.onclick=()=>{if(mode==="idle")select(i)};$("routes").append(b)});
+  maps.forEach((m,i)=>{const b=document.createElement("button");const name=document.createElement("strong"),grade=document.createElement("small");
+    name.textContent=m[0];grade.textContent=m[2];b.append(name,grade);b.setAttribute("aria-label",m[0]+", "+m[2]);b.onclick=()=>{if(mode==="idle")select(i)};$("routes").append(b)});
   $("play").onclick=()=>start();$("pause").onclick=pause;
   $("again").onclick=()=>{if(mode==="paused")pause();else if(mode==="won"){select(Math.min(maps.length-1,map+1));start()}else start(checkpoint>0)};
-  $("menu").onclick=()=>{record();mode="idle";ui();$("play").focus({preventScroll:true})};
+  $("menu").onclick=()=>{record();mode="idle";collapse();ui();$("play").focus({preventScroll:true})};
   const move={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right"};
   window.addEventListener("keydown",e=>{
     if(mode!=="play"&&mode!=="paused")return;
@@ -750,6 +799,23 @@ const Effects = (() => {
     b.onclick=e=>{if(e.detail===0&&b.dataset.move==="jet")fire()};
   });
   if(matchMedia("(pointer: coarse)").matches)$("controls").textContent="Hold an arrow to steer. Tap Boost in midair.";
+  const briefing=$("briefing");
+  let briefingTimer;
+  for(const pilot of ART.pilots){
+    const item=document.createElement("figure"),pic=document.createElement("canvas"),name=document.createElement("figcaption");
+    pic.width=pic.height=48;pic.setAttribute("aria-hidden","true");
+    ART.sprite(pic.getContext("2d"),pilot,24,39,1.8);name.textContent=pilot.name;
+    item.append(pic,name);$("lineup").append(item);
+  }
+  $("enterArcade").onclick=()=>briefing.close();
+  briefing.addEventListener("close",()=>{clearTimeout(briefingTimer);$("play").focus({preventScroll:true})});
+  $("crewButton").onclick=()=>briefing.showModal();
+  if(!location.hash.startsWith("#locker=")){
+    briefing.showModal();
+    briefingTimer=setTimeout(()=>{if(briefing.open)briefing.close()},6000);
+    briefing.addEventListener("pointerdown",()=>clearTimeout(briefingTimer),{once:true});
+    briefing.addEventListener("keydown",()=>clearTimeout(briefingTimer),{once:true});
+  }
   Locker.mount(()=>select(Locker.data.map));select(map);Radio.mount();Effects.mount();ui();size();new ResizeObserver(size).observe(canvas);requestAnimationFrame(frame);
 })();
 </script></body></html>
