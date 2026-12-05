@@ -196,7 +196,7 @@ const ART = (() => {
       rect(c,x-1,y-3,2,5,"#ffe2a1");
     }
   }
-  return {pilots,jets,maps,rect,line,hash,pilot,sprite,pack,scenery,pad,cell};
+  return {pilots,jets,maps,rect,line,disc,hash,pilot,sprite,pack,scenery,pad,cell};
 })();
 </script><script>"use strict";
 const Cargo = (() => {
@@ -648,19 +648,100 @@ const Effects = (() => {
   const maps=[...ART.maps,["Endless","OPEN FREQUENCY","Survival","Climb as far as you can. Every twelfth platform carries a relay flag."]];
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const keyState=new Set(),fingers=new Map(),particles=[];
-  // Each string is a section, read from the previous landing. Sections mirror as the trail turns.
-  // > and < traverse, ^ climbs, / cuts diagonally, Z is a cable crossing with a walking branch.
-  const sections=[
-    [">>Z>>/^/^<",">/^>>Z>^<<","^<</>>Z>>^"], // rooftop blocks
-    ["//^^Z^/<^","^<^<Z//>>","/^^/>>Z^<"], // observatory spirals
-    [">/<^</Z/>^","</>^/Z^>/>","//Z<>^</>^"], // forked tree limbs
-    ["^^^>Z>>^^<","^^/<^^Z//<","/^^Z>/>^^^"], // foundry shafts
-    [">>>Z>>/^^<",">/>^>>>Z/^","/Z>>>^/<<<"], // wind-farm spans
-    ["^</^Z^/>^/<","/^^/>>Z^^<^","^Z<^^/>^>>^"], // summit ridges
-    [">/^/>Z>>/<",">>Z//^<^/>","/^>>/Z>^/<"], // balloon chains
-    ["^/^Z/<^/>^","/>^</^^Z/^","^<Z>/^/<^^"], // crystal steps
-    [">^/>Z^/<^>","/^<^>>Z^/>","/>Z>^/^<<^"]  // endless relay
+  // Each summit has a fixed itinerary. Spaces mark places to catch your breath.
+  // r/l are climbing steps, >/< are traverses, ^ is a tower step. s/m/b mark springs, moving and breakable ledges.
+  // H/h, V/v and D/d are right/left level crossings, lifts and inclined cables. * marks the course's signature ride.
+  const itineraries=[
+    [
+      ["Tile District","rr>r>>H>>>rr^ lll<l^ rrsrr>rr ^r^l"],
+      ["Laundry Crossing","ll<l<<h<<<ll l^rr^rsr >r>r<l<ll ^l^"],
+      ["Clockworks","r^r^l^^*V rr>rrs >><ll^ ll^r^r rrDrr"],
+      ["Market Aerials","r>r>rs>Hr>rr <<l<ll l^l^lr rsr^^"],
+      ["West Chimneys","<ll^l^l ldslll <<l^rr^ rr>r>> r^l^"],
+      ["Water Tower","r^l^r^V rr>>r> rrs^^l ll^l<h <<l^l"],
+      ["The Last Antenna","l^l^r^^ rr>Drr r>r^^l l^lsll <ll^^r ^r^"]
+    ],
+    [
+      ["Perigee","ll^llm l<<lh<ll l^r^rr ^l^ls ^ll"],
+      ["Mirror Gallery","r>rmr> r>Hrr> r^l^l^ lml<l^ r^^r"],
+      ["Telescope Shaft","l^r^^V rrrm>r ^r^l^l l<l<l rsr^r"],
+      ["Moon Bridge","r>r>>*H >rrrm> rr^lll ^llm^ r^r^^"],
+      ["Transit Ring","<<lm<ll <dlll< l^r^^r r>rm>r r^ll^l"],
+      ["Counterweight","^^l^lv ll<lml ^l^r^r rrD>rr >r^^l"],
+      ["Far Aperture","l^lsll <lm<l^ r^r^^V rr>rr^ l^^r^l rr^"]
+    ],
+    [
+      ["Fern Gully","r>r>ll l<lsl l^r>rs >>Hrr> ^l^l"],
+      ["Split Trunk","l^rl^r ^*vll<l ^l<r^r >rs>rs r^l^"],
+      ["Kingfisher Pool","rrs>r> >>H>rr l^l^ll <lml^l ^r>r"],
+      ["Root Cellar","l<lll^ ldslll l^r>r> rsr^r^ r>l^l"],
+      ["Bromeliad Steps","r^rl^l <lsll^ r^r^rr rDsrr> r^l^l^"],
+      ["Greenhouse Glass","llml<< h<lml< ^rr^rr >r>rrs ^l^l^"],
+      ["Crown Walk","r^l^r^ Vrr>rr r^l^l< llsll^ r^rDrr rr^l^r ^r"]
+    ],
+    [
+      ["Loading Bay","rr>rr> Hrr>>r r^l^lb l<<ll^ r^r^^r"],
+      ["Slag Hoist","^^r^^V rr>rb> r^r^ll lbll^l <<l^r"],
+      ["Bellows","llb<ls l^l^rd lll<ll r^r^rb rr>rr^"],
+      ["Crucible Run","rrb>rb >>Hrr> r^rbll l^l^l< lsl^r^"],
+      ["Quench Tower","l^l^lv ll<lb< <l^rr^ r^rr^r rD>rrr"],
+      ["Cast Iron Mile","r>>rbr >r>r>H >rrbr> r^l^ll <llb<l ^l^r"],
+      ["Furnace Mouth","^^r^^l l^bll< <*dllll ^^r^rr r^brr^ ^Vrrr^ r^^"]
+    ],
+    [
+      ["Turbine Row","rr>>rr >H>rr> ^r^l<l lm<l<l l^rr^r"],
+      ["Headwind Cut","l<llm< h<lll< l^l^rr r>r>mr rrD>rr"],
+      ["Blade House","^r^l^V rr>r>r r^rr^l l<lm<l ^l^ls"],
+      ["Service Gantry",">rr>rr m>r>>H rr>r^l l^l^ll <lml<< l^rr"],
+      ["Leeward Ridge","<llml< l^l^ls lldlll l<l^r^ rrr>rr ^r^l"],
+      ["Lightning Masts","^r^^*V rr>rr^ r^rrm> rrDrr> ^ll^ll <l^l"],
+      ["Eye of the Gale","llsl^l l<lml< h<llm< ^rr^rr >r>rsr r^^r^l l^^"]
+    ],
+    [
+      ["Dead Channel","l^l^lm <l<llb ^r^rr> D>rr^r ^l^l^"],
+      ["Service Tunnels",">rrm>r >H>rr> ^r^ll< llb<ll ^l^rr^"],
+      ["Fuse Banks","^^l^^v lll<ll l^r^rb r>rm>r rr^l^l"],
+      ["Repeater Alley","l<<lml <<hl<< l^^r^r >rb>rr r^r^ll <l^l"],
+      ["Blackout Switch","^rr^r^ Vrr>rb r>r^ll l^l<lm <dllll ^l^rr"],
+      ["Tower Array","r^r>rr b>rrm> rD>rr^ ^r^^lr ^l^l^v lll<<l"],
+      ["Emergency Mast","<lslll ^l^r^r >r>*Hrr r^rb^r l^l^lm ^r^^r^ r^^r"]
+    ],
+    [
+      ["Mooring Field","rr>rs> rrH>rr >r^l^l l<lsll l^r^r"],
+      ["Pennant Gates","ll^l<l lsldll lll^rr ^r>rsr >r>r^^"],
+      ["Balloon Elevator","^rr^^V rr>rsr >r^l^l l<lml< l^r^r^"],
+      ["Kite Parade",">r>r>r srrHrr >>rr^l ^l<l<l llm^ll ^rrr"],
+      ["Cloud Slalom","l^l<ls l<l^r^ rr>rsr rDrr>r ^rl^l^"],
+      ["Anchor Chain","<<llml <h<l<l l^l^rv llls<< l^r^rr rr^r^"],
+      ["Photo Finish","r>rs>r >rr>*Hr r>rrs> rr^l^l l^l^rr ^rDr>r r^^r"]
+    ],
+    [
+      ["Glass Teeth","l^l^lb ll<lml ^r^rrs rDrr>r ^l^l^l"],
+      ["Amethyst Vein","^^r^^V rrr>rm r^l^ll l<lb<l ^l^rr^"],
+      ["Split Geode","r>rbr> r>Hrr> rr^l^l l^lsll <l^r^r"],
+      ["Mirror Fault","l<llml <<hlll l^rb^r ^r>rm> r^l^ll <l^l"],
+      ["Obsidian Stair","^l^l^l ^vll<l b<ll^l ^rr^rs rr>rr> rDrr^r"],
+      ["Refraction Hall",">rm>rr >r>Hrr >rb^rr ^l^l^l <lml<l l^r^rr"],
+      ["Heart of the Prism","ll^lsl l^l^r*v lll^ll <ldbll ll^rr^ r^rm^r r^^r^r ^^^"]
+    ]
   ];
+  const specials=[
+    ["Minute Hand","#ffc47b"],["Mirror Express","#a6e4ff"],["Sap Lift","#a2e498"],["Furnace Flywheel","#ff9174"],
+    ["Gust Line","#c9eeff"],["Live Wire","#e2b8ff"],["Pennant Dash","#ffc2d9"],["Spectrum Rail","#acc3ff"]
+  ];
+  function readChapter([name,score]){
+    let count=0,special=false,heading=1;
+    const steps=[];
+    for(const ch of score){
+      if(ch==="*"){special=true;continue}
+      if(ch===" "){if(++count%2===0)steps[steps.length-1].rest=true;continue}
+      if("r>DHV".includes(ch))heading=1;
+      if("l<dhv".includes(ch))heading=-1;
+      steps.push({ch,heading,name,special});special=false;
+    }
+    steps[steps.length-1].rest=true;return steps;
+  }
+  const courses=itineraries.map(book=>book.flatMap(readChapter));
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),meters=z=>Math.max(0,Math.round(z/6));
   let seed=0;
   function variation(index,channel){
@@ -672,7 +753,7 @@ const Effects = (() => {
   let x=0,z=0,vx=0,vz=0,face=1,charges=1,cam=0,landingHeight=0,peak=0,earnings=0,checkpoint=0,savedFlags=new Set();
   let fx=0,toastTime=0,clock=0,runTime=0,last=null,bank=0,chain=0,lastSpring=-1,lastHud="";
   let cameraX=0,ride=null,grabAfter=0,footing=null,strideTime=0;
-  let detours=[],surfaces=[],flags=[];
+  let detours=[],surfaces=[],flags=[],cables=[],endlessSteps=[],endlessIndex=0;
   let boxes=[],chute=false,rescue=null,boosts=0,packItem=null,usedRibbons=new Set();
   const jet=()=>packItem||ART.jets[0];
   function paintPilot(cx,cy,scale,direction,time,inRun){
@@ -722,54 +803,46 @@ const Effects = (() => {
     w=Math.max(320,Math.round(b.width/scale));h=Math.max(140,Math.round(b.height/scale));canvas.width=w;canvas.height=h;
     c.imageSmoothingEnabled=false;
   }
-  function layoutStep(i){
-    const phrases=sections[map],span=phrases[0].length;
-    const leg=Math.floor((i-1)/span),phase=(i-1)%span;
-    const first=Math.floor(variation(0,14)*phrases.length);
-    const phrase=phrases[(leg+first)%phrases.length];
-    return {mark:phrase[phase],next:phrase[phase+1],dir:(map%2?-1:1)*(leg%2?-1:1)};
-  }
-  function makeFork(from,to){
-    from.zipTo=to;
-    const steps=4+((map+to.i)%2),height=to.z-from.z,span=to.x-from.x;
-    for(let j=1;j<steps;j++){
-      const u=j/steps;
-      const side={i:-(to.i*8+j),x:from.x+span*u,
-        z:from.z+height*u-(14+map)*Math.sin(Math.PI*u),
-        width:54-map,kind:"pad",broken:false,hit:0,branch:true};
+  function makeFork(from,to,step){
+    from.zipTo=to;from.cableType=step.ch.toUpperCase();from.special=step.special;from.heading=step.heading;
+    const lift=from.cableType==="V",span=to.x-from.x,height=to.z-from.z;
+    const count=lift?2*Math.ceil(height/126):Math.max(4,Math.ceil(Math.abs(span)/90));
+    for(let j=1;j<count;j++){
+      const u=j/count;
+      const offset=lift?step.heading*(Math.min(j,count-j)*76):0;
+      const side={i:-(to.i*32+j),x:from.x+span*u+offset,z:from.z+height*u-(lift?0:24*Math.sin(Math.PI*u)),
+        width:58-map,kind:"pad",broken:false,hit:0,branch:true,chapter:to.chapter};
       detours.push(side);
-      if(j===steps-2)cells.push({pad:side,z:side.z+24,got:false,value:5});
+      if(j===Math.floor(count/2))cells.push({pad:side,z:side.z+24,got:false,value:5});
     }
   }
-  function placePad(previous,pad,rise){
-    const {mark,next,dir}=layoutStep(pad.i),v=variation(pad.i,2);
+  function placePad(previous,pad,rise,step){
+    const {ch,heading,special}=step,type=ch.toUpperCase(),isCable="HVD".includes(type);
+    const stretch=special?1.7:1;
     let dx,dz;
-    if(mark==="Z"){
-      dx=263+map*5+Math.floor(v*32);
-      const leg=Math.floor((pad.i-1)/sections[map][0].length);
-      dz=leg%4===3?12:83+map*4+Math.floor(v*29);
+    if(type==="V"){dx=0;dz=(275+map*14)*stretch}
+    else if(type==="H"){dx=heading*(345+map*16)*stretch;dz=0}
+    else if(type==="D"){dx=heading*(245+map*10)*stretch;dz=(100+map*8)*stretch}
+    else if(ch==="^"){dx=heading*19;dz=rise+4}
+    else if(ch===">"||ch==="<"){dx=heading*99;dz=16}
+    else{dx=heading*(ch==="m"?42:59);dz=ch==="s"?36:rise*.82}
+    pad.x=previous.x+Math.round(dx);pad.z=previous.z+Math.round(dz);pad.chapter=step.name;
+    if(previous.exitSteps&&!isCable){
+      pad.x=previous.x+previous.exitDir*(previous.exitSteps===2?93:79);pad.z=previous.z+rise;
+      pad.exitDir=previous.exitDir;pad.exitSteps=previous.exitSteps-1;
     }
-    else if(mark==="^"){dx=(v-.5)*48;dz=rise}
-    else if(mark==="/"){dx=49+v*23;dz=rise*.76}
-    else{dx=(mark===">"?1:-1)*(80+v*27);dz=16+v*14}
-    pad.x=previous.x+dir*dx;pad.z=previous.z+Math.round(dz);
-    // Clear the shared landing before the next climb, so a higher ledge cannot catch its arriving jumper.
-    if(previous.exitSteps&&mark!=="Z"){
-      pad.x=previous.x+previous.exitDir*(previous.exitSteps===2?92:76);
-      pad.z=previous.z+rise;pad.exitDir=previous.exitDir;pad.exitSteps=previous.exitSteps-1;
+    if(isCable){
+      for(const dock of [previous,pad]){
+        dock.dock=true;if(dock.kind!=="goal"&&dock.kind!=="save")dock.kind="pad";dock.width=Math.max(88,dock.width);
+      }
+      if(map===endless)boxes=boxes.filter(b=>b.pad!==previous);
+      pad.exitDir=heading;pad.exitSteps=2;makeFork(previous,pad,step);
     }
-    if(mark==="Z"){pad.exitDir=dir;pad.exitSteps=2}
-    if(mark==="Z"||next==="Z"){
-      pad.dock=true;
-      if(pad.kind!=="goal"&&pad.kind!=="save")pad.kind="pad";
-      pad.width=Math.max(84,pad.width);
-    }
-    if(mark==="Z")makeFork(previous,pad);
     return pad;
   }
   function indexSurfaces(){
     surfaces=pads.concat(detours).sort((a,b)=>a.z-b.z);
-    flags=pads.filter(p=>p.kind==="save");
+    flags=pads.filter(p=>p.kind==="save");cables=pads.filter(p=>p.zipTo);
   }
   function extendEndless(){
     let last=pads[pads.length-1];
@@ -781,7 +854,12 @@ const Effects = (() => {
       else if(i%7===2)kind="spring";
       else if(tier>=2&&i%7===5)kind="break";
       else if(tier>=1&&i%5===3)kind="move";
-      const pad=placePad(last,{i,kind,broken:false,hit:0,width:kind==="save"?72:70-tier*2-Math.floor(variation(i,4)*8)},gap);
+      if(endlessIndex===endlessSteps.length){
+        const book=itineraries[Math.floor(variation(i,12)*itineraries.length)];
+        endlessSteps=readChapter(book[Math.floor(variation(i,13)*book.length)]);endlessIndex=0;
+      }
+      const step=endlessSteps[endlessIndex++];
+      const pad=placePad(last,{i,kind,broken:false,hit:0,width:kind==="save"?72:70-tier*2-Math.floor(variation(i,4)*8)},gap,step);
       pads.push(pad);last=pad;
       if(i%4===1&&kind!=="break"&&!pad.dock)boxes.push({pad,open:false,rare:i%16===5});
       else if(i%2===0||i%5===0)cells.push({pad,z:pad.z+23,got:false,value:i%10===0?5:1});
@@ -790,22 +868,18 @@ const Effects = (() => {
     detours=detours.filter(p=>p.z>=floor);pads=pads.filter(p=>p.z>=floor);indexSurfaces();boxes=boxes.filter(b=>b.pad.z>=floor);cells=cells.filter(q=>q.pad.z>=floor);
   }
   function build(){
-    detours=[];cells=[];
+    detours=[];cells=[];endlessSteps=[];endlessIndex=0;
     if(map===endless){
       pads=[{i:0,x:0,z:0,kind:"pad",broken:false,hit:0,width:106}];boxes=[];cells=[];goal=Infinity;
       extendEndless();return;
     }
-    const m=maps[map],length=Math.ceil(m[11]*3.1);
-    pads=[];
-    for(let i=0;i<length;i++){
-      let kind="pad";
-      if(i===length-1)kind="goal";else if(i&&i%8===0)kind="save";else if(i%6===2)kind="spring";
-      else if(map>=3&&(i%6===3||(map===5&&i%5===2)))kind="break";
-      else if(map>=1&&i%5===(map===5?1:4))kind="move";
-      const pad={i,x:0,z:0,kind,broken:false,hit:0,width:i===0?106:kind==="save"||kind==="goal"?73:m[13]-(i%4)*3};
-      if(i)placePad(pads[i-1],pad,m[12]+Math.floor(variation(i,1)*11));
-      pads.push(pad);
-    }
+    const m=maps[map],course=courses[map];
+    pads=[{i:0,x:0,z:0,kind:"pad",broken:false,hit:0,width:106,chapter:course[0].name}];
+    course.forEach((step,j)=>{
+      const i=j+1,kind=i===course.length?"goal":step.rest?"save":({s:"spring",m:"move",b:"break"}[step.ch]||"pad");
+      const pad={i,kind,broken:false,hit:0,width:kind==="save"||kind==="goal"?74:m[13]};
+      pads.push(placePad(pads[j],pad,m[12],step));
+    });
     boxes=pads.filter(p=>p.i%3===1&&!p.dock&&!["save","goal","break"].includes(p.kind)).map(p=>({pad:p,open:false,rare:false}));
     for(let j=0;j<boxes.length;j+=4){
       const count=Math.min(4,boxes.length-j),skip=j===0&&count>1?1:0;
@@ -840,7 +914,7 @@ const Effects = (() => {
     map=i;Locker.select(i);const m=maps[i];
     $("routeTitle").textContent=m[0];
     $("routeId").textContent=i===endless?"∞ / OPEN FREQUENCY":"0"+(i+1)+" / 08 • "+m[1];$("difficulty").textContent=m[2].toUpperCase();
-    $("mechanic").textContent=m[3]+" Grab anywhere on the orange cable or follow the mint ledges to the same landing.";$("best").textContent=Locker.data.best[i]+" m";
+    $("mechanic").textContent=i===endless?m[3]:m[3]+" "+(courses[i].length+1)+" main platforms. Featured ride · "+specials[i][0]+".";$("best").textContent=Locker.data.best[i]+" m";
     document.querySelectorAll("#routes button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
   }
   function record(){Locker.record(map,meters(peak));$("best").textContent=Locker.data.best[map]+" m"}
@@ -869,7 +943,7 @@ const Effects = (() => {
     const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
     keyState.clear();fingers.clear();particles.length=0;bank=0;mode="play";ui();hud();$("stage").focus({preventScroll:true});Radio.gameStart();
     $("pilotHandle").textContent=Locker.data.nickname;
-    say(retry?"Checkpoint restart":map===endless?"Endless · climb for distance":"Stomp crates · Summit "+meters(goal)+" m");
+    say(retry?(p.chapter||"Checkpoint")+" · restart":map===endless?"Endless · climb for distance":p.chapter+" · Summit "+meters(goal)+" m");
   }
   function overlay(state,title,details,action){
     mode=state;ui();$("summaryTag").textContent=Locker.data.nickname+" / "+maps[map][0];$("summaryTitle").textContent=title;
@@ -902,33 +976,47 @@ const Effects = (() => {
     if(map===endless&&p.kind==="save"){
       if(!p.claimed){p.claimed=true;earn(30);say("Relay "+(p.i/12)+" · +30 tokens")}
     }else if(p.kind==="save"&&p.i>checkpoint){
-      checkpoint=p.i;if(!savedFlags.has(p.i)){savedFlags.add(p.i);earn(30)}say("Checkpoint · +30 tokens");
+      checkpoint=p.i;if(!savedFlags.has(p.i)){savedFlags.add(p.i);earn(30)}say((p.chapter||"Checkpoint")+" · +30 tokens");
     }
     if(!spring&&p.kind!=="break"&&(keyState.has("left")||keyState.has("right")||[...fingers.values()].some(v=>v==="left"||v==="right"))){
       footing={pad:p,time:.15};vz=0;
     }
     spark(x,z,spring?"#ffad72":"#9eb0b3",spring?12:5);
   }
-  const handleX=p=>p.x-Math.sign(p.zipTo.x-p.x)*21;
-  function cableHeight(p,u){
-    return p.z+52+(p.zipTo.z+30-p.z-52)*u-20*u*(1-u);
-  }
+  const handleX=p=>p.x-p.heading*21;
+  const endX=p=>p.cableType==="V"?handleX(p):p.zipTo.x;
+  const cableHeight=(p,u)=>p.z+42+(p.zipTo.z-p.z)*u;
   function catchCable(anywhere){
     let closest=14,candidate=null;
-    for(const p of pads){
-      if(!p.zipTo)continue;
-      const start=handleX(p),span=p.zipTo.x-start,u=clamp((x-start)/span,0,1);
-      if(!anywhere&&Math.abs(x-start)>10)continue;
-      const distance=Math.hypot(x-start-span*u,z+20-cableHeight(p,u));
+    for(const p of cables){
+      const ax=handleX(p),az=cableHeight(p,0),dx=endX(p)-ax,dz=p.zipTo.z-p.z;
+      const rx=x-ax,rz=z+20-az;
+      if(!anywhere&&Math.hypot(rx,rz)>11)continue;
+      const u=clamp((rx*dx+rz*dz)/(dx*dx+dz*dz),0,1);
+      const distance=Math.hypot(rx-u*dx,rz-u*dz);
       if(distance<closest){candidate={pad:p,u};closest=distance}
     }
-    if(candidate){ride=candidate;footing=null;Effects.play("lift");say("Zipline · boost to jump off")}
+    if(candidate){ride=candidate;footing=null;Effects.play("lift");say(candidate.pad.special&&map!==endless?specials[map][0]+" · boost to jump off":"Zipline · boost to jump off")}
     return Boolean(candidate);
   }
   function slide(dt){
-    const p=ride.pad,to=p.zipTo,startX=handleX(p),distance=Math.hypot(to.x-startX,to.z-p.z-22);
-    ride.u=Math.min(1,ride.u+dt*285/distance);
-    const u=ride.u;face=Math.sign(to.x-p.x);x=startX+(to.x-startX)*u;z=cableHeight(p,u)-20;
+    const p=ride.pad,to=p.zipTo,startX=handleX(p),distance=Math.hypot(endX(p)-startX,to.z-p.z);
+    let speed=285;
+    if(p.special&&map!==endless){
+      const u=ride.u;
+      switch(map){
+        case 0:speed=260+130*(Math.sin(u*6*Math.PI)**8);break;
+        case 1:speed=280+220*Math.sin(Math.PI*u);break;
+        case 2:speed=220+240*u;break;
+        case 3:speed=225+350*u*u;break;
+        case 4:speed=320+105*Math.sin(u*4*Math.PI);break;
+        case 5:speed=Math.sin(u*8*Math.PI)>0?440:255;break;
+        case 6:speed=430-135*u;break;
+        case 7:speed=255+65*Math.floor(u*4);break;
+      }
+    }
+    ride.u=Math.min(1,ride.u+dt*speed/distance);
+    const u=ride.u;face=p.heading;x=startX+(endX(p)-startX)*u;z=cableHeight(p,u)-20;
     vx=0;vz=0;peak=Math.max(peak,z);followHeight(dt);hud();
     if(u===1){ride=null;grabAfter=runTime+.45;vz=-60;charges=1}
   }
@@ -995,16 +1083,44 @@ const Effects = (() => {
     ART.pad(c,cx+wide*.67,y-33,40,"move");ART.cell(c,cx+wide*.83,y-49,t);
     if(w>390)ART.pad(c,cx-wide*.94,y+17,39,"pad");
   }
+  function signatureMarkers(ax,az,bx,bz,tint){
+    const tick=reduce?0:runTime;
+    for(let j=1;j<=5;j++){
+      const u=j/6,x=ax+(bx-ax)*u,y=az+(bz-az)*u+5;
+      if(x< -12||x>w+12||y< -14||y>h+12)continue;
+      const mark=(dx,dy,breadth,height,color=tint)=>ART.rect(c,x+dx,y+dy,breadth,height,color);
+      const stroke=(dx,dy,ex,ey,color=tint)=>ART.line(c,x+dx,y+dy,x+ex,y+ey,color);
+      switch(map){
+        case 0:{
+          const hand=tick*2+j;ART.disc(c,x,y+1,5,"#544439");stroke(0,1,Math.cos(hand)*4,1+Math.sin(hand)*4);mark(0,1,2,2);break;
+        }
+        case 1:stroke(-5,4,1,-3);stroke(-2,5,4,-2);mark(1,-4,3,1,"#f4faff");break;
+        case 2:stroke(0,-4,0,5);stroke(0,2,-5,-1);mark(-6,-3,4,3);mark(1,0,4,3,"#5aaa76");break;
+        case 3:mark(-4,-3,8,7,"#663d3a");for(let k=0;k<3;k++)mark(-3+k*2,-1,1,3+Math.round(Math.sin(tick*7+j+k)));break;
+        case 4:{const tail=Math.round(Math.sin(tick*5+j)*2);stroke(0,-4,0,6);stroke(0,-2,8,tail);stroke(0,1,8,tail+1);break}
+        case 5:mark(-5,-2,10,5,"#483b58");for(let k=0;k<3;k++)mark(-4+k*3,-1,2,3,(Math.floor(tick*6)+j)%3===k?"#fff5ff":tint);break;
+        case 6:for(let k=0;k<7;k++)mark(-3+k,-3,1,7-k,(j%2)?tint:"#ecd492");break;
+        case 7:for(let k=-4;k<=4;k++)mark(-4+Math.abs(k),k,9-2*Math.abs(k),1,k<0?tint:"#826fbb");break;
+      }
+    }
+  }
   function drawCable(p,origin){
     const to=p.zipTo,az=sy(cableHeight(p,0)),bz=sy(cableHeight(p,1));
-    const ax=origin+handleX(p),bx=origin+to.x,dir=Math.sign(bx-ax);
+    const ax=origin+handleX(p),bx=origin+endX(p),dir=p.heading;
     if(Math.max(ax,bx)<-12||Math.min(ax,bx)>w+12||Math.max(az,bz)< -55||Math.min(az,bz)>h+5)return;
     for(const [px,top,base] of [[ax,az,sy(p.z)],[bx,bz,sy(to.z)]]){
       ART.rect(c,px-2,top,4,base-top,"#344553");ART.rect(c,px-1,top+2,1,base-top-2,"#9faaa3");
       ART.rect(c,px-4,top-2,8,4,"#f5ac6c");
     }
-    c.beginPath();c.moveTo(ax,az);c.quadraticCurveTo((ax+bx)/2,(az+bz)/2+10,bx,bz);c.strokeStyle="#d3b897";c.lineWidth=1.5;c.stroke();
-    for(let j=0;j<2;j++){const tip=ax+dir*(8+j*6);ART.line(c,tip,az+6,tip+dir*3,az+3,"#ffc184");ART.line(c,tip+dir*3,az+3,tip+dir*3,az+7,"#ffc184")}
+    const tint=p.special&&map!==endless?specials[map][1]:p.cableType==="V"?"#a4ddd6":p.cableType==="H"?"#ffbe83":"#dfcaab";
+    c.strokeStyle=tint;c.lineWidth=p.special?2:1.5;c.beginPath();c.moveTo(ax,az);c.lineTo(bx,bz);c.stroke();
+    if(p.cableType==="V"){
+      c.fillStyle="#52666c";c.fillRect(ax+4,bz,1,az-bz);
+      for(let j=1;j<=2;j++){const y=az-j*8;ART.line(c,ax-3,y+3,ax,y,tint);ART.line(c,ax,y,ax+3,y+3,tint)}
+    }else{
+      for(let j=1;j<=2;j++){const tip=ax+dir*j*8;ART.line(c,tip-dir*3,az-3,tip,az,tint);ART.line(c,tip,az,tip-dir*3,az+3,tint)}
+    }
+    if(p.special&&map!==endless)signatureMarkers(ax,az,bx,bz,tint);
     const u=ride&&ride.pad===p?ride.u:0,px=ax+(bx-ax)*u,py=sy(cableHeight(p,u));
     ART.rect(c,px-3,py-2,6,4,"#37424e");ART.rect(c,px-1,py+2,2,5,"#ded1ae");ART.rect(c,px-4,py+6,8,2,"#ffad63");
     if(ride&&ride.pad===p&&!reduce){const phase=(runTime*12)%1;ART.rect(c,px-dir*(4+phase*7),py+phase*4,2,1,"#ffce85")}
@@ -1013,7 +1129,7 @@ const Effects = (() => {
     if(mode==="idle"){idle(t);return}
     const origin=w/2-cameraX;
     ART.scenery(c,w,h,map===endless?Math.floor(cam/2500)%endless:map,cam,t,cameraX);
-    for(const p of pads)if(p.zipTo)drawCable(p,origin);
+    for(const p of cables)drawCable(p,origin);
     for(const p of surfaces){const y=sy(p.z);if(p.broken||y< -20||y>h+5)continue;ART.pad(c,origin+pos(p)-p.width/2,y,p.width,map===7&&!p.branch&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0?"spring":p.kind,p.hit);
       if(p.branch){ART.rect(c,origin+p.x-6,y+2,12,2,"#75d9c9")}
       if(map===6&&p.i%5===3&&!usedRibbons.has(p.i)){const cx=origin+pos(p);for(let i=-1;i<=1;i++){const lift=(runTime*12)%8;ART.line(c,cx+i*9-3,y-28-lift,cx+i*9,y-32-lift,"#a2dccc");ART.line(c,cx+i*9,y-32-lift,cx+i*9+3,y-28-lift,"#a2dccc")}}}
