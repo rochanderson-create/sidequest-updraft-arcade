@@ -25,6 +25,7 @@ dialog{width:min(640px,94vw);max-height:88svh;overflow:auto;box-shadow:0 20px 80
 @media(max-width:650px){main{padding:0 8px 14px}header{height:58px;padding:0 3px}.logo{font-size:18px;gap:7px}.word-dot{margin-left:-7px}.head-controls{gap:11px}.lockerbtn{padding:7px 10px}.wallet span{display:none}.deck{padding:0 4px;border-radius:11px}.strip{height:30px;padding:0 7px;gap:9px}.game-id,.status{font-size:9px}.grille{width:33px}#stage{height:clamp(290px,54svh,580px)}.lobby{top:36%}.lobby h1{font-size:53px;margin:10px 0 15px}.routes{padding:6px 3px;gap:5px}.routelist{flex-wrap:nowrap;overflow:auto;max-width:100%;width:100%;scrollbar-width:thin}.routelist button{font-size:11px;white-space:nowrap}.route-stats{font-size:10px;padding-left:5px}.foot{grid-template-columns:1fr;gap:5px;margin-top:7px}.radio,.controls{padding:8px 12px;min-height:0}.radio strong{font-size:16px}.artwork{width:35px;height:35px}.controls{background:transparent;border:0;padding:6px}.controls small{font-size:12px}.merch{grid-template-columns:repeat(2,1fr)}dialog{padding:14px}.hud{top:7px;left:6px;right:6px}.hud>span{font-size:10px}}
 @media(max-height:530px) and (orientation:landscape){header{height:40px}.strip{height:24px}#stage{min-height:185px;height:57svh}.lobby h1{font-size:37px;margin:6px 0}.primary{padding:10px 16px}.routes{flex-direction:row-reverse}.foot{margin-top:5px}.touch button{height:38px}}
 #redeemForm{display:flex;gap:8px;flex-wrap:wrap}#redeemForm label{width:100%;color:#bbb;font-size:13px}#codeInput{min-width:100px;flex:1;padding:11px;background:#141418;border:1px solid #59595c;border-radius:6px;color:white;font:14px var(--mono)}.tabs{overflow-x:auto}.tabs button{white-space:nowrap}.routelist{min-width:0}
+#sfxToggle{font:12px var(--mono);padding:8px;border:1px solid var(--line);border-radius:5px;white-space:nowrap}#sfxToggle[aria-pressed="true"]{color:#ffc5a7}#sfxToggle:hover{background:#343438}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -44,7 +45,7 @@ dialog{width:min(640px,94vw);max-height:88svh;overflow:auto;box-shadow:0 20px 80
 <div class="cover" id="cover" hidden><div class="panel"><span class="routeid" id="summaryTag"></span><h2 id="summaryTitle"></h2><p id="summaryText"></p><div class="actions"><button id="again" class="primary"></button><button id="menu" class="secondary">Menu</button></div></div></div></div>
 <div class="routes"><div class="route-stats"><span id="difficulty"></span><span class="separator">/</span><span>BEST <strong id="best">0 m</strong></span></div><div class="routelist" id="routes" aria-label="Select course" role="group"></div></div></section>
 <div id="touch" class="touch" hidden><button data-move="left" aria-label="Steer left">←</button><button data-move="right" aria-label="Steer right">→</button><button data-move="jet"><svg><use href="#bolt-icon"/></svg>Boost</button></div>
-<section class="foot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>SPACE</kbd> boost <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
+<section class="foot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>SPACE</kbd> boost <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
 </main>
 <dialog id="locker"><div class="dialogtop"><h2>Locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b></span><button class="square" id="closeLocker" aria-label="Close locker"><svg><use href="#close-icon"/></svg></button></div>
 <nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="accessories">Accessories</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
@@ -320,7 +321,217 @@ const Radio=(()=>{
   function mount(){document.getElementById("music").onclick=()=>{autoplay=false;playing?stop():start()};document.getElementById("next").onclick=()=>{autoplay=false;idx=(idx+1)%tunes.length;step=0;ui();start()};ui()}
   return {mount,gameStart(){if(autoplay&&!playing){autoplay=false;start()}}};
 })();
-</script><script>"use strict";
+</script><script>
+/* ZzFX v1.4.0 sample generator by Frank Force
+https://github.com/KilledByAPixel/ZzFX
+MIT License
+
+Copyright (c) 2019 Frank Force
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+"use strict";
+const Effects = (() => {
+  const synth = {sampleRate: 44100,
+    buildSamples: function
+    (
+        volume = 1, 
+        randomness = .05,
+        frequency = 220,
+        attack = 0,
+        sustain = 0,
+        release = .1,
+        shape = 0,
+        shapeCurve = 1,
+        slide = 0, 
+        deltaSlide = 0, 
+        pitchJump = 0, 
+        pitchJumpTime = 0, 
+        repeatTime = 0, 
+        noise = 0,
+        modulation = 0,
+        bitCrush = 0,
+        delay = 0,
+        sustainVolume = 1,
+        decay = 0,
+        tremolo = 0,
+        filter = 0
+    )
+    {
+        // init parameters
+        let sampleRate = this.sampleRate,
+            PI2 = Math.PI*2, 
+            abs = Math.abs, 
+            sign = v => v<0?-1:1, 
+            startSlide = slide *= 500 * PI2 / sampleRate / sampleRate,
+            startFrequency = frequency *= 
+                (1 + randomness*2*Math.random() - randomness) * PI2 / sampleRate,
+            modOffset = 0, // modulation offset  
+            repeat = 0,    // repeat offset
+            crush = 0,     // bit crush offset
+            jump = 1,      // pitch jump timer
+            length,        // sample length
+            b,             // sample buffer
+            t = 0,         // sample time
+            i = 0,         // sample index 
+            s = 0,         // sample value
+        f,             // wave frequency
+
+        // biquad LP/HP filter
+        quality = 2, w = PI2 * abs(filter) * 2 / sampleRate,
+        cos = Math.cos(w), alpha = Math.sin(w) / 2 / quality,
+        a0 = 1 + alpha, a1 = -2*cos / a0, a2 = (1 - alpha) / a0,
+        b0 = (1 + sign(filter) * cos) / 2 / a0, 
+        b1 = -(sign(filter) + cos) / a0, b2 = b0,
+        x2 = 0, x1 = 0, y2 = 0, y1 = 0;
+
+        // scale by sample rate
+        const minAttack = 9; // prevent pop if attack is 0
+        attack = attack * sampleRate || minAttack;
+        decay *= sampleRate;
+        sustain *= sampleRate;
+        release *= sampleRate;
+        delay *= sampleRate;
+        deltaSlide *= 500 * PI2 / sampleRate**3;
+        modulation *= PI2 / sampleRate;
+        pitchJump *= PI2 / sampleRate;
+        pitchJumpTime *= sampleRate;
+        repeatTime = repeatTime * sampleRate | 0;
+
+        // allocate the full sample buffer up front, much faster than growing an array
+        length = attack + decay + sustain + release + delay | 0;
+        b = new Float32Array(length > 0 ? length : 0);
+
+        // generate waveform
+        for(; i < length; b[i++] = s * volume)                 // sample
+        {
+            if (!(++crush%(bitCrush*100|0)))                   // bit crush
+            {
+                s = shape? shape>1? shape>2? shape>3? shape>4? // wave shape
+                    (t/PI2%1 < shapeCurve/2? 1 : -1) :         // 5 square duty
+                    Math.sin(t**3) :                           // 4 noise
+                    Math.max(Math.min(Math.tan(t),1),-1):      // 3 tan
+                    1-(2*t/PI2%2+2)%2:                         // 2 saw
+                    1-4*abs(Math.round(t/PI2)-t/PI2):          // 1 triangle
+                    Math.sin(t);                               // 0 sin
+
+                s = (repeatTime ?
+                        1 - tremolo + tremolo*Math.sin(PI2*i/repeatTime) // tremolo
+                        : 1) *
+                    (shape>4?s:sign(s)*abs(s)**shapeCurve) * // shape curve
+                    (i < attack ? i/attack :                 // attack
+                    i < attack + decay ?                     // decay
+                    1-((i-attack)/decay)*(1-sustainVolume) : // decay falloff
+                    i < attack  + decay + sustain ?          // sustain
+                    sustainVolume :                          // sustain volume
+                    i < length - delay ?                     // release
+                    (length - i - delay)/release *           // release falloff
+                    sustainVolume :                          // release volume
+                    0);                                      // post release
+
+                s = delay ? s/2 + (delay > i ? 0 :           // delay
+                    (i<length-delay? 1 : (length-i)/delay) * // release delay 
+                    b[i-delay|0]/2/volume) : s;              // sample delay
+
+                if (filter)                                  // apply filter
+                    s = y1 = b2*x2 + b1*(x2=x1) + b0*(x1=s) - a2*y2 - a1*(y2=y1);
+            }
+
+            f = (frequency += slide += deltaSlide) *// frequency
+                Math.cos(modulation*modOffset++);   // modulation
+            t += f + f*noise*(i*i*PI2%2-1);         // noise
+
+            if (jump && ++jump > pitchJumpTime)     // pitch jump
+            { 
+                frequency += pitchJump;             // apply pitch jump
+                startFrequency += pitchJump;        // also apply to start
+                jump = 0;                           // stop pitch jump time
+            } 
+
+            if (repeatTime && !(++repeat % repeatTime)) // repeat
+            { 
+                frequency = startFrequency;   // reset frequency
+                slide = startSlide;           // reset slide
+                jump ||= 1;                   // reset pitch jump time
+            }
+        }
+
+        return b; // return sample buffer
+    },
+
+  };
+  // Each layer is a short ZzFX patch with an optional onset in seconds.
+  const tone = (hz, sustain, release, volume, options={}) => {
+    const {attack=.004, shape=0, slide=0, noise=0, filter=0, jump=0, jumpAt=0}=options;
+    return [volume,0,hz,attack,sustain,release,shape,1,slide,0,jump,jumpAt,0,noise,0,0,0,1,0,0,filter];
+  };
+  const cues = {
+    lift: [[0,tone(170,.026,.12,.15,{shape:1,slide:2.8})]],
+    jet: [[0,tone(120,.07,.20,.14,{shape:1,slide:3.8})],[.013,tone(210,.03,.13,.075,{shape:4,filter:-1700})]],
+    spring: [[0,tone(220,.045,.16,.14,{shape:1,slide:3.6,jump:90,jumpAt:.065})]],
+    crate: [[0,tone(116,.007,.08,.21,{shape:1,slide:-1})],[.006,tone(310,.014,.094,.19,{shape:4,filter:-2300})],[.052,tone(182,.01,.065,.12,{shape:4,filter:-1400})]],
+    rare: [[.068,tone(523,.022,.12,.14)],[.13,tone(784,.035,.19,.16)]],
+    cell: [[0,tone(660,.016,.10,.13)],[.048,tone(990,.018,.14,.12)]],
+    chute: [[0,tone(260,.105,.22,.16,{attack:.035,shape:4,filter:-1500})],[.09,tone(330,.035,.18,.085,{shape:1,slide:-.42})]],
+    flag: [[0,tone(440,.04,.14,.13)],[.09,tone(554,.05,.14,.13)],[.19,tone(659,.075,.27,.14)]]
+  };
+  const pref="updraft.effects.enabled", buffers=new Map();
+  let enabled=true, context=null, output=null;
+  try { enabled=localStorage.getItem(pref)!=="off"; } catch {}
+  function unlock(){
+    if(!enabled)return;
+    try{
+      if(!context){const Audio=window.AudioContext||window.webkitAudioContext;context=new Audio();output=context.createGain();output.gain.value=.58;output.connect(context.destination)}
+      if(context.state!=="running")context.resume().catch(()=>{});
+    }catch{}
+  }
+  function play(name){
+    if(!enabled||!output||context.state==="closed")return;
+    let layers=buffers.get(name);
+    if(!layers){
+      layers=cues[name].map(([delay,patch])=>{
+        const samples=synth.buildSamples(...patch);
+        const buffer=context.createBuffer(1,samples.length,synth.sampleRate);
+        buffer.getChannelData(0).set(samples);
+        return [delay,buffer];
+      });buffers.set(name,layers);
+    }
+    const start=context.currentTime+.004;
+    for(const [delay,buffer] of layers){
+      const voice=context.createBufferSource();voice.buffer=buffer;voice.connect(output);
+      voice.onended=()=>voice.disconnect();voice.start(start+delay);
+    }
+  }
+  function mount(){
+    const button=document.getElementById("sfxToggle");
+    function display(){button.textContent=enabled?"SFX on":"SFX off";button.setAttribute("aria-pressed",String(enabled))}
+    button.onclick=()=>{
+      enabled=!enabled;try{localStorage.setItem(pref,enabled?"on":"off")}catch{}
+      if(output)output.gain.setTargetAtTime(enabled?.58:0,context.currentTime,.01);
+      if(enabled){unlock();play("cell")}display();
+    };display();
+  }
+  return {unlock,play,mount};
+})();
+
+</script>
+<script>"use strict";
 (() => {
   const $=id=>document.getElementById(id),canvas=$("world"),c=canvas.getContext("2d");
   const maps=ART.maps,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -348,9 +559,9 @@ const Radio=(()=>{
     Cargo.accessory(c,Locker.data.wear,p,cx,cy,scale,direction,time);
   }
   function openBox(box){
-    box.open=true;const pilot=Locker.choice("pilots"),[body,fireColour]=Cargo.palette(pilot);
+    box.open=true;Effects.play("crate");const pilot=Locker.choice("pilots"),[body,fireColour]=Cargo.palette(pilot);
     spark(pos(box.pad),box.pad.z+13,"#e1ae71",22,104);z=box.pad.z+16;vz=390;charges=1;
-    if(box.rare){const variant=ART.jets[1+Math.floor(Math.random()*3)];packItem={...variant,body,fire:fireColour};
+    if(box.rare){Effects.play("rare");const variant=ART.jets[1+Math.floor(Math.random()*3)];packItem={...variant,body,fire:fireColour};
       boosts=variant.id==="twin"?5:3;say(pilot.name+"’s "+variant.name+" · "+boosts+" shots");return}
     if(Math.random()<.38&&!chute){chute=true;say("Rescue chute packed");return}
     const found=Locker.discover();
@@ -358,7 +569,7 @@ const Radio=(()=>{
     else if(!chute){chute=true;say("Rescue chute packed")}else{earn(40);say("Crate · +40 cells")}
   }
   function beginRescue(){
-    chute=false;const candidates=pads.filter(p=>!p.broken&&["pad","save","spring"].includes(p.kind)&&p.z<=z-10);
+    Effects.play("chute");chute=false;const candidates=pads.filter(p=>!p.broken&&["pad","save","spring"].includes(p.kind)&&p.z<=z-10);
     const target=candidates[candidates.length-1]||pads[checkpoint];
     rescue={fromX:x,fromZ:Math.max(z,target.z+32),fromCam:cam,target,t:0};vx=0;vz=0;fx=0;say("Parachute deployed");hud();
   }
@@ -420,6 +631,7 @@ const Radio=(()=>{
   function record(){Locker.record(map,meters(peak));$("best").textContent=Locker.data.best[map]+" m"}
   function earn(n){earnings+=n;Locker.earn(n)}
   function start(retry=false){
+    Effects.unlock();
     chute=false;rescue=null;boosts=0;packItem=null;usedRibbons.clear();
     if(!retry){build();checkpoint=0;peak=0;earnings=0;savedFlags.clear();runTime=0}
     for(const pad of pads){pad.hit=0;pad.broken=false}
@@ -438,21 +650,21 @@ const Radio=(()=>{
   function fire(){
     if(mode!=="play"||rescue)return;
     if(boosts>0){
-      const shot=packItem;boosts--;vz=Math.max(vz,shot.power);fx=.55;spark(x,z,shot.fire,18,95);say(shot.name+" · "+boosts+" shots");
+      Effects.play("jet");const shot=packItem;boosts--;vz=Math.max(vz,shot.power);fx=.55;spark(x,z,shot.fire,18,95);say(shot.name+" · "+boosts+" shots");
       if(!boosts)packItem=null;
     }else{
-      if(!charges)return;charges--;vz=Math.max(vz,437);fx=.27;spark(x,z,"#ffab71",9,54);say("Air boost");
+      if(!charges)return;Effects.play("lift");charges--;vz=Math.max(vz,437);fx=.27;spark(x,z,"#ffab71",9,54);say("Air boost");
     }
     hud();
   }
   function land(p){
     z=p.z;p.hit=.22;charges=1;
     if(p.kind==="goal"){
-      earn(100+map*12);record();overlay("won","Summit reached",meters(goal)+" m · "+earnings+" cells banked",map===maps.length-1?"Run again":"Next course");return;
+      Effects.play("flag");earn(100+map*12);record();overlay("won","Summit reached",meters(goal)+" m · "+earnings+" cells banked",map===maps.length-1?"Run again":"Next course");return;
     }
     if(p.kind==="break"){p.broken=true;spark(x,z,"#ff9c7d",15);say("Pad crumbled")}
     const spring=p.kind==="spring"||(map===7&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0);vz=spring?545:390;
-    if(spring){fx=.48;chain=(p.i>lastSpring&&lastSpring>=0&&p.i-lastSpring<=6)?chain+1:1;lastSpring=p.i;say(chain>1?"Spring chain ×"+chain:"Spring boost")}
+    if(spring){Effects.play("spring");fx=.48;chain=(p.i>lastSpring&&lastSpring>=0&&p.i-lastSpring<=6)?chain+1:1;lastSpring=p.i;say(chain>1?"Spring chain ×"+chain:"Spring boost")}
     if(p.kind==="save"&&p.i>checkpoint){
       checkpoint=p.i;if(!savedFlags.has(p.i)){savedFlags.add(p.i);earn(30)}say("Checkpoint · +30 cells");
     }
@@ -472,7 +684,7 @@ const Radio=(()=>{
     if(mode!=="play")return;
     for(const cell of cells){
       const cx=pos(cell.pad);if(!cell.got&&Math.abs(x-cx)<15&&Math.abs(z+9-cell.z)<18){
-        cell.got=true;charges=1;earn(20);spark(cx,cell.z,"#ffc487",9);say("+20 cells · jet ready")
+        cell.got=true;Effects.play("cell");charges=1;earn(20);spark(cx,cell.z,"#ffc487",9);say("+20 cells · jet ready")
       }
     }
     localPeak=Math.max(localPeak,z);peak=Math.max(peak,z);cam+=(Math.max(0,localPeak-h*.42)-cam)*Math.min(1,dt*10);
@@ -538,6 +750,6 @@ const Radio=(()=>{
     b.onclick=e=>{if(e.detail===0&&b.dataset.move==="jet")fire()};
   });
   if(matchMedia("(pointer: coarse)").matches)$("controls").textContent="Hold an arrow to steer. Tap Boost in midair.";
-  Locker.mount(()=>select(Locker.data.map));select(map);Radio.mount();ui();size();new ResizeObserver(size).observe(canvas);requestAnimationFrame(frame);
+  Locker.mount(()=>select(Locker.data.map));select(map);Radio.mount();Effects.mount();ui();size();new ResizeObserver(size).observe(canvas);requestAnimationFrame(frame);
 })();
 </script></body></html>
