@@ -33,6 +33,9 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 @media(max-width:850px){.routelist{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){#lineup{grid-template-columns:repeat(5,minmax(0,1fr))}#lineup canvas{max-height:54px;object-fit:contain}.routelist button{white-space:normal}.lobby{top:36%}.crew-link{padding:9px;font-size:12px}.routes{padding:8px 3px}}
 @media(max-height:480px){#briefing{padding:12px 18px}#briefTitle{font-size:35px;margin:7px 0}#lineup{margin:8px 0}#lineup canvas{max-height:36px;object-fit:contain}}
+#launch{width:min(410px,94vw);background:#1c1e20}#launch label{display:block;font:12px var(--mono);color:#d9c9bc;margin:20px 0 8px}#launch input{width:100%;border:1px solid #56585c;border-radius:5px;background:#121415;padding:12px;color:var(--ink);font:16px var(--mono)}#runCode{letter-spacing:.12em}#entryHint{margin:7px 0}#launchTitle{font-size:clamp(44px,8vw,70px);letter-spacing:-.08em}#launchTitle span{color:var(--accent)}.launch-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:20px;padding-top:16px;gap:8px}#entryError{font:13px var(--mono);color:#ffc5a8}.item canvas{object-fit:contain}#pilotHandle{max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.routelist button:last-child{border-style:dashed}.routelist{grid-template-columns:repeat(9,minmax(0,1fr))}
+@media(max-width:950px){.routelist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:530px){#pilotHandle{display:none}}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -42,12 +45,12 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <symbol id="bolt-icon" viewBox="0 0 256 256"><path d="m144 16-104 136h80l-8 88 104-136h-80z" fill="none" stroke="currentColor" stroke-width="16" stroke-linejoin="round"/></symbol>
 <symbol id="close-icon" viewBox="0 0 256 256"><path d="m56 56 144 144m0-144L56 200" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></symbol>
 </defs></svg>
-<main>
+<main inert>
 <header><a class="logo" href="./" aria-label="Sidequest home"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span>SIDEQUEST<span class="word-dot">.</span></a><div class="head-controls"><span class="wallet" aria-label="Token balance"><i class="cell" aria-hidden="true"></i><b id="wallet">0</b><span>tokens</span></span><button id="openLocker" class="lockerbtn"><svg><use href="#pack-icon"/></svg>Locker</button></div></header>
 <section class="deck" aria-label="Updraft arcade"><div class="strip"><div class="game-id"><i></i> UPDRAFT <b>/</b> ARCADE</div><span class="grille" aria-hidden="true"></span><span class="status"><i></i><span id="stateLabel">STANDBY</span></span></div>
 <div id="stage" tabindex="-1"><canvas id="world" aria-label="Vertical platform game. Use arrow keys to steer and Space to boost. Land on crates to collect gear."></canvas>
 <div class="lobby" id="lobby"><span class="routeid" id="routeId">01 / 08 • ROOFTOPS</span><h1>Updraft<span>.</span></h1><p id="routeTitle">Night Relay</p><button class="primary" id="play"><svg><use href="#play-icon"/></svg>Play</button><button class="crew-link" id="crewButton">Meet the crew</button></div>
-<div class="hud" id="hud" hidden><span><small>ALT</small> <b id="alt">0</b> m</span><span id="fuel">BOOST ●</span><span><span class="sr">Tokens earned </span>+<b id="earned">0</b> <i class="cell"></i></span><button class="square" id="pause" aria-label="Pause game"><svg><use href="#pause-icon"/></svg></button></div>
+<div class="hud" id="hud" hidden><span><small>ALT</small> <b id="alt">0</b> m</span><span id="pilotHandle"></span><span id="fuel">BOOST ●</span><span><span class="sr">Tokens earned </span>+<b id="earned">0</b> <i class="cell"></i></span><button class="square" id="pause" aria-label="Pause game"><svg><use href="#pause-icon"/></svg></button></div>
 <div id="message" hidden></div>
 <div class="cover" id="cover" hidden><div class="panel"><span class="routeid" id="summaryTag"></span><h2 id="summaryTitle"></h2><p id="summaryText"></p><div class="actions"><button id="again" class="primary"></button><button id="menu" class="secondary">Menu</button></div></div></div><div id="touch" class="touch" hidden><button data-move="left" aria-label="Steer left">←</button><button data-move="right" aria-label="Steer right">→</button><button data-move="jet"><svg><use href="#bolt-icon"/></svg>Boost</button></div></div>
 <div class="routes"><div class="route-stats"><span id="difficulty"></span><span class="separator">/</span><span>BEST <strong id="best">0 m</strong></span></div><div class="routelist" id="routes" aria-label="Select course" role="group"></div></div></section>
@@ -57,6 +60,12 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <dialog id="briefing" aria-labelledby="briefTitle"><div class="signal-line"><span>UPDRAFT FM</span><span>23:48</span></div>
 <h2 id="briefTitle">Dead air<span>.</span></h2><p>The summit antenna went quiet halfway through a song. Your crew has one spare transmitter. Bounce from roof to roof and get it on the air.</p>
 <div id="lineup" aria-label="Flight crew"></div><button id="enterArcade" class="primary">Enter arcade</button></dialog>
+<dialog id="launch" aria-labelledby="launchTitle" aria-describedby="entryHint"><form id="launchForm">
+<div class="signal-line"><span>UPDRAFT FM</span><span>CREW ACCESS</span></div><h2 id="launchTitle">Sign on<span>.</span></h2>
+<p id="entryHint">Enter the arcade access code to play.</p>
+<label for="nickname">Pilot nickname</label><input id="nickname" maxlength="16" autocomplete="off" placeholder="Rookie">
+<label for="runCode">Access code</label><input id="runCode" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" required aria-describedby="entryError">
+<div class="launch-foot"><span role="status" id="entryError"></span><button class="primary" type="submit">Enter arcade</button></div></form></dialog>
 <dialog id="locker"><div class="dialogtop"><h2>Locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b> tokens</span><button class="square" id="closeLocker" aria-label="Close locker"><svg><use href="#close-icon"/></svg></button></div>
 <nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="accessories">Accessories</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
 <div id="merch" class="merch"></div><section id="codePanel" hidden><h3>Redeem tokens</h3><form id="redeemForm"><label for="codeInput">Token code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><h3>Take your locker with you</h3><p>Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></dialog>
@@ -173,7 +182,11 @@ const Cargo = (() => {
     {id:"crown",name:"Signal crown",desc:"Three bright antenna tips."},
     {id:"phones",name:"Radio cans",desc:"Padded headphones with a pilot-coloured band."},
     {id:"star",name:"Comet pin",desc:"A small enamel star on your suit."},
-    {id:"halo",name:"Orbit ring",desc:"A floating ring with a tiny satellite."}
+    {id:"halo",name:"Orbit ring",desc:"A floating ring with a tiny satellite."},
+    {id:"kestrel",name:"Kestrel cape",desc:"Folded flight feathers edged in your pilot’s colours."},
+    {id:"lamp",name:"Tunnel lamp",desc:"A brass headlamp that throws a little cone of light."},
+    {id:"drone",name:"Pip drone",slot:"companion",desc:"A hovering camera buddy. Flies alongside any wearable."},
+    {id:"kite",name:"Pocket ray",slot:"companion",desc:"A tiny sky ray on a ribbon. Pair it with any wearable."}
   ];
   const palettes={latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
   function palette(p){return palettes[p.id]||palettes.fern}
@@ -181,6 +194,27 @@ const Cargo = (() => {
     if(!id)return;
     const [a,b]=palette(p);c.save();c.translate(Math.round(x),Math.round(y));c.scale(s*face,s);
     const n=p.shape.length, box=(x,y,w,h,col)=>ART.rect(c,x,y,w,h,col);
+    const ink="#26303b",wave=Math.round(Math.sin(t*7));
+    if(id==="kestrel"){
+      for(let i=0;i<4;i++){
+        const dx=-5-i*2,dy=-10+i+wave;
+        box(dx-3,dy,6,8-i,ink);box(dx-2,dy,4,6-i,a);box(dx-2,dy+4-i,3,1,b);
+      }
+      box(-5,-11,6,3,a);box(-3,-10,2,2,b);
+    }
+    if(id==="lamp"){
+      box(-6,-n+4,13,2,a);box(2,-n+2,6,5,ink);box(3,-n+2,4,4,"#c18f54");box(5,-n+3,3,2,"#fff3b8");
+      c.globalAlpha=.24;for(let i=0;i<4;i++)box(8+i*2,-n+3-Math.floor(i/2),2,2+i,"#ffe7a4");c.globalAlpha=1;
+    }
+    if(id==="drone"){
+      const dy=-12+wave;box(-19,dy-1,9,6,ink);box(-18,dy,7,3,a);box(-14,dy,2,2,b);
+      box(-18,dy-3,1,2,ink);box(-12,dy-3,1,2,ink);box(-20,dy-4,4+wave,1,b);box(-13,dy-4,4-wave,1,b);
+    }
+    if(id==="kite"){
+      const dy=-13+wave;ART.line(c,-6,-7,-15,dy+2,a);
+      for(let i=-4;i<=4;i++){const wing=4-Math.abs(i);box(-17+i,dy-wing,1,wing+2,ink);box(-17+i,dy-wing,1,Math.max(1,wing),a)}
+      box(-17,dy-2,2,2,b);box(-20,dy+2,2,3,b);box(-22,dy+5,2,2,a);
+    }
     if(id==="goggles"){box(-7,-n+5,15,3,"#332f39");box(-4,-n+5,4,3,b);box(2,-n+5,4,3,b);box(-4,-n+5,2,1,"#fff4dc")}
     if(id==="scarf"){box(-5,-8,11,3,a);box(-10,-9,7,2,b);box(-15,-11+Math.round(Math.sin(t*7)) ,6,2,a)}
     if(id==="crown"){box(-5,-n,10,3,a);for(const i of [-5,-1,3])box(i,-n-3,2,4,b)}
@@ -212,22 +246,26 @@ const Cargo = (() => {
 const Locker = (() => {
   const $=id=>document.getElementById(id), key="sidequest.updraft.v2";
   const number=(n,cap)=>Number.isSafeInteger(n)?Math.max(0,Math.min(cap,n)):0;
-  const base=()=>({v:2,cells:0,pilots:ART.pilots.filter(x=>!x.cost).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:ART.maps.map(()=>0),map:0,accessories:[],wear:"",redeemed:[]});
+  const base=()=>({v:2,cells:0,pilots:ART.pilots.filter(x=>!x.cost).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",redeemed:[]});
+  function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
-    const p=base();p.cells=number(raw.cells,9999999);p.map=number(raw.map,ART.maps.length-1);
+    const p=base();p.cells=number(raw.cells,9999999);p.map=number(raw.map,ART.maps.length);p.nickname=nickname(raw.nickname);
     for(const group of ["pilots","jets"]){
       p[group]=ART[group].filter(x=>!x.cost||(Array.isArray(raw[group])&&raw[group].includes(x.id))).map(x=>x.id);
     }
     if(p.pilots.includes(raw.pilot))p.pilot=raw.pilot;if(p.jets.includes(raw.jet))p.jet=raw.jet;
     p.accessories=Cargo.accessories.filter(a=>Array.isArray(raw.accessories)&&raw.accessories.includes(a.id)).map(a=>a.id);
-    p.wear=p.accessories.includes(raw.wear)?raw.wear:"";
+    for(const slot of ["wear","companion"]){
+      const gear=Cargo.accessories.find(a=>a.id===raw[slot]);
+      if(gear&&(gear.slot||"wear")===slot&&p.accessories.includes(gear.id))p[slot]=gear.id;
+    }
     // Older saves may have paid for a pilot before redeeming its voucher.
     for(const pilot of ART.pilots){
       if(Array.isArray(raw.tickets)&&raw.tickets.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
     }
     p.redeemed=Object.keys(promos).filter(code=>Array.isArray(raw.redeemed)&&raw.redeemed.includes(code));
-    p.best=p.best.map((_,i)=>number(raw.best?.[i],10000));return p;
+    p.best=p.best.map((_,i)=>number(raw.best?.[i],Number.MAX_SAFE_INTEGER));return p;
   }
   const promos={UPDRAFT600:600, SKYHIGH900:900};
   let profile=base(),tab="pilots",pending=null,storeOK=true;
@@ -243,13 +281,13 @@ const Locker = (() => {
     document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
     if(codes||save)return;
     for(const item of wearables?Cargo.accessories:ART.pilots){
-      const owned=profile[tab].includes(item.id),active=(wearables?profile.wear:profile.pilot)===item.id;
+      const slot=item.slot||"wear",owned=profile[tab].includes(item.id),active=(wearables?profile[slot]:profile.pilot)===item.id;
       const card=document.createElement("article");card.className="item"+(active?" equipped":"");
-      const view=document.createElement("canvas");view.width=view.height=48;view.setAttribute("aria-hidden","true");
+      const view=document.createElement("canvas");view.width=wearables?68:48;view.height=wearables?56:48;view.setAttribute("aria-hidden","true");
       const ctx=view.getContext("2d");
       const pilot=wearables?choice("pilots"):item;
-      ART.sprite(ctx,pilot,24,40,1.65);
-      if(wearables)Cargo.accessory(ctx,item.id,pilot,24,40,1.65);
+      const cx=wearables?38:24,cy=wearables?44:40;ART.sprite(ctx,pilot,cx,cy,1.65);
+      if(wearables)Cargo.accessory(ctx,item.id,pilot,cx,cy,1.65);
       const h=document.createElement("h3");h.textContent=item.name;
       const desc=document.createElement("p");desc.textContent=item.desc;
       const button=document.createElement("button");button.className="gear-action";
@@ -262,7 +300,7 @@ const Locker = (() => {
           profile.cells-=item.cost;
           profile.pilots.push(item.id);
         }
-        if(wearables)profile.wear=active?"":item.id;else profile.pilot=item.id;
+        if(wearables)profile[slot]=active?"":item.id;else profile.pilot=item.id;
         sync();drawStore();$("lockerNote").textContent=item.name+(active?" removed.":" equipped.");
       };
       card.append(view,h,desc,button);grid.append(card);
@@ -298,9 +336,9 @@ const Locker = (() => {
     const unseen=Cargo.accessories.filter(a=>!profile.accessories.includes(a.id));
     if(!unseen.length)return null;
     const found=unseen[Math.floor(Math.random()*unseen.length)];profile.accessories.push(found.id);
-    if(profile.accessories.length===1)profile.wear=found.id;sync();return found;
+    const slot=found.slot||"wear";if(!profile[slot])profile[slot]=found.id;sync();return found;
   }
-  return {mount,earn,record,choice,discover,get data(){return profile},select(n){profile.map=n;sync()}};
+  return {mount,earn,record,choice,discover,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
 })();
 </script><script>"use strict";
 const Radio=(()=>{
@@ -558,7 +596,9 @@ const Effects = (() => {
 <script>"use strict";
 (() => {
   const $=id=>document.getElementById(id),canvas=$("world"),c=canvas.getContext("2d");
-  const maps=ART.maps,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const endless=ART.maps.length;
+  const maps=[...ART.maps,["Endless","OPEN FREQUENCY","Survival","Climb as far as you can. Every twelfth platform carries a relay flag."]];
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const keyState=new Set(),fingers=new Map(),particles=[];
   const routes=[
     [0,49,95,48,-11,-74,-99,-45,20,79,42,-14],
@@ -571,6 +611,12 @@ const Effects = (() => {
     [0,-70,-110,-37,44,109,56,-20,-89,-43,32,94]
   ];
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),meters=z=>Math.max(0,Math.round(z/6));
+  let seed=0;
+  function variation(index,channel){
+    let n=seed^Math.imul(index+1,0x9e3779b1)^Math.imul(channel,0x85ebca77);
+    n=Math.imul(n^(n>>>16),0x21f0aaad);n=Math.imul(n^(n>>>15),0x735a2d97);
+    return ((n^(n>>>15))>>>0)/4294967296;
+  }
   let w=480,h=280,mode="idle",map=Locker.data.map,pads=[],cells=[],goal=0;
   let x=0,z=0,vx=0,vz=0,face=1,charges=1,cam=0,localPeak=0,peak=0,earnings=0,checkpoint=0,savedFlags=new Set();
   let fx=0,toastTime=0,clock=0,runTime=0,last=null,bank=0,chain=0,lastSpring=-1,lastHud="";
@@ -580,6 +626,7 @@ const Effects = (() => {
     const p=Locker.choice("pilots");
     ART.sprite(c,p,cx,cy,scale,direction);
     if(inRun&&packItem)ART.pack(c,packItem,cx-direction*7*scale,cy-5*scale,scale*.85,fx>0,time);
+    Cargo.accessory(c,Locker.data.companion,p,cx,cy,scale,direction,time);
     Cargo.accessory(c,Locker.data.wear,p,cx,cy,scale,direction,time);
   }
   function openBox(box){
@@ -590,16 +637,16 @@ const Effects = (() => {
         width:i%3+3,color:i%2?"#637d90":"#425b70"});
     }
     z=box.pad.z+16;vz=390;charges=1;
-    if(box.rare){Effects.play("rare");const variant=ART.jets[1+Math.floor(Math.random()*3)];packItem={...variant,body,fire:fireColour};
+    if(box.rare){Effects.play("rare");const variant=ART.jets[1+Math.floor(variation(box.pad.i,6)*3)];packItem={...variant,body,fire:fireColour};
       boosts=variant.id==="twin"?5:3;say(pilot.name+"’s "+variant.name+" · "+boosts+" shots");return}
-    if(Math.random()<.38&&!chute){chute=true;say("Rescue chute packed");return}
+    if(variation(box.pad.i,7)<.38&&!chute){chute=true;say("Rescue chute packed");return}
     const found=Locker.discover();
     if(found)say(found.name+" · added to Locker");
     else if(!chute){chute=true;say("Rescue chute packed")}else{earn(40);say("Crate · +40 tokens")}
   }
   function beginRescue(){
     Effects.play("chute");chute=false;const candidates=pads.filter(p=>!p.broken&&["pad","save","spring"].includes(p.kind)&&p.z<=z-10);
-    const target=candidates[candidates.length-1]||pads[checkpoint];
+    const target=candidates[candidates.length-1]||(map===endless?pads.find(p=>!p.broken&&p.kind==="pad")||pads[0]:pads[checkpoint]);
     rescue={fromX:x,fromZ:Math.max(z,target.z+32),fromCam:cam,target,t:0};vx=0;vz=0;fx=0;say("Parachute deployed");hud();
   }
   function glide(dt){
@@ -609,24 +656,49 @@ const Effects = (() => {
     if(r.t===1){rescue=null;localPeak=target.z;land(target);say("Safe landing")}
   }
   function size(){
-    const b=canvas.getBoundingClientRect(),scale=Math.min(b.width/320,Math.max(1.6,b.height/280));
+    const b=canvas.getBoundingClientRect(),baseScale=Math.min(b.width/320,Math.max(1.6,b.height/280));
+    const scale=document.body.classList.contains("in-run")?baseScale/1.18:baseScale;
     w=Math.max(320,Math.round(b.width/scale));h=Math.max(140,Math.round(b.height/scale));canvas.width=w;canvas.height=h;
     c.imageSmoothingEnabled=false;
   }
-  function build(){
-    const m=maps[map],path=routes[map];let elevation=0;
-    pads=Array.from({length:m[11]},(_,i)=>{
-      if(i)elevation+=m[12]+(i*7+map*3)%11;
+  function extendEndless(){
+    let last=pads[pads.length-1];
+    for(let count=0;count<24;count++){
+      const i=last.i+1,tier=Math.min(9,Math.floor(i/18));
+      const gap=43+2*tier+Math.floor(variation(i,1)*11),stride=36+Math.floor(variation(i,2)*(21+tier));
+      let dir=variation(i,3)<.5?-1:1;
+      if(last.x+dir*stride>115||last.x+dir*stride< -115)dir=-dir;
       let kind="pad";
-      if(i===m[11]-1)kind="goal";else if(i&&i%8===0)kind="save";else if(i%6===2)kind="spring";
+      if(i%12===0)kind="save";
+      else if(i%7===2)kind="spring";
+      else if(tier>=2&&i%7===5)kind="break";
+      else if(tier>=1&&i%5===3)kind="move";
+      const pad={i,x:last.x+dir*stride,z:last.z+gap,kind,broken:false,hit:0,width:kind==="save"?72:70-tier*2-Math.floor(variation(i,4)*8)};
+      pads.push(pad);last=pad;
+      if(i%4===1&&kind!=="break")boxes.push({pad,open:false,rare:i%16===5});
+      else if(i%2===0||i%5===0)cells.push({pad,z:pad.z+23,got:false,value:i%10===0?5:1});
+    }
+    const floor=cam-Math.max(700,h*2);
+    pads=pads.filter(p=>p.z>=floor);boxes=boxes.filter(b=>b.pad.z>=floor);cells=cells.filter(q=>q.pad.z>=floor);
+  }
+  function build(){
+    if(map===endless){
+      pads=[{i:0,x:0,z:0,kind:"pad",broken:false,hit:0,width:106}];boxes=[];cells=[];goal=Infinity;
+      extendEndless();return;
+    }
+    const m=maps[map],path=routes[map],length=Math.ceil(m[11]*1.7);let elevation=0;
+    pads=Array.from({length},(_,i)=>{
+      if(i)elevation+=m[12]+Math.floor(variation(i,1)*11);
+      let kind="pad";
+      if(i===length-1)kind="goal";else if(i&&i%8===0)kind="save";else if(i%6===2)kind="spring";
       else if(map>=3&&(i%6===3||(map===5&&i%5===2)))kind="break";
       else if(map>=1&&i%5===(map===5?1:4))kind="move";
-      return {i,x:path[i%path.length],z:elevation,kind,broken:false,hit:0,width:i===0?106:kind==="save"||kind==="goal"?73:m[13]-(i%4)*3};
+      return {i,x:path[i%path.length]+(i?Math.floor(variation(i,2)*11)-5:0),z:elevation,kind,broken:false,hit:0,width:i===0?106:kind==="save"||kind==="goal"?73:m[13]-(i%4)*3};
     });
     boxes=pads.filter(p=>p.i%3===1&&!["save","goal","break"].includes(p.kind)).map(p=>({pad:p,open:false,rare:false}));
     for(let j=0;j<boxes.length;j+=4){
       const count=Math.min(4,boxes.length-j),skip=j===0&&count>1?1:0;
-      boxes[j+skip+Math.floor(Math.random()*(count-skip))].rare=true;
+      boxes[j+skip+Math.floor(variation(j,3)*(count-skip))].rare=true;
     }
     goal=elevation;
     const occupied=new Set(boxes.map(box=>box.pad));
@@ -634,7 +706,7 @@ const Effects = (() => {
       .map((pad,index)=>({pad,z:pad.z+23,got:false,value:index%5===3?5:1}));
   }
   function pos(p){return p.x+(p.kind==="move"?Math.sin(runTime*(1.25+map*.085)+p.i)*(13+map):0)}
-  function wind(){return map<4?0:Math.sin(runTime*.72+z*.0018)*(map===4?38:46)}
+  function wind(){if(map===endless)return Math.min(35,Math.floor(z/1200)*5)*Math.sin(runTime*.72+z*.0018);return map<4?0:Math.sin(runTime*.72+z*.0018)*(map===4?38:46)}
   const sy=v=>h-(matchMedia("(pointer: coarse)").matches?48:30)+cam-v;
   function spark(at,height,color,count,power=60){
     for(let i=0;i<count;i++){const angle=Math.random()*Math.PI*2,s=(.3+Math.random()*.7)*power;particles.push({x:at,z:height,vx:Math.cos(angle)*s,vz:Math.sin(angle)*s+17,life:.28+Math.random()*.3,color})}
@@ -654,9 +726,9 @@ const Effects = (() => {
     if(!play){fingers.clear();keyState.clear();$("message").hidden=true}
   }
   function select(i){
-    map=i;Locker.select(i);const m=maps[i];build();
+    map=i;Locker.select(i);const m=maps[i];
     $("routeTitle").textContent=m[0];
-    $("routeId").textContent="0"+(i+1)+" / 08 • "+m[1];$("difficulty").textContent=m[2].toUpperCase();
+    $("routeId").textContent=i===endless?"∞ / OPEN FREQUENCY":"0"+(i+1)+" / 08 • "+m[1];$("difficulty").textContent=m[2].toUpperCase();
     $("mechanic").textContent=m[3]+" Land on crates to smash them.";$("best").textContent=Locker.data.best[i]+" m";
     document.querySelectorAll("#routes button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
   }
@@ -681,14 +753,15 @@ const Effects = (() => {
     expand();
     Effects.unlock();
     chute=false;rescue=null;boosts=0;packItem=null;usedRibbons.clear();
-    if(!retry){build();checkpoint=0;peak=0;earnings=0;savedFlags.clear();runTime=0}
+    if(!retry){cam=0;build();checkpoint=0;peak=0;earnings=0;savedFlags.clear();runTime=0}
     for(const pad of pads){pad.hit=0;pad.broken=false}
     const p=pads[checkpoint];x=p.x;z=p.z;localPeak=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
     keyState.clear();fingers.clear();particles.length=0;bank=0;mode="play";ui();hud();$("stage").focus({preventScroll:true});Radio.gameStart();
-    say(retry?"Checkpoint restart":"Stomp crates · Summit "+meters(goal)+" m");
+    $("pilotHandle").textContent=Locker.data.nickname;
+    say(retry?"Checkpoint restart":map===endless?"Endless · climb for distance":"Stomp crates · Summit "+meters(goal)+" m");
   }
   function overlay(state,title,details,action){
-    mode=state;ui();$("summaryTag").textContent=maps[map][0].toUpperCase();$("summaryTitle").textContent=title;
+    mode=state;ui();$("summaryTag").textContent=Locker.data.nickname+" / "+maps[map][0];$("summaryTitle").textContent=title;
     $("summaryText").textContent=details;$("again").textContent=action;$("again").focus({preventScroll:true});
   }
   function pause(){
@@ -708,18 +781,20 @@ const Effects = (() => {
   function land(p){
     z=p.z;p.hit=.22;charges=1;
     if(p.kind==="goal"){
-      Effects.play("flag");earn(100+map*12);record();overlay("won","Summit reached",meters(goal)+" m · "+earnings+" tokens banked",map===maps.length-1?"Run again":"Next course");return;
+      Effects.play("flag");earn(100+map*12);record();overlay("won","Summit reached",meters(goal)+" m · "+earnings+" tokens banked",map===endless-1?"Run again":"Next course");return;
     }
     if(p.kind==="break"){p.broken=true;spark(x,z,"#ff9c7d",15);say("Pad crumbled")}
     const spring=p.kind==="spring"||(map===7&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0);vz=spring?545:390;
     if(spring){Effects.play("spring");fx=.48;chain=(p.i>lastSpring&&lastSpring>=0&&p.i-lastSpring<=6)?chain+1:1;lastSpring=p.i;say(chain>1?"Spring chain ×"+chain:"Spring boost")}
-    if(p.kind==="save"&&p.i>checkpoint){
+    if(map===endless&&p.kind==="save"){
+      if(!p.claimed){p.claimed=true;earn(30);say("Relay "+(p.i/12)+" · +30 tokens")}
+    }else if(p.kind==="save"&&p.i>checkpoint){
       checkpoint=p.i;if(!savedFlags.has(p.i)){savedFlags.add(p.i);earn(30)}say("Checkpoint · +30 tokens");
     }
     spark(x,z,spring?"#ffad72":"#9eb0b3",spring?12:5);
   }
   function step(dt){
-    runTime+=dt;if(rescue){glide(dt);return}const prev=z;
+    runTime+=dt;if(map===endless&&pads[pads.length-1].z<cam+h+400)extendEndless();if(rescue){glide(dt);return}const prev=z;
     const dirs=new Set([...keyState,...fingers.values()]);
     const dir=Number(dirs.has("right"))-Number(dirs.has("left"));if(dir)face=dir;
     const target=dir*223+wind();vx+=(target-vx)*Math.min(1,dt*(dir?14:16));x=clamp(x+vx*dt,-153,153);
@@ -744,8 +819,8 @@ const Effects = (() => {
     toastTime-=dt;if(toastTime<=0)$("message").hidden=true;hud();
   }
   function idle(t){
-    ART.scenery(c,w,h,map,0,t);const cx=Math.round(w*(w<385?.70:.695)),y=Math.round(h*.82),wide=w<385?90:114;
-    const p=maps[map];
+    const theme=map===endless?0:map;ART.scenery(c,w,h,theme,0,t);const cx=Math.round(w*(w<385?.70:.695)),y=Math.round(h*.82),wide=w<385?90:114;
+    const p=maps[theme];
     ART.rect(c,cx-wide/2,y,wide,h-y,"#1d202c");ART.rect(c,cx-wide/2,y+5,wide,3,"#393642");
     for(let i=6;i<wide-6;i+=12){ART.rect(c,cx-wide/2+i,y+17,6,2,p[8]);ART.rect(c,cx-wide/2+i,y+21,3,1,p[8])}
     ART.pad(c,cx-wide/2-2,y,wide+4,"spring",0);
@@ -758,7 +833,7 @@ const Effects = (() => {
   }
   function draw(t){
     if(mode==="idle"){idle(t);return}
-    ART.scenery(c,w,h,map,cam,t);
+    ART.scenery(c,w,h,map===endless?Math.floor(cam/2500)%endless:map,cam,t);
     for(const p of pads){const y=sy(p.z);if(p.broken||y< -20||y>h+5)continue;ART.pad(c,w/2+pos(p)-p.width/2,y,p.width,map===7&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0?"spring":p.kind,p.hit);
       if(map===6&&p.i%5===3&&!usedRibbons.has(p.i)){const cx=w/2+pos(p);for(let i=-1;i<=1;i++){const lift=(runTime*12)%8;ART.line(c,cx+i*9-3,y-28-lift,cx+i*9,y-32-lift,"#a2dccc");ART.line(c,cx+i*9,y-32-lift,cx+i*9+3,y-28-lift,"#a2dccc")}}}
     for(const b of boxes){const y=sy(b.pad.z);if(!b.open&&y>=0&&y<h+20)Cargo.crate(c,w/2+pos(b.pad),y,b.rare)}
@@ -770,6 +845,7 @@ const Effects = (() => {
     }
     paintPilot(w/2+x,sy(z),1.25,face,t,true);
     if(rescue)Cargo.canopy(c,w/2+x,sy(z),Locker.choice("pilots"));
+    if(map===endless)return;
     const n=clamp(peak/goal,0,1);ART.rect(c,w-8,h*.26,1,h*.46,"#857982");ART.rect(c,w-9,h*.26+h*.46*(1-n),3,Math.max(2,h*.46*n),"#ff915b");
   }
   function frame(t){
@@ -779,8 +855,9 @@ const Effects = (() => {
   }
   maps.forEach((m,i)=>{const b=document.createElement("button");const name=document.createElement("strong"),grade=document.createElement("small");
     name.textContent=m[0];grade.textContent=m[2];b.append(name,grade);b.setAttribute("aria-label",m[0]+", "+m[2]);b.onclick=()=>{if(mode==="idle")select(i)};$("routes").append(b)});
-  $("play").onclick=()=>start();$("pause").onclick=pause;
-  $("again").onclick=()=>{if(mode==="paused")pause();else if(mode==="won"){select(Math.min(maps.length-1,map+1));start()}else start(checkpoint>0)};
+  $("play").onclick=()=>{seed=Math.floor(Math.random()*0x100000);start()};
+  $("pause").onclick=pause;
+  $("again").onclick=()=>{if(mode==="paused")pause();else if(mode==="won"){select(Math.min(endless-1,map+1));start()}else start(checkpoint>0)};
   $("menu").onclick=()=>{record();mode="idle";collapse();ui();$("play").focus({preventScroll:true})};
   const move={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right"};
   window.addEventListener("keydown",e=>{
@@ -810,12 +887,27 @@ const Effects = (() => {
   $("enterArcade").onclick=()=>briefing.close();
   briefing.addEventListener("close",()=>{clearTimeout(briefingTimer);$("play").focus({preventScroll:true})});
   $("crewButton").onclick=()=>briefing.showModal();
-  if(!location.hash.startsWith("#locker=")){
-    briefing.showModal();
-    briefingTimer=setTimeout(()=>{if(briefing.open)briefing.close()},6000);
-    briefing.addEventListener("pointerdown",()=>clearTimeout(briefingTimer),{once:true});
-    briefing.addEventListener("keydown",()=>clearTimeout(briefingTimer),{once:true});
+  function openArcade(){
+    document.querySelector("main").inert=false;
+    if(!location.hash.startsWith("#locker=")){
+      briefing.showModal();
+      briefingTimer=setTimeout(()=>{if(briefing.open)briefing.close()},6000);
+      briefing.addEventListener("pointerdown",()=>clearTimeout(briefingTimer),{once:true});
+      briefing.addEventListener("keydown",()=>clearTimeout(briefingTimer),{once:true});
+    }
+    Locker.mount(()=>select(Locker.data.map));select(map);Radio.mount();Effects.mount();ui();size();new ResizeObserver(size).observe(canvas);requestAnimationFrame(frame);
   }
-  Locker.mount(()=>select(Locker.data.map));select(map);Radio.mount();Effects.mount();ui();size();new ResizeObserver(size).observe(canvas);requestAnimationFrame(frame);
+  const launch=$("launch"),entry=$("runCode");
+  $("nickname").value=Locker.data.nickname;
+  launch.addEventListener("cancel",e=>e.preventDefault());
+  entry.addEventListener("input",()=>{$("entryError").textContent="";entry.removeAttribute("aria-invalid")});
+  $("launchForm").onsubmit=e=>{
+    e.preventDefault();
+    if(entry.value.trim().toUpperCase()!=="NIGHTSHIFT"){
+      $("entryError").textContent="That code didn’t match. Try again.";entry.setAttribute("aria-invalid","true");entry.focus();entry.select();return;
+    }
+    Locker.setNickname($("nickname").value);entry.value="";launch.close();openArcade();
+  };
+  launch.showModal();
 })();
 </script></body></html>
