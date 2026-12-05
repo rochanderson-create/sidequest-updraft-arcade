@@ -36,6 +36,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 #launch{width:min(410px,94vw);background:#1c1e20}#launch label{display:block;font:12px var(--mono);color:#d9c9bc;margin:20px 0 8px}#launch input{width:100%;border:1px solid #56585c;border-radius:5px;background:#121415;padding:12px;color:var(--ink);font:16px var(--mono)}#runCode{letter-spacing:.12em}#entryHint{margin:7px 0}#launchTitle{font-size:clamp(44px,8vw,70px);letter-spacing:-.08em}#launchTitle span{color:var(--accent)}.launch-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:20px;padding-top:16px;gap:8px}#entryError{font:13px var(--mono);color:#ffc5a8}.item canvas{object-fit:contain}#pilotHandle{max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.routelist button:last-child{border-style:dashed}.routelist{grid-template-columns:repeat(9,minmax(0,1fr))}
 @media(max-width:950px){.routelist{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:530px){#pilotHandle{display:none}}
+@media(pointer:coarse){.in-run .touch button{min-width:0;min-height:46px;flex:1}.in-run .touch button[data-move=grab]{font:600 15px var(--mono)}}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -48,14 +49,14 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <main inert>
 <header><a class="logo" href="./" aria-label="Sidequest home"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span>SIDEQUEST<span class="word-dot">.</span></a><div class="head-controls"><span class="wallet" aria-label="Token balance"><i class="cell" aria-hidden="true"></i><b id="wallet">0</b><span>tokens</span></span><button id="openLocker" class="lockerbtn"><svg><use href="#pack-icon"/></svg>Locker</button></div></header>
 <section class="deck" aria-label="Updraft arcade"><div class="strip"><div class="game-id"><i></i> UPDRAFT <b>/</b> ARCADE</div><span class="grille" aria-hidden="true"></span><span class="status"><i></i><span id="stateLabel">STANDBY</span></span></div>
-<div id="stage" tabindex="-1"><canvas id="world" aria-label="Steer with arrow keys and boost with Space. Jump into an orange zipline handle to cross gaps. Boost to release."></canvas>
+<div id="stage" tabindex="-1"><canvas id="world" aria-label="Steer with arrow keys and boost with Space. Press E near any part of a zipline to grab it. Boost to release."></canvas>
 <div class="lobby" id="lobby"><span class="routeid" id="routeId">01 / 08 • ROOFTOPS</span><h1>Updraft<span>.</span></h1><p id="routeTitle">Night Relay</p><button class="primary" id="play"><svg><use href="#play-icon"/></svg>Play</button><button class="crew-link" id="crewButton">Meet the crew</button></div>
 <div class="hud" id="hud" hidden><span><small>ALT</small> <b id="alt">0</b> m</span><span id="pilotHandle"></span><span id="fuel">BOOST ●</span><span><span class="sr">Tokens earned </span>+<b id="earned">0</b> <i class="cell"></i></span><button class="square" id="pause" aria-label="Pause game"><svg><use href="#pause-icon"/></svg></button></div>
 <div id="message" hidden></div>
-<div class="cover" id="cover" hidden><div class="panel"><span class="routeid" id="summaryTag"></span><h2 id="summaryTitle"></h2><p id="summaryText"></p><div class="actions"><button id="again" class="primary"></button><button id="menu" class="secondary">Menu</button></div></div></div><div id="touch" class="touch" hidden><button data-move="left" aria-label="Steer left">←</button><button data-move="right" aria-label="Steer right">→</button><button data-move="jet"><svg><use href="#bolt-icon"/></svg>Boost</button></div></div>
+<div class="cover" id="cover" hidden><div class="panel"><span class="routeid" id="summaryTag"></span><h2 id="summaryTitle"></h2><p id="summaryText"></p><div class="actions"><button id="again" class="primary"></button><button id="menu" class="secondary">Menu</button></div></div></div><div id="touch" class="touch" hidden><button data-move="left" aria-label="Steer left">←</button><button data-move="right" aria-label="Steer right">→</button><button data-move="grab" aria-label="Grab nearby zipline">Grab</button><button data-move="jet"><svg><use href="#bolt-icon"/></svg>Boost</button></div></div>
 <div class="routes"><div class="route-stats"><span id="difficulty"></span><span class="separator">/</span><span>BEST <strong id="best">0 m</strong></span></div><div class="routelist" id="routes" aria-label="Select course" role="group"></div></div></section>
 
-<section class="foot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>SPACE</kbd> boost <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
+<section class="foot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>E</kbd> grab <kbd>SPACE</kbd> boost <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
 </main>
 <dialog id="briefing" aria-labelledby="briefTitle"><div class="signal-line"><span>UPDRAFT FM</span><span>23:48</span></div>
 <h2 id="briefTitle">Dead air<span>.</span></h2><p>The summit antenna went quiet halfway through a song. Your crew has one spare transmitter. Bounce from roof to roof and get it on the air.</p>
@@ -99,14 +100,14 @@ const ART = (() => {
     ["Moss Circuit","CANOPY","Medium","Climb through narrow branches and catch the tokens between them.","#121c24","#304b47","#9caa85","#f3d29d","#47675b","#2c4c44","#1d3335",30,56,61],
     ["Ember Stack","FOUNDRY","Hard","Striped red platforms crumble after your first landing.","#201627","#583246","#c66d4f","#ffaf70","#684452","#4c3544","#352735",33,59,56],
     ["Gale Spire","WIND FARM","Expert","Follow the wind arrow. Gusts push you sideways as you climb.","#12182c","#304962","#93b2ad","#dae9c7","#50687b","#344c60","#233748",36,62,53],
-    ["Signal Zero","SUMMIT","Master","Narrow moving pads, crosswinds, and crumbling ledges share one route.","#100f22","#38334f","#867790","#e3c0ed","#514966","#38334e","#272537",39,65,49],
+    ["Signal Zero","SUMMIT","Master","Narrow moving pads, crosswinds, and crumbling ledges guard the summit.","#100f22","#38334f","#867790","#e3c0ed","#514966","#38334e","#272537",39,65,49],
     ["Cloud Regatta","BALLOON COURSE","Expert","Ride striped balloon updrafts for a second lift.","#172036","#4e526a","#cb9b88","#ffe3aa","#71728b","#515771","#343f54",39,65,48],
     ["Prism Run","CRYSTAL CAVES","Master","Bright prism pads send you climbing. Dark pads only give a normal bounce.","#141527","#3c345a","#87789d","#efd2ff","#5d4e73","#413958","#2d2841",42,66,47]
   ];
   function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))}
   function line(c,x,y,a,b,col){const steps=Math.max(Math.abs(a-x),Math.abs(b-y),1);for(let j=0;j<=steps;j++)rect(c,x+(a-x)*j/steps,y+(b-y)*j/steps,1,1,col)}
   function hash(i){const n=Math.sin(i*37.719+27.49)*45367.341;return n-Math.floor(n)}
-  function sprite(c,item,x,y,scale=1,face=1,t=0){
+  function sprite(c,item,x,y,scale=1,face=1,t=0,pose="",stride=0){
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale*face,scale);
     const n=item.shape.length;
     for(let i=0;item.cost>=20000&&i<3;i++){
@@ -116,7 +117,17 @@ const ART = (() => {
       if(item.id==="staticjack")rect(c,-10+i%2*16,-n+3+phase*10,2+i,1,item.colors[3+i%2]);
       if(item.id==="umbra"){const angle=phase*Math.PI*2;rect(c,Math.cos(angle)*11,-8+Math.sin(angle)*4,2,2,item.colors[3+i%2])}
     }
-    item.shape.forEach((row,j)=>{for(let i=0;i<row.length;i++){const n=Number(row[i]);if(n)rect(c,i-8,j-item.shape.length,1,1,item.colors[n-1])}});c.restore();
+    const step=Math.sin(stride*.26);
+    item.shape.forEach((row,j)=>{for(let i=0;i<row.length;i++){
+      const color=Number(row[i]);if(!color)continue;
+      const foot=j>=n-4,side=i<8?-1:1;
+      let dx=0,dy=0;
+      if(foot&&pose==="walk"){dx=Math.round(step*side*2);dy=-Math.max(0,Math.round(step*side))}
+      if(foot&&pose==="rise"){dx=-1;dy=side<0?-2:-1}
+      if(foot&&pose==="fall"){dx=side;dy=side>0?-1:0}
+      if(foot&&pose==="ride"){dx=-2+side;dy=-1+(side>0?0:-1)}
+      rect(c,i-8+dx,j-n+dy,1,1,item.colors[color-1]);
+    }});c.restore();
   }
   function pack(c,j,x,y,s=1,lit=false,t=0){
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(s,s);
@@ -190,6 +201,7 @@ const ART = (() => {
 </script><script>"use strict";
 const Cargo = (() => {
   const accessories=[
+    {id:"backpack",name:"Relay rucksack",desc:"Canvas roll-top with a brass clasp and a stitched front pocket."},
     {id:"goggles",name:"Flight goggles",desc:"Twin glass lenses in your pilot’s colours."},
     {id:"scarf",name:"Slipstream scarf",desc:"A long scarf that streams out behind you."},
     {id:"crown",name:"Signal crown",desc:"Three bright antenna tips."},
@@ -202,6 +214,29 @@ const Cargo = (() => {
     {id:"kite",name:"Pocket ray",slot:"companion",desc:"A tiny sky ray on a ribbon. Pair it with any wearable."}
   ];
   const palettes={ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
+  const patterns={
+    backpack:["....11111....","...1222221...","..133333331..",".13344444331.",".12331113321.","1223333333221","1231111111321","1232555521321",".13212221231.",".12222222221.","..111111111.."],
+    goggles:["..11111.11111..",".1222221222221.","123444212344421","123454222345421",".1244421244421.","..12221.12221..","...111...111..."],
+    phones:["....111111....","..1133333311..",".133222222331.","1321......1231","121........121","1221......1221","13421....12431","13421....12431",".1221....1221.","..11......11.."],
+    scarf:["..13333331...","..12222221...","...133331....","..133221.....",".133221..111.","133221..1331.","12331..1331..","1122111221...","..1111111...."],
+    crown:["4....4....4","31..131..13","33113131133","13333333331","12345454321","12222222221",".111111111."],
+    star:[".....4.....","....343....","....343....",".333444333.","12344544321","..1344431..","...34343...","..343.343..","..31...13.."],
+    halo:["...4444444...",".44333333344.","432.......234","23.........32",".23333333332.","...2222222...","...........5."],
+    kestrel:["....1441.....","...133331....","..13333331...",".1343434331..","133434343331.","1234323432321","1233212321221","1221.121..121","111...1....11"],
+    lamp:["....11111....","...1333331...","1112345542111","1222345542221","1111234431111","....12221...."],
+    drone:["4444.....4444","..1.......1..","..111111111..",".13333333331.","1233111143321","1231455413321",".12214412221.","..111111111..","...21...12..."],
+    kite:[".....4.....","....343....","...34443...","..3445443..",".334444433.","12223332221","...12221...","....131....",".....31....","......23..."]
+  };
+  function pixels(c,id,p,x,y,scale){
+    const rows=patterns[id],[a,b]=palette(p),ink=["","#232834","#525466",a,b,"#fff5d8"];
+    c.save();c.translate(x,y);c.scale(scale,scale);
+    rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]!==".")ART.rect(c,i,j,1,1,ink[Number(row[i])])});
+    c.restore();
+  }
+  function icon(c,id,p){
+    const rows=patterns[id],scale=Math.min(3.5,44/rows[0].length);
+    pixels(c,id,p,(68-rows[0].length*scale)/2,(56-rows.length*scale)/2,scale);
+  }
   function palette(p){return palettes[p.id]||palettes.fern}
   function accessory(c,id,p,x,y,s=1,face=1,t=0){
     if(!id)return;
@@ -228,10 +263,11 @@ const Cargo = (() => {
       for(let i=-4;i<=4;i++){const wing=4-Math.abs(i);box(-17+i,dy-wing,1,wing+2,ink);box(-17+i,dy-wing,1,Math.max(1,wing),a)}
       box(-17,dy-2,2,2,b);box(-20,dy+2,2,3,b);box(-22,dy+5,2,2,a);
     }
-    if(id==="goggles"){box(-7,-n+5,15,3,"#332f39");box(-4,-n+5,4,3,b);box(2,-n+5,4,3,b);box(-4,-n+5,2,1,"#fff4dc")}
+    if(id==="backpack"){pixels(c,id,p,-12,-12,.82);box(-6,-10,3,2,b)}
+    if(id==="goggles")pixels(c,id,p,-7,-n+3,.95);
     if(id==="scarf"){box(-5,-8,11,3,a);box(-10,-9,7,2,b);box(-15,-11+Math.round(Math.sin(t*7)) ,6,2,a)}
     if(id==="crown"){box(-5,-n,10,3,a);for(const i of [-5,-1,3])box(i,-n-3,2,4,b)}
-    if(id==="phones"){box(-5,-n,10,2,a);box(-7,-n+1,2,7,a);box(5,-n+1,2,7,a);box(-8,-n+5,4,5,b);box(4,-n+5,4,5,b)}
+    if(id==="phones")pixels(c,id,p,-7,-n-1,1);
     if(id==="star"){box(2,-9,2,6,b);box(0,-7,6,2,b);box(2,-7,2,2,"#fff2bb")}
     if(id==="halo"){const yo=-n-4;box(-6,yo,12,1,b);box(-7,yo+1,2,2,a);box(5,yo+1,2,2,a);box(-5,yo+3,10,1,b);box(Math.round(Math.cos(t*2)*6),yo-1,2,2,"#fff4dc")}
     c.restore();
@@ -253,7 +289,7 @@ const Cargo = (() => {
     const [a,b]=palette(p);for(let i=-15;i<=15;i++){const dy=Math.round(Math.sqrt(Math.max(0,225-i*i))*.65);ART.rect(c,x+i,y-32-dy,1,dy+2,Math.floor((i+15)/5)%2?a:b)}
     for(const dx of [-15,-6,6,15])ART.line(c,x+dx,y-31,x+dx*.24,y-14,"#eadfca");
   }
-  return {accessories,palette,accessory,crate,canopy};
+  return {accessories,palette,accessory,icon,crate,canopy};
 })();
 </script><script>"use strict";
 const Locker = (() => {
@@ -299,8 +335,7 @@ const Locker = (() => {
       const view=document.createElement("canvas");view.width=wearables?68:48;view.height=wearables?56:48;view.setAttribute("aria-hidden","true");
       const ctx=view.getContext("2d");
       const pilot=wearables?choice("pilots"):item;
-      const cx=wearables?38:24,cy=wearables?44:40;ART.sprite(ctx,pilot,cx,cy,1.65);
-      if(wearables)Cargo.accessory(ctx,item.id,pilot,cx,cy,1.65);
+      if(wearables)Cargo.icon(ctx,item.id,pilot);else ART.sprite(ctx,pilot,24,40,1.65);
       const h=document.createElement("h3");h.textContent=item.name;
       const desc=document.createElement("p");desc.textContent=item.desc;
       const button=document.createElement("button");button.className="gear-action";
@@ -613,15 +648,18 @@ const Effects = (() => {
   const maps=[...ART.maps,["Endless","OPEN FREQUENCY","Survival","Climb as far as you can. Every twelfth platform carries a relay flag."]];
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const keyState=new Set(),fingers=new Map(),particles=[];
-  const routes=[
-    [0,49,95,48,-11,-74,-99,-45,20,79,42,-14],
-    [0,-54,-90,-31,28,89,43,-21,-82,-37,25,77],
-    [0,65,19,-48,-94,-26,35,97,29,-34,-91,-41],
-    [0,-65,-119,-49,19,80,116,41,-28,-90,-30,38],
-    [0,63,123,59,-8,-88,-131,-55,17,96,35,-24],
-    [0,-72,-126,-53,22,100,42,-29,-105,-42,35,113],
-    [0,54,107,58,-8,-67,-113,-42,28,87,39,-26],
-    [0,-70,-110,-37,44,109,56,-20,-89,-43,32,94]
+  // Each string is a section, read from the previous landing. Sections mirror as the trail turns.
+  // > and < traverse, ^ climbs, / cuts diagonally, Z is a cable crossing with a walking branch.
+  const sections=[
+    [">>Z>>/^/^<",">/^>>Z>^<<","^<</>>Z>>^"], // rooftop blocks
+    ["//^^Z^/<^","^<^<Z//>>","/^^/>>Z^<"], // observatory spirals
+    [">/<^</Z/>^","</>^/Z^>/>","//Z<>^</>^"], // forked tree limbs
+    ["^^^>Z>>^^<","^^/<^^Z//<","/^^Z>/>^^^"], // foundry shafts
+    [">>>Z>>/^^<",">/>^>>>Z/^","/Z>>>^/<<<"], // wind-farm spans
+    ["^</^Z^/>^/<","/^^/>>Z^^<^","^Z<^^/>^>>^"], // summit ridges
+    [">/^/>Z>>/<",">>Z//^<^/>","/^>>/Z>^/<"], // balloon chains
+    ["^/^Z/<^/>^","/>^</^^Z/^","^<Z>/^/<^^"], // crystal steps
+    [">^/>Z^/<^>","/^<^>>Z^/>","/>Z>^/^<<^"]  // endless relay
   ];
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),meters=z=>Math.max(0,Math.round(z/6));
   let seed=0;
@@ -631,20 +669,29 @@ const Effects = (() => {
     return ((n^(n>>>15))>>>0)/4294967296;
   }
   let w=480,h=280,mode="idle",map=Locker.data.map,pads=[],cells=[],goal=0;
-  let x=0,z=0,vx=0,vz=0,face=1,charges=1,cam=0,localPeak=0,peak=0,earnings=0,checkpoint=0,savedFlags=new Set();
+  let x=0,z=0,vx=0,vz=0,face=1,charges=1,cam=0,landingHeight=0,peak=0,earnings=0,checkpoint=0,savedFlags=new Set();
   let fx=0,toastTime=0,clock=0,runTime=0,last=null,bank=0,chain=0,lastSpring=-1,lastHud="";
-  let cameraX=0,ride=null,grabAfter=0;
+  let cameraX=0,ride=null,grabAfter=0,footing=null,strideTime=0;
+  let detours=[],surfaces=[],flags=[];
   let boxes=[],chute=false,rescue=null,boosts=0,packItem=null,usedRibbons=new Set();
   const jet=()=>packItem||ART.jets[0];
   function paintPilot(cx,cy,scale,direction,time,inRun){
     const p=Locker.choice("pilots");
-    ART.sprite(c,p,cx,cy,scale,direction,reduce?0:time);
+    const pose=reduce||!inRun?"":ride?"ride":footing?"walk":vz>40?"rise":vz< -35?"fall":"";
+    ART.sprite(c,p,cx,cy,scale,direction,reduce?0:time,pose,strideTime);
     if(inRun&&packItem)ART.pack(c,packItem,cx-direction*7*scale,cy-5*scale,scale*.85,fx>0,time);
     Cargo.accessory(c,Locker.data.companion,p,cx,cy,scale,direction,time);
     Cargo.accessory(c,Locker.data.wear,p,cx,cy,scale,direction,time);
+    if(inRun&&ride){
+      const grip=cy-15,sleeve=p.colors[1],glove=p.colors[3];
+      for(const side of [-1,1]){
+        const hand=cx+side*3;
+        ART.line(c,cx+side*5*scale,cy-8*scale,hand,grip,sleeve);ART.rect(c,hand-1,grip,3,3,glove);
+      }
+    }
   }
   function openBox(box){
-    box.open=true;Effects.play("crate");const pilot=Locker.choice("pilots"),[body,fireColour]=Cargo.palette(pilot);
+    landingHeight=Math.max(landingHeight,box.pad.z);box.open=true;Effects.play("crate");const pilot=Locker.choice("pilots"),[body,fireColour]=Cargo.palette(pilot);
     for(let i=0;i<8;i++){
       particles.push({x:pos(box.pad)+(i%4-1.5)*4,z:box.pad.z+4+Math.floor(i/4)*7,
         vx:(i%4-1.5)*17,vz:-32-Math.random()*30,life:.43+Math.random()*.17,
@@ -659,7 +706,7 @@ const Effects = (() => {
     else if(!chute){chute=true;say("Rescue chute packed")}else{earn(40);say("Crate · +40 tokens")}
   }
   function beginRescue(){
-    Effects.play("chute");chute=false;const candidates=pads.filter(p=>!p.broken&&["pad","save","spring"].includes(p.kind)&&p.z<=z-10);
+    Effects.play("chute");chute=false;const candidates=surfaces.filter(p=>!p.broken&&["pad","save","spring"].includes(p.kind)&&p.z<=z-10&&Math.abs(p.x-x)<w*.55);
     const target=candidates[candidates.length-1]||(map===endless?pads.find(p=>!p.broken&&p.kind==="pad")||pads[0]:pads[checkpoint]);
     rescue={fromX:x,fromZ:Math.max(z,target.z+32),fromCam:cam,target,t:0};vx=0;vz=0;fx=0;say("Parachute deployed");hud();
   }
@@ -667,30 +714,62 @@ const Effects = (() => {
     const r=rescue;r.t=Math.min(1,r.t+dt*.82);const ease=r.t*r.t*(3-2*r.t),target=r.target;
     x=r.fromX+(target.x-r.fromX)*ease;z=r.fromZ+(target.z-r.fromZ)*r.t;
     const dest=Math.max(0,target.z-h*.30);cam=r.fromCam+(dest-r.fromCam)*ease;
-    if(r.t===1){rescue=null;localPeak=target.z;land(target);say("Safe landing")}
+    if(r.t===1){rescue=null;landingHeight=target.z;land(target);say("Safe landing")}
   }
   function size(){
     const b=canvas.getBoundingClientRect(),baseScale=Math.min(b.width/320,Math.max(1.6,b.height/280));
-    const scale=document.body.classList.contains("in-run")?baseScale/1.18:baseScale;
+    const scale=document.body.classList.contains("in-run")?baseScale/1.34:baseScale;
     w=Math.max(320,Math.round(b.width/scale));h=Math.max(140,Math.round(b.height/scale));canvas.width=w;canvas.height=h;
     c.imageSmoothingEnabled=false;
   }
-  // Each leg starts with climbing jumps, levels out for a crossing, then turns back higher up.
+  function layoutStep(i){
+    const phrases=sections[map],span=phrases[0].length;
+    const leg=Math.floor((i-1)/span),phase=(i-1)%span;
+    const first=Math.floor(variation(0,14)*phrases.length);
+    const phrase=phrases[(leg+first)%phrases.length];
+    return {mark:phrase[phase],next:phrase[phase+1],dir:(map%2?-1:1)*(leg%2?-1:1)};
+  }
+  function makeFork(from,to){
+    from.zipTo=to;
+    const steps=4+((map+to.i)%2),height=to.z-from.z,span=to.x-from.x;
+    for(let j=1;j<steps;j++){
+      const u=j/steps;
+      const side={i:-(to.i*8+j),x:from.x+span*u,
+        z:from.z+height*u-(14+map)*Math.sin(Math.PI*u),
+        width:54-map,kind:"pad",broken:false,hit:0,branch:true};
+      detours.push(side);
+      if(j===steps-2)cells.push({pad:side,z:side.z+24,got:false,value:5});
+    }
+  }
   function placePad(previous,pad,rise){
-    const span=12+map%4,leg=Math.floor((pad.i-1)/span),phase=(pad.i-1)%span;
-    const direction=(map%2?-1:1)*(leg%2?-1:1),sideways=phase>=2&&phase<=6;
-    const path=routes[map%routes.length],bend=path[pad.i%path.length]-path[(pad.i-1)%path.length];
-    let dx=sideways?direction*(90+Math.floor(variation(pad.i,2)*18)):clamp(bend,-62,62);
-    if(phase===3)dx=direction*(248+map*6+Math.floor(variation(pad.i,4)*28));
-    pad.x=previous.x+dx;
-    pad.z=previous.z+(phase===3?4:sideways?15+Math.floor(variation(pad.i,1)*11):rise);
-    if(phase===2||phase===3){
+    const {mark,next,dir}=layoutStep(pad.i),v=variation(pad.i,2);
+    let dx,dz;
+    if(mark==="Z"){
+      dx=263+map*5+Math.floor(v*32);
+      const leg=Math.floor((pad.i-1)/sections[map][0].length);
+      dz=leg%4===3?12:83+map*4+Math.floor(v*29);
+    }
+    else if(mark==="^"){dx=(v-.5)*48;dz=rise}
+    else if(mark==="/"){dx=49+v*23;dz=rise*.76}
+    else{dx=(mark===">"?1:-1)*(80+v*27);dz=16+v*14}
+    pad.x=previous.x+dir*dx;pad.z=previous.z+Math.round(dz);
+    // Clear the shared landing before the next climb, so a higher ledge cannot catch its arriving jumper.
+    if(previous.exitSteps&&mark!=="Z"){
+      pad.x=previous.x+previous.exitDir*(previous.exitSteps===2?92:76);
+      pad.z=previous.z+rise;pad.exitDir=previous.exitDir;pad.exitSteps=previous.exitSteps-1;
+    }
+    if(mark==="Z"){pad.exitDir=dir;pad.exitSteps=2}
+    if(mark==="Z"||next==="Z"){
       pad.dock=true;
       if(pad.kind!=="goal"&&pad.kind!=="save")pad.kind="pad";
-      pad.width=Math.max(68,pad.width);
-      if(phase===3)previous.zipTo=pad;
+      pad.width=Math.max(84,pad.width);
     }
+    if(mark==="Z")makeFork(previous,pad);
     return pad;
+  }
+  function indexSurfaces(){
+    surfaces=pads.concat(detours).sort((a,b)=>a.z-b.z);
+    flags=pads.filter(p=>p.kind==="save");
   }
   function extendEndless(){
     let last=pads[pads.length-1];
@@ -708,14 +787,15 @@ const Effects = (() => {
       else if(i%2===0||i%5===0)cells.push({pad,z:pad.z+23,got:false,value:i%10===0?5:1});
     }
     const floor=cam-Math.max(700,h*2);
-    pads=pads.filter(p=>p.z>=floor);boxes=boxes.filter(b=>b.pad.z>=floor);cells=cells.filter(q=>q.pad.z>=floor);
+    detours=detours.filter(p=>p.z>=floor);pads=pads.filter(p=>p.z>=floor);indexSurfaces();boxes=boxes.filter(b=>b.pad.z>=floor);cells=cells.filter(q=>q.pad.z>=floor);
   }
   function build(){
+    detours=[];cells=[];
     if(map===endless){
       pads=[{i:0,x:0,z:0,kind:"pad",broken:false,hit:0,width:106}];boxes=[];cells=[];goal=Infinity;
       extendEndless();return;
     }
-    const m=maps[map],length=Math.ceil(m[11]*1.7);
+    const m=maps[map],length=Math.ceil(m[11]*3.1);
     pads=[];
     for(let i=0;i<length;i++){
       let kind="pad";
@@ -733,8 +813,8 @@ const Effects = (() => {
     }
     goal=pads[pads.length-1].z;
     const occupied=new Set(boxes.map(box=>box.pad));
-    cells=pads.filter(p=>p.i>0&&p.kind!=="goal"&&!occupied.has(p)&&(p.i%2===0||p.i%5===0))
-      .map((pad,index)=>({pad,z:pad.z+23,got:false,value:index%5===3?5:1}));
+    cells.push(...pads.filter(p=>p.i>0&&p.kind!=="goal"&&!occupied.has(p)&&(p.i%2===0||p.i%5===0))
+      .map((pad,index)=>({pad,z:pad.z+23,got:false,value:index%5===3?5:1})));indexSurfaces();
   }
   function pos(p){return p.x+(p.kind==="move"?Math.sin(runTime*(1.25+map*.085)+p.i)*(13+map):0)}
   function wind(){if(map===endless)return Math.min(35,Math.floor(z/1200)*5)*Math.sin(runTime*.72+z*.0018);return map<4?0:Math.sin(runTime*.72+z*.0018)*(map===4?38:46)}
@@ -760,7 +840,7 @@ const Effects = (() => {
     map=i;Locker.select(i);const m=maps[i];
     $("routeTitle").textContent=m[0];
     $("routeId").textContent=i===endless?"∞ / OPEN FREQUENCY":"0"+(i+1)+" / 08 • "+m[1];$("difficulty").textContent=m[2].toUpperCase();
-    $("mechanic").textContent=m[3]+" Jump into an orange handle to ride. Boost to jump off.";$("best").textContent=Locker.data.best[i]+" m";
+    $("mechanic").textContent=m[3]+" Grab anywhere on the orange cable or follow the mint ledges to the same landing.";$("best").textContent=Locker.data.best[i]+" m";
     document.querySelectorAll("#routes button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
   }
   function record(){Locker.record(map,meters(peak));$("best").textContent=Locker.data.best[map]+" m"}
@@ -783,10 +863,10 @@ const Effects = (() => {
   function start(retry=false){
     expand();
     Effects.unlock();
-    chute=false;rescue=null;ride=null;grabAfter=0;boosts=0;packItem=null;usedRibbons.clear();
+    chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;packItem=null;usedRibbons.clear();
     if(!retry){cam=0;build();checkpoint=0;peak=0;earnings=0;savedFlags.clear();runTime=0}
-    for(const pad of pads){pad.hit=0;pad.broken=false}
-    const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;localPeak=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
+    for(const pad of surfaces){pad.hit=0;pad.broken=false}
+    const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
     keyState.clear();fingers.clear();particles.length=0;bank=0;mode="play";ui();hud();$("stage").focus({preventScroll:true});Radio.gameStart();
     $("pilotHandle").textContent=Locker.data.nickname;
     say(retry?"Checkpoint restart":map===endless?"Endless · climb for distance":"Stomp crates · Summit "+meters(goal)+" m");
@@ -801,6 +881,7 @@ const Effects = (() => {
   }
   function fire(){
     if(mode!=="play"||rescue)return;
+    footing=null;
     if(ride){ride=null;grabAfter=runTime+.45;charges=1}
     if(boosts>0){
       Effects.play("jet");const shot=packItem;boosts--;vz=Math.max(vz,shot.power);fx=.55;spark(x,z,shot.fire,18,95);say(shot.name+" · "+boosts+" shots");
@@ -811,29 +892,60 @@ const Effects = (() => {
     hud();
   }
   function land(p){
-    z=p.z;p.hit=.22;charges=1;
+    z=p.z;landingHeight=Math.max(landingHeight,p.z);p.hit=.22;charges=1;
     if(p.kind==="goal"){
       Effects.play("flag");earn(100+map*12);record();overlay("won","Summit reached",meters(goal)+" m · "+earnings+" tokens banked",map===endless-1?"Run again":"Next course");return;
     }
     if(p.kind==="break"){p.broken=true;spark(x,z,"#ff9c7d",15);say("Pad crumbled")}
-    const spring=p.kind==="spring"||(map===7&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0);vz=spring?545:390;
+    const spring=p.kind==="spring"||(map===7&&!p.branch&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0);vz=spring?545:390;
     if(spring){Effects.play("spring");fx=.48;chain=(p.i>lastSpring&&lastSpring>=0&&p.i-lastSpring<=6)?chain+1:1;lastSpring=p.i;say(chain>1?"Spring chain ×"+chain:"Spring boost")}
     if(map===endless&&p.kind==="save"){
       if(!p.claimed){p.claimed=true;earn(30);say("Relay "+(p.i/12)+" · +30 tokens")}
     }else if(p.kind==="save"&&p.i>checkpoint){
       checkpoint=p.i;if(!savedFlags.has(p.i)){savedFlags.add(p.i);earn(30)}say("Checkpoint · +30 tokens");
     }
+    if(!spring&&p.kind!=="break"&&(keyState.has("left")||keyState.has("right")||[...fingers.values()].some(v=>v==="left"||v==="right"))){
+      footing={pad:p,time:.15};vz=0;
+    }
     spark(x,z,spring?"#ffad72":"#9eb0b3",spring?12:5);
   }
+  const handleX=p=>p.x-Math.sign(p.zipTo.x-p.x)*21;
   function cableHeight(p,u){
     return p.z+52+(p.zipTo.z+30-p.z-52)*u-20*u*(1-u);
   }
+  function catchCable(anywhere){
+    let closest=14,candidate=null;
+    for(const p of pads){
+      if(!p.zipTo)continue;
+      const start=handleX(p),span=p.zipTo.x-start,u=clamp((x-start)/span,0,1);
+      if(!anywhere&&Math.abs(x-start)>10)continue;
+      const distance=Math.hypot(x-start-span*u,z+20-cableHeight(p,u));
+      if(distance<closest){candidate={pad:p,u};closest=distance}
+    }
+    if(candidate){ride=candidate;footing=null;Effects.play("lift");say("Zipline · boost to jump off")}
+    return Boolean(candidate);
+  }
   function slide(dt){
-    const p=ride.pad,to=p.zipTo,distance=Math.abs(to.x-p.x);
+    const p=ride.pad,to=p.zipTo,startX=handleX(p),distance=Math.hypot(to.x-startX,to.z-p.z-22);
     ride.u=Math.min(1,ride.u+dt*285/distance);
-    const u=ride.u;face=Math.sign(to.x-p.x);x=p.x+(to.x-p.x)*u;z=cableHeight(p,u)-20;
-    vx=0;vz=0;peak=Math.max(peak,z);localPeak=Math.max(localPeak,z);
+    const u=ride.u;face=Math.sign(to.x-p.x);x=startX+(to.x-startX)*u;z=cableHeight(p,u)-20;
+    vx=0;vz=0;peak=Math.max(peak,z);followHeight(dt);hud();
     if(u===1){ride=null;grabAfter=runTime+.45;vz=-60;charges=1}
+  }
+  function followHeight(dt){
+    // Rest on the landing. Only a high boost or a long cable needs extra headroom.
+    let target=Math.max(0,landingHeight-h*.32,z-h*.72);
+    let nearest=null,bestDistance=Infinity;
+    for(const flag of flags){
+      const dx=flag.x-x,dz=flag.z-z;
+      if(Math.abs(dx)>w*.48||Math.abs(dz)>h*.67)continue;
+      const distance=dx*dx+dz*dz;
+      if(distance<bestDistance){nearest=flag;bestDistance=distance}
+    }
+    if(nearest)target=Math.min(target,Math.max(0,nearest.z));
+    // Keep the view steady between landings, including a return from a high jump.
+    if(target>cam)cam+=(target-cam)*Math.min(1,dt*6);
+    else if(nearest&&cam>nearest.z)cam+=(Math.max(0,nearest.z)-cam)*Math.min(1,dt*6);
   }
   function step(dt){
     runTime+=dt;
@@ -842,14 +954,18 @@ const Effects = (() => {
     const dirs=new Set([...keyState,...fingers.values()]);
     const dir=Number(dirs.has("right"))-Number(dirs.has("left"));if(dir)face=dir;
     const target=dir*223+wind();vx+=(target-vx)*Math.min(1,dt*(dir?14:16));x+=vx*dt;
-    const slow=jet().id==="glide"&&vz<0;vz-=(slow?520:738)*dt;z+=vz*dt;
-    if(runTime>=grabAfter){
-      const dock=pads.find(p=>p.zipTo&&Math.abs(x-p.x)<=17&&Math.abs(z+20-cableHeight(p,0))<=8);
-      if(dock){ride={pad:dock,u:0};Effects.play("lift");say("Zipline · boost to jump off");slide(dt);return}
+    if(footing){
+      const f=footing;f.time-=dt;strideTime+=Math.abs(vx)*dt;
+      if(f.time>0&&dir&&Math.abs(x-pos(f.pad))<=f.pad.width/2+1){
+        z=f.pad.z;followHeight(dt);hud();return;
+      }
+      footing=null;vz=390;
     }
+    const slow=jet().id==="glide"&&vz<0;vz-=(slow?520:738)*dt;z+=vz*dt;
+    if(runTime>=grabAfter&&catchCable(dirs.has("grab"))){slide(dt);return}
     if(map===6&&vz>0){for(const p of pads){if(p.i%5!==3||usedRibbons.has(p.i))continue;
       const gate=p.z+30;if(prev<gate&&z>=gate&&Math.abs(x-pos(p))<20){usedRibbons.add(p.i);vz=485;spark(x,z,"#b2e3d4",14);say("Updraft!")}}}
-    if(vz<=0)for(let i=pads.length-1;i>=0;i--){const p=pads[i];const box=boxes.find(b=>b.pad===p&&!b.open);
+    if(vz<=0)for(let i=surfaces.length-1;i>=0;i--){const p=surfaces[i];if(p.z>prev||p.z+16<z)continue;const box=boxes.find(b=>b.pad===p&&!b.open);
       if(box&&prev>=p.z+16&&z<=p.z+16&&Math.abs(x-pos(p))<=14){openBox(box);break}
       if(!p.broken&&prev>=p.z&&z<=p.z&&Math.abs(x-pos(p))<p.width/2+4){land(p);break}}
     if(mode!=="play")return;
@@ -858,11 +974,11 @@ const Effects = (() => {
         cell.got=true;Effects.play("cell");charges=1;earn(cell.value);spark(cx,cell.z,cell.value===5?"#ce9df4":"#ffc487",9);say(cell.value===5?"+5 tokens":"+1 token")
       }
     }
-    localPeak=Math.max(localPeak,z);peak=Math.max(peak,z);cam+=(Math.max(0,localPeak-h*.42)-cam)*Math.min(1,dt*10);
+    peak=Math.max(peak,z);followHeight(dt);
     if(chute&&vz<0&&z<cam+3){beginRescue();return}
     if(z<cam-47){record();overlay("lost","Missed the pad",meters(peak)+" m · "+earnings+" tokens banked",checkpoint?"From checkpoint":"Try again");return}
     if(fx>0){fx-=dt;if(Math.random()<.56)spark(x,z,jet().fire,1,25)}
-    pads.forEach(p=>p.hit=Math.max(0,p.hit-dt));
+    surfaces.forEach(p=>p.hit=Math.max(0,p.hit-dt));
     for(let i=particles.length-1;i>=0;i--){const a=particles[i];a.life-=dt;if(a.life<=0){particles.splice(i,1);continue}a.x+=a.vx*dt;a.z+=a.vz*dt;a.vz-=138*dt}
     toastTime-=dt;if(toastTime<=0)$("message").hidden=true;hud();
   }
@@ -881,23 +997,25 @@ const Effects = (() => {
   }
   function drawCable(p,origin){
     const to=p.zipTo,az=sy(cableHeight(p,0)),bz=sy(cableHeight(p,1));
-    const ax=origin+p.x,bx=origin+to.x,dir=Math.sign(bx-ax);
-    if(Math.max(ax,bx)<-12||Math.min(ax,bx)>w+12||bz< -55||az>h+5)return;
+    const ax=origin+handleX(p),bx=origin+to.x,dir=Math.sign(bx-ax);
+    if(Math.max(ax,bx)<-12||Math.min(ax,bx)>w+12||Math.max(az,bz)< -55||Math.min(az,bz)>h+5)return;
     for(const [px,top,base] of [[ax,az,sy(p.z)],[bx,bz,sy(to.z)]]){
       ART.rect(c,px-2,top,4,base-top,"#344553");ART.rect(c,px-1,top+2,1,base-top-2,"#9faaa3");
       ART.rect(c,px-4,top-2,8,4,"#f5ac6c");
     }
     c.beginPath();c.moveTo(ax,az);c.quadraticCurveTo((ax+bx)/2,(az+bz)/2+10,bx,bz);c.strokeStyle="#d3b897";c.lineWidth=1.5;c.stroke();
-    for(let j=0;j<2;j++){const tip=ax+dir*(8+j*6);ART.line(c,tip,az+3,tip+dir*3,az+6,"#ffc184");ART.line(c,tip+dir*3,az+6,tip,az+9,"#ffc184")}
+    for(let j=0;j<2;j++){const tip=ax+dir*(8+j*6);ART.line(c,tip,az+6,tip+dir*3,az+3,"#ffc184");ART.line(c,tip+dir*3,az+3,tip+dir*3,az+7,"#ffc184")}
     const u=ride&&ride.pad===p?ride.u:0,px=ax+(bx-ax)*u,py=sy(cableHeight(p,u));
     ART.rect(c,px-3,py-2,6,4,"#37424e");ART.rect(c,px-1,py+2,2,5,"#ded1ae");ART.rect(c,px-4,py+6,8,2,"#ffad63");
+    if(ride&&ride.pad===p&&!reduce){const phase=(runTime*12)%1;ART.rect(c,px-dir*(4+phase*7),py+phase*4,2,1,"#ffce85")}
   }
   function draw(t){
     if(mode==="idle"){idle(t);return}
     const origin=w/2-cameraX;
     ART.scenery(c,w,h,map===endless?Math.floor(cam/2500)%endless:map,cam,t,cameraX);
     for(const p of pads)if(p.zipTo)drawCable(p,origin);
-    for(const p of pads){const y=sy(p.z);if(p.broken||y< -20||y>h+5)continue;ART.pad(c,origin+pos(p)-p.width/2,y,p.width,map===7&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0?"spring":p.kind,p.hit);
+    for(const p of surfaces){const y=sy(p.z);if(p.broken||y< -20||y>h+5)continue;ART.pad(c,origin+pos(p)-p.width/2,y,p.width,map===7&&!p.branch&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0?"spring":p.kind,p.hit);
+      if(p.branch){ART.rect(c,origin+p.x-6,y+2,12,2,"#75d9c9")}
       if(map===6&&p.i%5===3&&!usedRibbons.has(p.i)){const cx=origin+pos(p);for(let i=-1;i<=1;i++){const lift=(runTime*12)%8;ART.line(c,cx+i*9-3,y-28-lift,cx+i*9,y-32-lift,"#a2dccc");ART.line(c,cx+i*9,y-32-lift,cx+i*9+3,y-28-lift,"#a2dccc")}}}
     for(const b of boxes){const y=sy(b.pad.z);if(!b.open&&y>=0&&y<h+20)Cargo.crate(c,origin+pos(b.pad),y,b.rare)}
     cells.forEach(q=>{const y=sy(q.z);if(!q.got&&y>0&&y<h)ART.cell(c,origin+pos(q.pad),y,t,q.value)});
@@ -922,7 +1040,7 @@ const Effects = (() => {
   $("pause").onclick=pause;
   $("again").onclick=()=>{if(mode==="paused")pause();else if(mode==="won"){select(Math.min(endless-1,map+1));start()}else start(checkpoint>0)};
   $("menu").onclick=()=>{record();mode="idle";collapse();ui();$("play").focus({preventScroll:true})};
-  const move={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right"};
+  const move={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",KeyE:"grab"};
   window.addEventListener("keydown",e=>{
     if(mode!=="play"&&mode!=="paused")return;
     if(e.code==="Escape"||e.code==="KeyP"){e.preventDefault();if(!e.repeat)pause();return}
@@ -936,9 +1054,9 @@ const Effects = (() => {
   document.querySelectorAll("[data-move]").forEach(b=>{
     b.onpointerdown=e=>{if(mode!=="play")return;e.preventDefault();b.setPointerCapture(e.pointerId);if(b.dataset.move==="jet")fire();else fingers.set(e.pointerId,b.dataset.move)};
     for(const ev of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(ev,e=>fingers.delete(e.pointerId));
-    b.onclick=e=>{if(e.detail===0&&b.dataset.move==="jet")fire()};
+    b.onclick=e=>{if(e.detail!==0||mode!=="play")return;if(b.dataset.move==="jet")fire();if(b.dataset.move==="grab"&&!ride&&!rescue&&runTime>=grabAfter)catchCable(true)};
   });
-  if(matchMedia("(pointer: coarse)").matches)$("controls").textContent="Hold an arrow to steer. Tap Boost in midair.";
+  if(matchMedia("(pointer: coarse)").matches)$("controls").textContent="Hold an arrow to steer. Hold Grab near a cable. Tap Boost to jump off.";
   const briefing=$("briefing");
   let briefingTimer;
   for(const pilot of ART.pilots){
