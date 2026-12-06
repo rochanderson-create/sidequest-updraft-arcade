@@ -39,6 +39,17 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 @media(pointer:coarse){.in-run .touch button{min-width:0;min-height:46px;flex:1}.in-run .touch button[data-move=grab]{font:600 15px var(--mono)}}
 #scoreList{padding:0;list-style:none}#scoreList li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;font:13px var(--mono)}#playerMenu{font-size:12px;max-width:13ch;overflow:hidden;text-overflow:ellipsis}#account{width:min(410px,94vw);background:#1c1e20}#account label{display:block;font:13px var(--mono);margin:16px 0 6px}#account input:not([type=checkbox]){width:100%;border:1px solid #56585c;border-radius:5px;background:#121415;padding:12px;color:var(--ink);font:16px var(--mono)}#accountError,#saveWarning{color:#ffc5a8}#accountError{font-size:13px;min-height:1em}#guestPlay{margin-top:10px}#savePanel .dialogtop{justify-content:space-between;margin-top:12px}#saveWarning{position:fixed;z-index:25;bottom:2px;left:10px;max-width:90vw;padding:8px;background:#211b18;font:12px var(--mono)}
 .hud #fuel.gold-fuel{color:#ffe9ad;border-color:#a9813f;background:linear-gradient(to right,#f3c259 var(--remaining),#59462c var(--remaining)) bottom/100% 3px no-repeat,#211e17;padding-bottom:9px}
+.lobby-nav{display:flex;gap:6px;align-items:center;margin:0 0 13px;border-bottom:1px solid #34363a;padding-bottom:9px}.lobby-nav button{padding:9px 21px;border-radius:4px;font-weight:750;font-size:15px;color:#bfc2c4}.lobby-nav button[aria-selected=true]{color:#171a1c;background:#e2e7e3}.lobby-nav button:hover{box-shadow:inset 0 0 0 1px #838985}
+#modePanel{padding:0;overflow:hidden;border-radius:10px;background:#16191b}.strip{background:#1b1e20}#modePanel #stage{border:0;border-radius:0;height:clamp(340px,55svh,600px)}body.in-run #modePanel #stage{height:100%;height:100dvh}
+.lobby{inset:0 auto 0 0;top:0;transform:none;display:flex;flex-wrap:wrap;align-content:end;align-items:center;width:52%;max-width:none;padding:0 0 6% 5%;background:linear-gradient(90deg,#0d1219e8,#0d121985 58%,transparent)}.lobby .routeid,.lobby #routeTitle{width:100%}.lobby #routeTitle{font:850 clamp(46px,6.8vw,96px)/.92 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.08em;max-width:9ch;text-wrap:balance;margin:12px 0 22px}.lobby .primary{min-width:105px}.lobby .crew-link{margin-left:5px}.lobby .routeid{color:#ffbd91}
+.pilot-plate{position:absolute;right:20px;bottom:16px;display:grid;justify-items:end;color:#fff;text-shadow:0 1px 4px #141115}.pilot-plate small{font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em}.pilot-plate strong{font-size:20px}.pilot-plate button{font:11px var(--mono);margin-top:5px;padding:5px 9px;border:1px solid #899396;border-radius:3px;background:#14191bc9;color:#fff}
+.collection{min-height:390px;background:#191c1e;border:1px solid var(--line);padding:clamp(16px,3vw,36px);border-radius:9px}.collection>.dialogtop h2,.shop-head h2{font-size:clamp(32px,4.4vw,66px);letter-spacing:-.065em;margin:0}.collection .merch{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}.collection .item{background:#24282a;border:1px solid #444a4a;padding:13px;border-radius:5px}.collection .item.equipped{border-color:#ee8856}.collection .item canvas{width:100%;height:92px;border-bottom:1px solid #414747;background:radial-gradient(ellipse at center,#353e42,transparent 74%);margin-bottom:7px}
+.shop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(110deg,#14292c,#23434c 70%,#222c3c);border-bottom:2px solid #97c6cf;padding:20px;border-radius:4px}.shop-head .routeid{color:#c6e8e7}.shop-head h2 span{color:#9cdcde}.shop-head canvas{width:min(39%,310px);height:auto}.shop-filter{display:flex;gap:6px;margin:16px 0}.shop-filter button{border:1px solid #43494a;border-radius:4px;padding:8px 13px;font-size:13px}.shop-filter button[aria-pressed=true]{background:#e0e6e2;color:#182322}
+#mapLoad{position:absolute;inset:0;isolation:isolate;background:#142b38;z-index:8;display:flex;align-items:flex-end}#loadArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% center;z-index:-2}#mapLoad:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#071220f5,transparent 45%)}.load-caption{padding:clamp(22px,6vw,80px);width:min(100%,620px);color:#fff}.load-caption small{font:13px var(--mono);color:#c4ece7}.load-caption h2{font:800 clamp(35px,6vw,76px)/1 system-ui;letter-spacing:-.075em;margin:6px 0 14px}.load-caption progress{width:min(290px,100%);height:6px;accent-color:#f1ba77}
+@media(max-width:650px){.lobby-nav{margin-bottom:6px;gap:2px}.lobby-nav button{padding:8px 16px}.lobby{width:58%;padding:0 0 5% 4%}.lobby #routeTitle{font-size:clamp(36px,8.5vw,53px);margin:9px 0 12px}.lobby .crew-link{margin:2px 0;padding:6px 8px}.pilot-plate{right:8px;bottom:9px}.collection .merch{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.collection .item{padding:8px}.shop-head{padding:12px}.shop-head canvas{width:38%}#modePanel #stage{height:clamp(300px,47svh,440px)}}
+@media(max-height:500px) and (orientation:landscape){#modePanel #stage{height:62svh;min-height:170px}.lobby #routeTitle{font-size:38px}.lobby{padding-bottom:14px}}
+#mapLoad{display:grid;align-content:center;justify-items:center;gap:0;background:#191e2e}#mapLoad:before{display:none}#loadArt{position:static;z-index:auto;width:min(100%,calc(69dvh * 2.074));height:auto;aspect-ratio:448/216;object-fit:contain;image-rendering:pixelated}.load-caption{padding:16px 22px 4px;width:min(100%,calc(69dvh * 2.074))}.load-caption h2{font-size:clamp(25px,4vw,42px);margin:5px 0 10px}.lobby{display:grid;grid-template-columns:max-content 1fr;justify-items:start;column-gap:8px}.lobby #routeTitle,.lobby .routeid{grid-column:1/-1}.lobby .crew-link{align-self:center}
+@media(max-width:540px){.lobby .crew-link{grid-column:1/-1}.load-caption{padding:14px}.shop-head .routeid{font-size:10px}}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -49,16 +60,23 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <symbol id="close-icon" viewBox="0 0 256 256"><path d="m56 56 144 144m0-144L56 200" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></symbol>
 </defs></svg>
 <main inert>
-<header><a class="logo" href="./" aria-label="Sidequest home"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span>SIDEQUEST<span class="word-dot">.</span></a><div class="head-controls"><span class="wallet" aria-label="Token balance"><i class="cell" aria-hidden="true"></i><b id="wallet">0</b><span>tokens</span></span><button id="playerMenu" class="secondary" aria-label="Player scores and account">Player</button><button id="openLocker" class="lockerbtn"><svg><use href="#pack-icon"/></svg>Locker</button></div></header>
-<section class="deck" aria-label="Updraft arcade"><div class="strip"><div class="game-id"><i></i> UPDRAFT <b>/</b> ARCADE</div><span class="grille" aria-hidden="true"></span><span class="status"><i></i><span id="stateLabel">STANDBY</span></span></div>
+<header><a class="logo" href="./" aria-label="Sidequest home"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span>SIDEQUEST<span class="word-dot">.</span></a><div class="head-controls"><span class="wallet" aria-label="Token balance"><i class="cell" aria-hidden="true"></i><b id="wallet">0</b><span>tokens</span></span><button id="playerMenu" class="secondary" aria-label="Player scores and account">Player</button></div></header>
+<nav class="lobby-nav" role="tablist" aria-label="Arcade lobby"><button id="modeTab" role="tab" aria-controls="modePanel" aria-selected="true">Mode</button><button id="openLocker" role="tab" aria-controls="locker" aria-selected="false" tabindex="-1">Locker</button><button id="shopTab" role="tab" aria-controls="shop" aria-selected="false" tabindex="-1">Shop</button></nav>
+<section class="deck" id="modePanel" role="tabpanel" aria-labelledby="modeTab"><div class="strip"><div class="game-id"><i></i> UPDRAFT <b>/</b> ARCADE</div><span class="grille" aria-hidden="true"></span><span class="status"><i></i><span id="stateLabel">STANDBY</span></span></div>
 <div id="stage" tabindex="-1"><canvas id="world" aria-label="Steer with arrow keys and boost with Space. Press E near any part of a zipline to grab it. Boost to release."></canvas>
-<div class="lobby" id="lobby"><span class="routeid" id="routeId">01 / 08 • ROOFTOPS</span><h1>Updraft<span>.</span></h1><p id="routeTitle">Night Relay</p><button class="primary" id="play"><svg><use href="#play-icon"/></svg>Play</button><button class="crew-link" id="crewButton">Meet the crew</button></div>
+<div class="lobby" id="lobby"><span class="routeid" id="routeId">01 / 08 • ROOFTOPS</span><h1 id="routeTitle">Night Relay</h1><button class="primary" id="play"><svg><use href="#play-icon"/></svg>Play</button><button class="crew-link" id="crewButton">Meet the crew</button></div>
+<div id="pilotPlate" class="pilot-plate"><small>Equipped pilot</small><strong id="lobbyPilot"></strong><button id="previewToggle" type="button" aria-label="Pause course preview">Pause preview</button></div>
+<div id="mapLoad" hidden><img id="loadArt" src="data:image/png;base64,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" alt="The relay crew and four winter pilots gather under Christmas lights on a snowy rooftop."><div class="load-caption" role="status" aria-live="polite"><small id="loadCourse"></small><h2>Finding map<span aria-hidden="true">…</span></h2><progress id="loadProgress" aria-label="Course preparation" max="3" value="0"></progress></div></div>
 <div class="hud" id="hud" hidden><span><small>ALT</small> <b id="alt">0</b> m</span><span id="pilotHandle"></span><span id="fuel">BOOST ●</span><span><span class="sr">Tokens earned </span>+<b id="earned">0</b> <i class="cell"></i></span><button class="square" id="pause" aria-label="Pause game"><svg><use href="#pause-icon"/></svg></button></div>
 <div id="message" hidden></div>
 <div class="cover" id="cover" hidden><div class="panel"><span class="routeid" id="summaryTag"></span><h2 id="summaryTitle"></h2><p id="summaryText"></p><div class="actions"><button id="again" class="primary"></button><button id="menu" class="secondary">Menu</button></div></div></div><div id="touch" class="touch" hidden><button data-move="left" aria-label="Steer left">←</button><button data-move="right" aria-label="Steer right">→</button><button data-move="grab" aria-label="Grab nearby zipline">Grab</button><button data-move="jet"><svg><use href="#bolt-icon"/></svg>Boost</button></div></div>
 <div class="routes"><div class="route-stats"><span id="difficulty"></span><span class="separator">/</span><span>BEST <strong id="best">0 m</strong></span></div><div class="routelist" id="routes" aria-label="Select course" role="group"></div></div></section>
 
-<section class="foot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>E</kbd> grab <kbd>SPACE</kbd> boost · hold for gold pack <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
+<section class="collection" id="locker" role="tabpanel" aria-labelledby="openLocker" hidden><div class="dialogtop"><h2>Your locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b> tokens</span></div>
+<nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="accessories">Accessories</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
+<div id="lockerShelf"><div id="merch" class="merch"></div></div><section id="codePanel" hidden><h3>Redeem tokens</h3><form id="redeemForm"><label for="codeInput">Token code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><div class="dialogtop"><strong id="accountOwner"></strong><button id="switchPilot" class="secondary">Switch player</button></div><h3>Personal bests</h3><ul id="scoreList"></ul><h3 id="saveTitle">Take your locker with you</h3><p id="saveHint">Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></section>
+<section id="shop" class="collection" role="tabpanel" aria-labelledby="shopTab" hidden><div class="shop-head"><div><span class="routeid">Winter collection</span><h2>Snow Patrol<span>.</span></h2></div><canvas id="winterCrew" width="210" height="64" aria-label="Tinsel, Clove, Drift and Rime Walker"></canvas></div><div class="shop-filter" aria-label="Shop collection"><button id="winterFilter" aria-pressed="true">Winter skins</button><button id="allFilter" aria-pressed="false">All pilots</button></div><div id="shopShelf"></div><p id="shopNote" class="note" role="status"></p></section>
+<section class="foot" id="lobbyFoot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>E</kbd> grab <kbd>SPACE</kbd> boost · hold for gold pack <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
 </main>
 <dialog id="briefing" aria-labelledby="briefTitle"><div class="signal-line"><span>UPDRAFT FM</span><span>23:48</span></div>
 <h2 id="briefTitle">Dead air<span>.</span></h2><p>The summit antenna went quiet halfway through a song. Your crew has one spare transmitter. Bounce from roof to roof and get it on the air.</p>
@@ -77,9 +95,6 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <label id="carryLabel" hidden><input type="checkbox" id="carrySave"> Start with this browser’s guest scores and locker</label>
 <p id="accountError" role="status"></p><div class="actions"><button id="authSubmit" class="primary">Sign in</button><button type="button" id="authMode" class="secondary">Create account</button></div>
 <button type="button" id="guestPlay" class="crew-link">Play as guest</button></form></dialog>
-<dialog id="locker"><div class="dialogtop"><h2>Locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b> tokens</span><button class="square" id="closeLocker" aria-label="Close locker"><svg><use href="#close-icon"/></svg></button></div>
-<nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="accessories">Accessories</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
-<div id="merch" class="merch"></div><section id="codePanel" hidden><h3>Redeem tokens</h3><form id="redeemForm"><label for="codeInput">Token code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><div class="dialogtop"><strong id="accountOwner"></strong><button id="switchPilot" class="secondary">Switch player</button></div><h3>Personal bests</h3><ul id="scoreList"></ul><h3 id="saveTitle">Take your locker with you</h3><p id="saveHint">Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></dialog>
 <dialog id="restore"><h2>Load this locker?</h2><p id="restoreInfo"></p><p>This replaces the save in this browser.</p><div class="actions"><button class="primary" id="loadSave">Load save</button><button class="secondary" id="keepSave">Keep current</button></div></dialog>
 <p id="saveWarning" hidden role="alert"></p><div class="sr" role="status" id="announce"></div><script>"use strict";
 const ART = (() => {
@@ -96,7 +111,11 @@ const ART = (() => {
     {"id":"ashhydra","name":"Cinder Hydra","desc":"Three furnace snouts breathe separate streams of embers.","cost":20000,"colors":["#342334","#793542","#d55136","#ffab46","#ffec9d","#8b7565"],"shape":["  4     4     4","  32    32    32"," 2351  2351  2351"," 33344 33344 33344","  221   22   22","   221  22  221","    2233223321"," 4   23444321  4"," 34 123555322 43","  3322344432233","   11233333221","     22666221","     32  23","    552  255"]},
     {"id":"reeforgan","name":"Reef Organ","desc":"A hermit crab hauling a cathedral of singing coral pipes.","cost":45000,"colors":["#182e3e","#356775","#49baaa","#fa947d","#ffe7ad","#a8edef"],"shape":["       6","   6  353    6","  353 323   353","  323 323 6 323","  323 353353323","  353 323323353","  1233323323321","   12322223321"," 44  2366632  44"," 454 2454542 454","  4442444442444","    12344321","   4432  2344","  44 43  34 44"]},
     {"id":"staticjack","name":"Channel Zero","desc":"A pirate broadcast in a cracked TV suit, trailing scan lines.","cost":70000,"colors":["#252237","#594170","#876d9f","#6dffee","#ff69ba","#f5eedf"],"shape":["    5     4","     3   3","  122333333221"," 12311111111321"," 13444444444321"," 13555115555321"," 13446114644321"," 13344444433321","  122223323221","    15  41","  522333333224"," 55 13444431 44","    12233221","     24  52","    444  555"]},
-    {"id":"umbra","name":"Event Horizon","desc":"A black sun in a ceremonial shell, with three orbiting moons.","cost":100000,"colors":["#201b33","#554175","#9776cd","#ffcb73","#fff0c5","#b8a3fa"],"shape":["     4  4  4","     34 4 43","    123454321","   12411111421","   34111111143","  1341111111431","   34111111143","   12411111421","    123444321","   63326662336","  6322333332236"," 632134555431236","  11 1234321 11","    123333321","   12321 12321","   6611   1166"]}
+    {"id":"umbra","name":"Event Horizon","desc":"A black sun in a ceremonial shell, with three orbiting moons.","cost":100000,"colors":["#201b33","#554175","#9776cd","#ffcb73","#fff0c5","#b8a3fa"],"shape":["     4  4  4","     34 4 43","    123454321","   12411111421","   34111111143","  1341111111431","   34111111143","   12411111421","    123444321","   63326662336","  6322333332236"," 632134555431236","  11 1234321 11","    123333321","   12321 12321","   6611   1166"]},
+    {"id":"tinsel","name":"Tinsel","desc":"A pine-tree courier wrapped in coloured bulbs.","cost":1200,"colors":["#163738","#256350","#61a376","#ffc752","#e86b62","#f2e7bb"],"shape":["       4","      444","       4","      131","     13331","    1325231","     13331","   123343321","  13323623331","    1313131","  13355333321"," 1333433233331","122333325333221","     16661","     32 23","    221 122"],"winter":true},
+    {"id":"clove","name":"Clove","desc":"A gingerbread skater with icing cuffs and peppermint wheels.","cost":2400,"colors":["#492f34","#a35735","#dc925b","#fff0ca","#d84e51","#67b4a6"],"shape":["      555","    1555554","    4444444","   123333321","   134334431","   131331131","   133443331","    1233331","  441555555144"," 43213344331334","  112335533211","    13344331","    12333321","    141 141","   1661 1661","   55    55"],"winter":true},
+    {"id":"drift","name":"Drift","desc":"An arctic hare in glacier goggles and a blue parka.","cost":1800,"colors":["#263648","#5985ac","#9bc9d3","#eff7ed","#ffa562","#637998"],"shape":["   44    44","   464  464","   14411441","   14444441","  1223333321","  1341131431","   14454441","    144441","   13355331","  4323333234","  4123223214","    1333321","   12233221","    144 441","   4441 1444"],"winter":true},
+    {"id":"rime","name":"Rime Walker","desc":"An ice golem with a lantern glowing behind its ribs.","cost":6000,"colors":["#24334c","#506696","#89b6dd","#dcfaff","#ffc583","#ab91d8"],"shape":["    4    4","   434  434","  1333443331","   13444431","   13133131","    133331","  4432222344"," 433134431334"," 321345543123"," 431345543134","  4123443214","    123321","    131131","   143  341","  4441  1444"],"winter":true}
   ];
   const jets=[
     {id:"pulse",name:"Pulse",desc:"One strong shot per landing.",cost:0,power:465,charges:1,body:"#879b95",fire:"#ff9560",type:0},
@@ -233,7 +252,7 @@ const Cargo = (() => {
     {id:"drone",name:"Pip drone",slot:"companion",desc:"A hovering camera buddy. Flies alongside any wearable."},
     {id:"kite",name:"Pocket ray",slot:"companion",desc:"A tiny sky ray on a ribbon. Pair it with any wearable."}
   ];
-  const palettes={ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
+  const palettes={tinsel:["#61a376","#ffc752"],clove:["#d84e51","#fff0ca"],drift:["#5985ac","#dcfaff"],rime:["#89b6dd","#ffc583"],ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
   const patterns={
     backpack:["....11111....","...1222221...","..133333331..",".13344444331.",".12331113321.","1223333333221","1231111111321","1232555521321",".13212221231.",".12222222221.","..111111111.."],
     goggles:["..11111.11111..",".1222221222221.","123444212344421","123454222345421",".1244421244421.","..12221.12221..","...111...111..."],
@@ -434,17 +453,31 @@ const Locker = (() => {
     p.best=p.best.map((_,i)=>number(raw.best?.[i],Number.MAX_SAFE_INTEGER));return p;
   }
   const promos={UPDRAFT600:600, SKYHIGH900:900};
-  let profile=base(),tab="pilots",pending=null,storeOK=true;
+  let profile=base(),tab="pilots",pending=null,storeOK=true,screen="mode",winterOnly=true;
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
   function sync(){if(Accounts.id)Accounts.save(profile);else try{localStorage.setItem(key,JSON.stringify(profile))}catch{storeOK=false}
     $("wallet").textContent=profile.cells;$("lockerBalance").textContent=profile.cells;}
   function earn(n){profile.cells+=n;sync()}
   function record(i,m){if(m>profile.best[i]){profile.best[i]=m;sync()}}
   function choice(group){return ART[group].find(x=>x.id===profile[group==="pilots"?"pilot":"jet"])}
+  const tabIds={mode:"modeTab",locker:"openLocker",shop:"shopTab"};
+  function navigate(next){
+    screen=next;
+    for(const [page,id] of Object.entries(tabIds)){
+      const selected=page===screen,button=$(id);
+      button.setAttribute("aria-selected",String(selected));button.tabIndex=selected?0:-1;
+      $(page==="mode"?"modePanel":page).hidden=!selected;
+    }
+    $("lobbyFoot").hidden=screen!=="mode";$("lockerNote").textContent="";$("shopNote").textContent="";
+    if(screen!=="mode")drawStore();
+    $("lobbyPilot").textContent=choice("pilots").name;
+  }
   function drawStore(){
     $("accountOwner").textContent=Accounts.id?"Signed in as "+Accounts.id:"Guest locker";
     $("saveHint").textContent=Accounts.id?"Open your save link on another device and enter your player password. If your account is already there, the higher score for each course is kept.":"Copy a guest save link to carry your locker and best heights to another device.";
-    const grid=$("merch"),save=tab==="save",codes=tab==="codes",wearables=tab==="accessories";
+    const grid=$("merch"),shopping=screen==="shop",save=!shopping&&tab==="save",codes=!shopping&&tab==="codes",wearables=!shopping&&tab==="accessories";
+    const feedback=$(shopping?"shopNote":"lockerNote");
+    $(shopping?"shopShelf":"lockerShelf").append(grid);
     grid.replaceChildren();grid.hidden=save||codes;$("savePanel").hidden=!save;$("codePanel").hidden=!codes;
     document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
     if(save){
@@ -454,8 +487,11 @@ const Locker = (() => {
       }));
     }
     if(codes||save)return;
-    for(const item of wearables?Cargo.accessories:ART.pilots){
-      const slot=item.slot||"wear",owned=profile[tab].includes(item.id),active=(wearables?profile[slot]:profile.pilot)===item.id;
+    const catalog=wearables?Cargo.accessories:ART.pilots;
+    const items=catalog.filter(item=>shopping?(!winterOnly||item.winter):profile[wearables?"accessories":"pilots"].includes(item.id));
+    if(!items.length){feedback.textContent="Land on blue crates to collect accessories. Choose one here to equip it.";return}
+    for(const item of items){
+      const slot=item.slot||"wear",owned=profile[wearables?"accessories":"pilots"].includes(item.id),active=(wearables?profile[slot]:profile.pilot)===item.id;
       const card=document.createElement("article");card.className="item"+(active?" equipped":"");
       const view=document.createElement("canvas");view.width=wearables?68:48;view.height=wearables?56:48;view.setAttribute("aria-hidden","true");
       const ctx=view.getContext("2d");
@@ -469,12 +505,12 @@ const Locker = (() => {
       button.setAttribute("aria-label",item.name+" — "+button.textContent);
       button.onclick=()=>{
         if(!owned&&!wearables){
-          if(profile.cells<item.cost){$("lockerNote").textContent="Earn "+(item.cost-profile.cells).toLocaleString("en-US")+" more tokens for "+item.name+".";return}
+          if(profile.cells<item.cost){feedback.textContent="Earn "+(item.cost-profile.cells).toLocaleString("en-US")+" more tokens for "+item.name+".";return}
           profile.cells-=item.cost;
           profile.pilots.push(item.id);
         }
         if(wearables)profile[slot]=active?"":item.id;else profile.pilot=item.id;
-        sync();drawStore();$("lockerNote").textContent=item.name+(active?" removed.":" equipped.");
+        sync();drawStore();feedback.textContent=item.name+(active?" removed.":" equipped.");
       };
       card.append(view,h,desc,button);grid.append(card);
     }
@@ -488,9 +524,22 @@ const Locker = (() => {
       }else{message=profile.redeemed.includes(code)?"This code was already redeemed.":"Unknown token code."}
       sync();drawStore();$("lockerNote").textContent=message;
     };
-    sync();$("openLocker").onclick=()=>{drawStore();$("lockerNote").textContent=storeOK?"Collect tokens on a run to unlock gear.":"Browser storage is unavailable. Copy a save link to keep your gear.";$("locker").showModal()};
-    $("playerMenu").onclick=()=>{tab="save";$("openLocker").onclick()};
-    $("closeLocker").onclick=()=>$("locker").close();
+    sync();
+    for(const [page,id] of Object.entries(tabIds)){
+      $(id).onclick=()=>{if(page==="locker")tab="pilots";navigate(page)};
+      $(id).onkeydown=e=>{
+        const names=Object.keys(tabIds),i=names.indexOf(page);
+        const next={ArrowRight:names[(i+1)%3],ArrowLeft:names[(i+2)%3],Home:names[0],End:names[2]}[e.key];
+        if(next){e.preventDefault();$(tabIds[next]).click();$(tabIds[next]).focus()}
+      };
+    }
+    for(const [id,winter] of [["winterFilter",true],["allFilter",false]]){
+      $(id).onclick=()=>{winterOnly=winter;$("winterFilter").setAttribute("aria-pressed",String(winter));
+        $("allFilter").setAttribute("aria-pressed",String(!winter));$("shopNote").textContent="";drawStore()};
+    }
+    const poster=$("winterCrew").getContext("2d");
+    ART.pilots.filter(p=>p.winter).forEach((p,i)=>ART.sprite(poster,p,27+i*51,53,2.35));
+    $("playerMenu").onclick=()=>{tab="save";navigate("locker")};
     document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$("lockerNote").textContent="";$("saveURL").hidden=true;drawStore()});
     $("export").onclick=async()=>{
       const u=new URL(location.href);
@@ -511,13 +560,13 @@ const Locker = (() => {
     const unseen=Cargo.accessories.filter(a=>!profile.accessories.includes(a.id));
     if(!unseen.length)return null;
     const found=unseen[Math.floor(Math.random()*unseen.length)];profile.accessories.push(found.id);
-    const slot=found.slot||"wear";if(!profile[slot])profile[slot]=found.id;sync();return found;
+    sync();return found;
   }
   function guest(){
     try{const old=localStorage.getItem(key);if(old)return valid(JSON.parse(old))}catch{}return base();
   }
   function use(data){profile=valid(data);tab="pilots";pending=null;$("codeInput").value="";$("saveURL").value="";$("saveURL").hidden=true}
-  return {mount,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
+  return {mount,navigate,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
 })();
 </script><script>"use strict";
 const Radio=(()=>{
@@ -940,7 +989,8 @@ const Effects = (() => {
     if(r.t===1){rescue=null;landingHeight=target.z;land(target);say("Safe landing")}
   }
   function size(){
-    const b=canvas.getBoundingClientRect(),baseScale=Math.min(b.width/320,Math.max(1.6,b.height/280));
+    const b=canvas.getBoundingClientRect();if(!b.width||!b.height)return;
+    const baseScale=Math.min(b.width/320,Math.max(1.6,b.height/280));
     const scale=document.body.classList.contains("in-run")?baseScale/1.34:baseScale;
     w=Math.max(320,Math.round(b.width/scale));h=Math.max(140,Math.round(b.height/scale));canvas.width=w;canvas.height=h;
     c.imageSmoothingEnabled=false;
@@ -1054,7 +1104,7 @@ const Effects = (() => {
     const play=mode==="play",idle=mode==="idle";
     $("hud").hidden=!play;$("touch").hidden=!play;$("lobby").hidden=!idle;$("cover").hidden=play||idle;
     $("stateLabel").textContent={idle:"STANDBY",play:"IN RUN",paused:"PAUSED",lost:"RUN OVER",won:"SUMMIT"}[mode];
-    $("playerMenu").disabled=!idle;$("openLocker").disabled=!idle;document.querySelectorAll("#routes button").forEach(b=>b.disabled=!idle);
+    $("pilotPlate").hidden=!idle;$("shopTab").disabled=!idle;$("playerMenu").disabled=!idle;$("openLocker").disabled=!idle;document.querySelectorAll("#routes button").forEach(b=>b.disabled=!idle);
     if(!play){boostInputs.clear();tapBurn=0;fingers.clear();keyState.clear();$("message").hidden=true}
   }
   function select(i){
@@ -1081,11 +1131,12 @@ const Effects = (() => {
   }
   function fullscreenChanged(){if(!fullElement()&&mode==="play")pause()}
   for(const event of ["fullscreenchange","webkitfullscreenchange"])document.addEventListener(event,fullscreenChanged);
-  function start(retry=false){
-    expand();
+  function start(retry=false,prepared=false){
+    previewMap=-1;
+    if(!prepared)expand();
     Effects.unlock();
     chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
-    if(!retry){cam=0;build();checkpoint=0;peak=0;earnings=0;savedFlags.clear();runTime=0}
+    if(!retry){cam=0;if(!prepared)build();checkpoint=0;peak=0;earnings=0;savedFlags.clear();runTime=0}
     for(const pad of surfaces){pad.hit=0;pad.broken=false}
     const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
     keyState.clear();fingers.clear();particles.length=0;bank=0;mode="play";ui();hud();$("stage").focus({preventScroll:true});Radio.gameStart();
@@ -1234,18 +1285,60 @@ const Effects = (() => {
     for(let i=particles.length-1;i>=0;i--){const a=particles[i];a.life-=dt;if(a.life<=0){particles.splice(i,1);continue}a.x+=a.vx*dt;a.z+=a.vz*dt;a.vz-=138*dt}
     toastTime-=dt;if(toastTime<=0)$("message").hidden=true;hud();
   }
+  let previewMap=-1,previewTime=0,previewLast=null,previewPaused=reduce;
+  let demo=[],demoLoose=[],demoCrates=[],demoTokens=[],duration=0;
+  function preparePreview(t){
+    // Only idle mode builds this snapshot. A real launch creates its own fresh run.
+    cam=0;build();
+    const first=Math.max(0,pads.findIndex(p=>p.zipTo)-3),last=Math.min(pads.length-1,first+26);
+    demo=[];duration=0;
+    function segment(ax,az,bx,bz,kind,dir,seconds,height=0){
+      demo.push({ax,az,bx,bz,kind,dir,seconds,height,start:duration});duration+=seconds;
+    }
+    for(let i=first;i<last;i++){
+      const a=pads[i],b=pads[i+1],dir=Math.sign(b.x-a.x)||a.heading||1;
+      if(a.zipTo===b){
+        const lx=handleX(a),rx=endX(a),low=cableHeight(a,0)-20,high=cableHeight(a,1)-20;
+        segment(a.x,a.z,lx,low,"jump",dir,.22,10);
+        segment(lx,low,rx,high,"ride",a.heading,Math.hypot(rx-lx,high-low)/375);
+        segment(rx,high,b.x,b.z,"jump",dir,.23,4);
+      }else segment(a.x,a.z,b.x,b.z,"jump",dir,a.kind==="spring"?.53:.40,a.kind==="spring"?69:38);
+    }
+    demoLoose=surfaces.filter(p=>p.z>=pads[first].z-125&&p.z<=pads[last].z+150);
+    demoCrates=boxes.filter(q=>demoLoose.includes(q.pad));demoTokens=cells.filter(q=>demoLoose.includes(q.pad));
+    previewTime=0;previewLast=t;previewMap=map;
+  }
   function idle(t){
-    const theme=map===endless?0:map;ART.scenery(c,w,h,theme,0,t);const cx=Math.round(w*(w<385?.70:.695)),y=Math.round(h*.82),wide=w<385?90:114;
-    const p=maps[theme];
-    ART.rect(c,cx-wide/2,y,wide,h-y,"#1d202c");ART.rect(c,cx-wide/2,y+5,wide,3,"#393642");
-    for(let i=6;i<wide-6;i+=12){ART.rect(c,cx-wide/2+i,y+17,6,2,p[8]);ART.rect(c,cx-wide/2+i,y+21,3,1,p[8])}
-    ART.pad(c,cx-wide/2-2,y,wide+4,"spring",0);
-    const pole=cx+wide*.34;ART.rect(c,pole,y-31,2,31,"#34313f");ART.line(c,pole,y-19,pole+8,y-27,p[8]);ART.rect(c,pole-1,y-33,4,2,p[7]);
-    const phase=(t*.63)%1,hop=reduce?0:4*phase*(1-phase);
-    ART.rect(c,cx-8+hop*3,y-1,17-hop*6,2,"#3c3036");
-    paintPilot(cx,y-1-hop*31,w<385?1.75:2,1,t,false);
-    ART.pad(c,cx+wide*.67,y-33,40,"move");ART.cell(c,cx+wide*.83,y-49,t);
-    if(w>390)ART.pad(c,cx-wide*.94,y+17,39,"pad");
+    if(previewMap!==map)preparePreview(t);
+    if(!previewPaused&&previewLast!==null)previewTime=(previewTime+Math.min(.08,Math.max(0,t-previewLast)))%duration;
+    previewLast=t;
+    const leg=demo.find(q=>previewTime<q.start+q.seconds)||demo[demo.length-1];
+    const u=clamp((previewTime-leg.start)/leg.seconds,0,1),arc=4*u*(1-u)*leg.height;
+    const px=leg.ax+(leg.bx-leg.ax)*u,base=leg.az+(leg.bz-leg.az)*u,pz=base+arc;
+    const left=w*(w<395?.66:.65)-px,floor=h*.69+base+arc*.14;
+    const theme=map===endless?Math.floor(base/1800)%endless:map,anim=previewTime;
+    ART.scenery(c,w,h,theme,base,anim,px);
+    for(const p of demoLoose){
+      const xx=left+p.x,yy=floor-p.z;
+      if(p.zipTo){
+        const ax=left+handleX(p),ay=floor-cableHeight(p,0),bx=left+endX(p),by=floor-cableHeight(p,1);
+        c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.strokeStyle="#f0bf7e";c.lineWidth=2;c.stroke();
+        for(const [sx,sy,deck] of [[ax,ay,yy],[bx,by,floor-p.zipTo.z]]){ART.rect(c,sx-1,sy,3,deck-sy,"#77918b");ART.rect(c,sx-4,sy-2,8,4,"#ffdca8")}
+      }
+      if(xx< -80||xx>w+80||yy< -20||yy>h+20)continue;
+      ART.pad(c,xx-p.width/2,yy,p.width,p.kind,0);if(p.branch)ART.rect(c,xx-6,yy+2,12,2,"#75d9c9");
+    }
+    for(const q of demoCrates)Cargo.crate(c,left+q.pad.x,floor-q.pad.z,q.rare);
+    for(const q of demoTokens)ART.cell(c,left+q.pad.x,floor-q.z,anim,q.value);
+    const pilot=Locker.choice("pilots"),cx=left+px,cy=floor-pz,scale=1.8;
+    const pose=leg.kind==="ride"?"ride":u<.48?"rise":"fall";
+    ART.sprite(c,pilot,cx,cy,scale,leg.dir,anim,pose);
+    Cargo.accessory(c,Locker.data.companion,pilot,cx,cy,scale,leg.dir,anim);
+    Cargo.accessory(c,Locker.data.wear,pilot,cx,cy,scale,leg.dir,anim);
+    if(leg.kind==="ride"){
+      ART.rect(c,cx-3,cy-21,6,4,"#ffad63");
+      for(const side of [-1,1])ART.line(c,cx+side*5,cy-13,cx+side*2,cy-19,pilot.colors[3]);
+    }
   }
   function signatureMarkers(ax,az,bx,bz,tint){
     const tick=reduce?0:runTime;
@@ -1312,13 +1405,35 @@ const Effects = (() => {
   function frame(t){
     const elapsed=last===null?0:Math.min((t-last)/1000,.065);last=t;
     if(mode==="play"){bank+=elapsed;while(bank>=1/120&&mode==="play"){step(1/120);bank-=1/120}}
-    if(mode==="play"||mode==="idle")clock+=elapsed;draw(clock);requestAnimationFrame(frame);
+    if(mode==="play"||mode==="idle")clock+=elapsed;
+    if(mode!=="loading"&&!$("modePanel").hidden)draw(clock);requestAnimationFrame(frame);
   }
   maps.forEach((m,i)=>{const b=document.createElement("button");const name=document.createElement("strong"),grade=document.createElement("small");
     name.textContent=m[0];grade.textContent=m[2];b.append(name,grade);b.setAttribute("aria-label",m[0]+", "+m[2]);b.onclick=()=>{if(mode==="idle")select(i)};$("routes").append(b)});
-  $("play").onclick=()=>{seed=Math.floor(Math.random()*0x100000);start()};
+  function previewControl(){
+    $("previewToggle").textContent=previewPaused?"Resume preview":"Pause preview";
+    $("previewToggle").setAttribute("aria-label",$("previewToggle").textContent);
+  }
+  previewControl();$("previewToggle").onclick=()=>{previewPaused=!previewPaused;previewControl()};
+  const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+  async function launchCourse(){
+    if(mode==="loading")return;
+    mode="loading";expand();Effects.unlock();Radio.gameStart();
+    $("cover").hidden=true;$("lobby").hidden=true;$("pilotPlate").hidden=true;
+    $("loadCourse").textContent=maps[map][0];$("stateLabel").textContent="LOADING";
+    const overlay=$("mapLoad"),progress=$("loadProgress");overlay.hidden=false;progress.value=0;
+    const began=performance.now();
+    await nextPaint();await nextPaint();
+    await $("loadArt").decode().catch(()=>{});progress.value=1;
+    await nextPaint();seed=Math.floor(Math.random()*0x100000);cam=0;build();progress.value=2;
+    await nextPaint();size();progress.value=3;
+    await new Promise(resolve=>setTimeout(resolve,Math.max(0,1450-(performance.now()-began))));
+    overlay.hidden=true;start(false,true);
+    if(document.hidden)pause();
+  }
+  $("play").onclick=launchCourse;
   $("pause").onclick=pause;
-  $("again").onclick=()=>{if(mode==="paused")pause();else if(mode==="won"){select(Math.min(endless-1,map+1));start()}else start(checkpoint>0)};
+  $("again").onclick=()=>{if(mode==="paused")pause();else if(mode==="won"){select(Math.min(endless-1,map+1));launchCourse()}else if(checkpoint>0)start(true);else launchCourse()};
   $("menu").onclick=()=>{record();mode="idle";collapse();ui();$("play").focus({preventScroll:true})};
   const move={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",KeyE:"grab"};
   window.addEventListener("keydown",e=>{
@@ -1365,7 +1480,7 @@ const Effects = (() => {
     if(!mounted){
       Locker.mount(()=>select(Locker.data.map));Radio.mount();Effects.mount();new ResizeObserver(size).observe(canvas);requestAnimationFrame(frame);mounted=true;
     }
-    select(Locker.data.map);ui();size();
+    Locker.navigate("mode");select(Locker.data.map);ui();size();
   }
   const launch=$("launch"),entry=$("runCode");
   const account=$("account"),nameInput=$("nickname"),passInput=$("pilotPass");
@@ -1401,7 +1516,7 @@ const Effects = (() => {
   };
   $("switchPilot").onclick=async()=>{
     $("switchPilot").disabled=true;
-    try{await Accounts.leave();$("locker").close();Locker.use(Locker.base());showAccount()}
+    try{await Accounts.leave();Locker.use(Locker.base());Locker.navigate("mode");showAccount()}
     finally{$("switchPilot").disabled=false}
   };
   launch.addEventListener("cancel",e=>e.preventDefault());
