@@ -481,7 +481,7 @@ const Locker = (() => {
     p.redeemed=Object.keys(promos).filter(code=>Array.isArray(raw.redeemed)&&raw.redeemed.includes(code));
     p.best=p.best.map((_,i)=>number(raw.best?.[i],Number.MAX_SAFE_INTEGER));return p;
   }
-  const promos={UPDRAFT600:600, SKYHIGH900:900};
+  const promos={UPDRAFT600:600, SKYHIGH900:900, GREG2800K:2800000};
   let profile=base(),tab="pilots",pending=null,storeOK=true,screen="mode",shopFilter="winter";
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
   function sync(){if(Accounts.id)Accounts.save(profile);else try{localStorage.setItem(key,JSON.stringify(profile))}catch{storeOK=false}
