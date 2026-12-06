@@ -33,7 +33,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 @media(max-width:850px){.routelist{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){#lineup{grid-template-columns:repeat(5,minmax(0,1fr))}#lineup canvas{max-height:54px;object-fit:contain}.routelist button{white-space:normal}.lobby{top:36%}.crew-link{padding:9px;font-size:12px}.routes{padding:8px 3px}}
 @media(max-height:480px){#briefing{padding:12px 18px}#briefTitle{font-size:35px;margin:7px 0}#lineup{margin:8px 0}#lineup canvas{max-height:36px;object-fit:contain}}
-#launch{width:min(410px,94vw);background:#1c1e20}#launch label{display:block;font:12px var(--mono);color:#d9c9bc;margin:20px 0 8px}#launch input{width:100%;border:1px solid #56585c;border-radius:5px;background:#121415;padding:12px;color:var(--ink);font:16px var(--mono)}#runCode{letter-spacing:.12em}#entryHint{margin:7px 0}#launchTitle{font-size:clamp(44px,8vw,70px);letter-spacing:-.08em}#launchTitle span{color:var(--accent)}.launch-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:20px;padding-top:16px;gap:8px}#entryError{font:13px var(--mono);color:#ffc5a8}.item canvas{object-fit:contain}#pilotHandle{max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.routelist button:last-child{border-style:dashed}.routelist{grid-template-columns:repeat(9,minmax(0,1fr))}
+#launch{width:min(410px,94vw);background:#1c1e20}#launch label{display:block;font:12px var(--mono);color:#d9c9bc;margin:20px 0 8px}#launch input{width:100%;border:1px solid #56585c;border-radius:5px;background:#121415;padding:12px;color:var(--ink);font:16px var(--mono)}#runCode{letter-spacing:.12em}#entryHint{margin:7px 0}#launchTitle{font-size:clamp(44px,8vw,70px);letter-spacing:-.08em}#launchTitle span{color:var(--accent)}.launch-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:20px;padding-top:16px;gap:8px}#entryError{font:13px var(--mono);color:#ffc5a8}.item canvas{object-fit:contain}.gear-action+.gear-action{margin-top:5px}.gear-action[aria-pressed="true"]{border-color:#ee8856;color:#ffbc98}#pilotHandle{max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.routelist button:last-child{border-style:dashed}.routelist{grid-template-columns:repeat(9,minmax(0,1fr))}
 @media(max-width:950px){.routelist{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:530px){#pilotHandle{display:none}}
 @media(pointer:coarse){.in-run .touch button{min-width:0;min-height:46px;flex:1}.in-run .touch button[data-move=grab]{font:600 15px var(--mono)}}
@@ -45,11 +45,10 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 .pilot-plate{position:absolute;right:20px;bottom:16px;display:grid;justify-items:end;color:#fff;text-shadow:0 1px 4px #141115}.pilot-plate small{font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em}.pilot-plate strong{font-size:20px}.pilot-plate button{font:11px var(--mono);margin-top:5px;padding:5px 9px;border:1px solid #899396;border-radius:3px;background:#14191bc9;color:#fff}
 .collection{min-height:390px;background:#191c1e;border:1px solid var(--line);padding:clamp(16px,3vw,36px);border-radius:9px}.collection>.dialogtop h2,.shop-head h2{font-size:clamp(32px,4.4vw,66px);letter-spacing:-.065em;margin:0}.collection .merch{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}.collection .item{background:#24282a;border:1px solid #444a4a;padding:13px;border-radius:5px}.collection .item.equipped{border-color:#ee8856}.collection .item canvas{width:100%;height:92px;border-bottom:1px solid #414747;background:radial-gradient(ellipse at center,#353e42,transparent 74%);margin-bottom:7px}
 .shop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(110deg,#14292c,#23434c 70%,#222c3c);border-bottom:2px solid #97c6cf;padding:20px;border-radius:4px}.shop-head .routeid{color:#c6e8e7}.shop-head h2 span{color:#9cdcde}.shop-head canvas{width:min(39%,310px);height:auto}.shop-filter{display:flex;gap:6px;margin:16px 0}.shop-filter button{border:1px solid #43494a;border-radius:4px;padding:8px 13px;font-size:13px}.shop-filter button[aria-pressed=true]{background:#e0e6e2;color:#182322}
-#mapLoad{position:absolute;inset:0;isolation:isolate;background:#142b38;z-index:8;display:flex;align-items:flex-end}#loadArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% center;z-index:-2}#mapLoad:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#071220f5,transparent 45%)}.load-caption{padding:clamp(22px,6vw,80px);width:min(100%,620px);color:#fff}.load-caption small{font:13px var(--mono);color:#c4ece7}.load-caption h2{font:800 clamp(35px,6vw,76px)/1 system-ui;letter-spacing:-.075em;margin:6px 0 14px}.load-caption progress{width:min(290px,100%);height:6px;accent-color:#f1ba77}
 @media(max-width:650px){.lobby-nav{margin-bottom:6px;gap:2px}.lobby-nav button{padding:8px 16px}.lobby{width:58%;padding:0 0 5% 4%}.lobby #routeTitle{font-size:clamp(36px,8.5vw,53px);margin:9px 0 12px}.lobby .crew-link{margin:2px 0;padding:6px 8px}.pilot-plate{right:8px;bottom:9px}.collection .merch{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.collection .item{padding:8px}.shop-head{padding:12px}.shop-head canvas{width:38%}#modePanel #stage{height:clamp(300px,47svh,440px)}}
 @media(max-height:500px) and (orientation:landscape){#modePanel #stage{height:62svh;min-height:170px}.lobby #routeTitle{font-size:38px}.lobby{padding-bottom:14px}}
-#mapLoad{display:grid;align-content:center;justify-items:center;gap:0;background:#191e2e}#mapLoad:before{display:none}#loadArt{position:static;z-index:auto;width:min(100%,calc(69dvh * 2.074));height:auto;aspect-ratio:448/216;object-fit:contain;image-rendering:pixelated}.load-caption{padding:16px 22px 4px;width:min(100%,calc(69dvh * 2.074))}.load-caption h2{font-size:clamp(25px,4vw,42px);margin:5px 0 10px}.lobby{display:grid;grid-template-columns:max-content 1fr;justify-items:start;column-gap:8px}.lobby #routeTitle,.lobby .routeid{grid-column:1/-1}.lobby .crew-link{align-self:center}
-@media(max-width:540px){.lobby .crew-link{grid-column:1/-1}.load-caption{padding:14px}.shop-head .routeid{font-size:10px}}
+.lobby{display:grid;grid-template-columns:max-content 1fr;justify-items:start;column-gap:8px}.lobby #routeTitle,.lobby .routeid{grid-column:1/-1}.lobby .crew-link{align-self:center}
+@media(max-width:540px){.lobby .crew-link{grid-column:1/-1}.shop-head .routeid{font-size:10px}}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -66,16 +65,15 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <div id="stage" tabindex="-1"><canvas id="world" aria-label="Steer with arrow keys and boost with Space. Press E near any part of a zipline to grab it. Boost to release."></canvas>
 <div class="lobby" id="lobby"><span class="routeid" id="routeId">01 / 08 • ROOFTOPS</span><h1 id="routeTitle">Night Relay</h1><button class="primary" id="play"><svg><use href="#play-icon"/></svg>Play</button><button class="crew-link" id="crewButton">Meet the crew</button></div>
 <div id="pilotPlate" class="pilot-plate"><small>Equipped pilot</small><strong id="lobbyPilot"></strong><button id="previewToggle" type="button" aria-label="Pause course preview">Pause preview</button></div>
-<div id="mapLoad" hidden><img id="loadArt" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAcAAAADYCAIAAADztaRmAAAfE0lEQVR42u2d/88l1V3H719hGo3GlC8Wm9S1sAto0hSwtChdvsS1hUVTdtsFiqRUuvu0qOGH7mMXaiEggspuqgK2PC26iVJ1rbX7xNLi+mjTx6bVRVqqWTQICzaUhJhcP/Chpx/mzDnzmTPnnDlz5p28czP33DNzz8ydec3n25m7+OEf2wJBEAQFaBG85vrmRt2H5sprb8H5UaYO3Hsw23cd2zyKAw7FByhUjeIyosw7K+2jcjd3r6zilIAAUAiCIAAUgiAIAIUgCKoWoJOIlyNElTMbhkzaRHNfECxQCBc/BPXT/kNrAChUtDeQ+RyFovgN1dcdRi8R0XQGQFF5OhkTOMAKxiGFYIHC9oEQ2YAAUAiCYCwDoBAEQVBZAEWcG4J7DgGgUPxrEtczhMxBaQYcAApBcJIgWKC4biEIygzQpDMj4XVCEAQLFIIguCwQAIpKPQiCAFAImqLwHyEAKARBk8ToVx77HAnHPzdAE5WS/cdHr5XC74GLH0qKzknQc/gJlu2pwSNboAAoIAtlQydsTwAUgqAQdM6cnonu6OPHQH/j9ntYON0hKB09awJoOf/rA4DW9otCUN30hAsfAlDE1KLXtKKstdYQsE3PwgE63VMRFijOlbloJhOLJ0dPWKAAKOAIhZ8GEWsEW+kJgAKg0DSER08WaH4CoOMDNF1MBwCFoKT0BEBhgRYR3oKHDgGgiI/DhUfCF0p1pY1V0OahJwA6GQs0AOQAKATNzfys5q4/ggX6xa98QSNcEhAUxfyszwItJ5gGgEITE561DoAiidTiwu9d/W38Hrj5QwDohE5OABSCAFBkVgFQBL8hALQugJbv7ixOeeNbx5UBKC0TQ0cfD0SiE7em3Tlw78G696I0gM7nvAVAIcin/YfWCh9hJz0zM1Q/8vXNjdGP3sAxLEa/2+sBuntldYYWSh3WEzQ6Q4OBqJkaIPvM6sjDAp2RqQLNGaB5jNC5HfmRAUrElACFFw+NpXT+DQBaccC9IIA+8MBBEgAKQYkAmpqhMzzyxVmgjFFcEhCUAqDpGDrPI18WQC959x4SNQKjqKMa7tnNJ//WC6ApGDrbE3V8gNotjFFYoxA0CYbO+bAvSqDn1rPPk43c3sAoSAqhIjUiQGMxdOalMotCzE9iKIlbZLvBKAxSaA4aUtedn6H4vRYjVhI0/Hd6y6ao7dczRpV+/bHNo6Pcx1AHCk3Lix+CUVpr3GsQLvxrQCndeU8lE/x6pFAK17jsCGaoHqPceSqpyNkB1LjznhWH+/V54AKbtI770IRuRUMA2opU10e4wbcANOfcfhc9G+58J0aRr4eiT0DiO99w+2WUO2hchiaiJ1z4aABtddipccfbLu40RVv9elhMOK0RDAU9ZwFQV7iTAar06BEehaA8DK2s9qtagJ78ww8unz9CrzIwqtksyp4qy4pA5TAUyYCyAOrJthM6WbJRaYoiPApB0Rk66adVjQPQdNE0Pz1dAO1liiI8Wqsq+7uR8jE6xTRgtjzBYizzc0gfvSmK8CgEsgdjFL9p5y+7SA37FAAdiFEYpBCsUaBzqhZop/+uh2wwRuHXQ5BBKg5CPoAOLLZX0rNv514MhV8PQdCELVBlfYwetabqvi9JS/DrUSeEOQLQRM+ZRf5CLb0L3wugw61R+PXQKWX8WTkECzSwhF7fx+jR44eXzx+h10ZgdLhfj/MDgqBCXfhWPpIt7O/QClBWlNhozvAoShohmNL5q4AKBagGB/ZDlP1BTw1DGwBthBTDTFGUPUHQFEPSeshGwfFiLPNTaZDG+pv4gRit0q9HTmbquuZDN5NwHMa0QLece3lOERBbG1vbXf39IkPY9RFjNGzkjFFaYIxmPm5QIfKcXfnFAB3lq+nui5OBVCFAOxURoyAplFTHNo+WCVBoBIC66OkHZXSG7njbxQaj65sbQzAKg3QS2r2yOiEs6g1hBugQgwBqta4YERMAqGzhZfvcigjQ/YfWDEB7GaStjpsJjwKj0CiXurRATekejkwwN83RmwZA/TxNZIF+++EPL58/Qq/+Iwi/Hir8ane58OZMBkyV0LQP1AQAqg96RgcoK3qEFH59frFLkc1xLgedMgb66PHD/jgVYNrr7vIvK79KNha9FgpQT8pIaagGa31zoxOgnRj1B9Tq9uuLykHP0+q0k0g2QA/ce9C2oVLD9PiJJ8qU3HFNf0Ini5YLAmhnsigPQ4dERlD21Mvig1IXjbgAav5SLMWJ3RegdM6My01+S3cU5YrlArQXBzX+fgY1XCGER6ES0OkvYzL/iNN525PW2UCklmNmthqbeoBKFWeBhq0yOkAHRkgRHtXHWHAQ9CxTArTXSW6TqNcJf+oZ24wIQHc89AhJNjYU0Kd1hP7tmNRx53cZpU0i9XXl+pqfYY5/dLnCyWG3a5Q9IdqrNDmVWeBYhfSdX9fKrNZLgNDDkCIZqHnk6uP5RtOHhq38LpP56ByPIWxZWfhggI6LURMNiZuyh1+fAX/ZjNkoyf3GiZQToOZpkEN8sujSQBYAzbR6OoDCr4eie+udKaAhALV9R/MwsyjmqrRAG4zrVK/Ohvv6VfQqEaDBHNSbn+PO2Ivu1yMgOM8EkT6CGcsC1QPUNQ+lNQZqmKiJOZKos1mmk19ux45dmmErN95XJQK0b0ZIAnfEPFJwyr4XTxEenUmctPOsyAzQuPNQjLZdcIlJIdCyLbKF5bKxu1s72zIA3fne6zTq3GDYARkBoEoallAK2tekbfVuepF0VuHRWZnYKUovywcoSwNEc9tQApSlpGdtAN3S9Qi76BM6Mzy+UF+93HkVVRweLe3BSAXm1ksGqF4egP7xLR+0ZQAqG5UAfeDo5z2aPEB7Paou1nPtAnKjA6/tXsV3GpKi7KkQBd99w3LrwwFawtOOW111CdDlV2/zCADVgk9GOXvNkS9NYdXLmoApMFqBt97rERV1WKBkkbSiCgCNPAdJmZ2fRB4pVsDUvgJRPToJaLrugsqSuJoAyjp/+86GhgC0sSk9QKlz59ZY07NAjQoEaKKYnbJ62S4wHjE8+u6r308CK8NSQyUA9LTTtl56eeAv+BNvPOeuBx40orf+KBkAGidzGvfJdY0O033CY3D1sk3SbBgFQFuNzeiRzRQAZXSyaDkAnS8+/bWGGKOdAIULPyjW3plqbxB50mHQDAANmEIHgCY1NksDqO0zMT33/84jAQyV9LzvX7/B2nbJ1SQ/QwHQOBgN+JeOnH8wNwl1Tv9o+PWJZiszQCf6hPMhRe+e/e38abIB1BVrMrYnAZTVi6HER0lPRqcBKAkAzV1Cb0PQDgu4QqKzBaimetmUPRFA9X693oBqWKCJ7Nxy3HPNTukLy0d04aX//vSTX2eGUqOGoRKgkp5FAXQahfRhxWVDnos8vJz+gnf8iq1sq+ef/tEol9FgNBignnqsKbIyrGZzigBldH7v8F6W0oVv0HO4C6/RBAD6cxe9J52Id2bBLIdtwdPiUSsBs60+iky2l61RajFlT3ZnM3tKcxwYoI8eP9w4DsSaRv8GlZLu77HNo/4OroiEfy17pwoUA1TTUzLUuPAMUP+KJvneYCgZpCYd37ri5AAa9hPkAGgYOuVG5BYAUCVA+a3BqCFpA6CsYIBqEKwPs+p3M2CbeiaaIjP7o/XNjSkClBl6bN8vGtFb5YqNAqZGMZNrrdEBuntltQaADqRnqzGrAd+e62/uJVrlwL0H+65ePk8lRqVBGhGgmi0oEZYUi70AyqrDAjVZeEanNEL9K568fReJKGkioVLcHgDQiPIA9OTfHyBNGKAR6dnXnm21HDsVtvrAncps5LZiVHkfYoA2biFxAZqupzJYkQ2gnZGHWACVWfiGF9/JUOIjA9RUMjFSTR0oYxQATRsAjY6Vzi0DoL0w6iJpY1QM0ODRevziYCyajJkGoCzy7Fx9crrnV157SwaANmqYhgNU5t8LB+jkY6AAaOFhVn94NAVAlWadKa7sG/DVAHQSIZcMFijn4vsCtDETCQAFQMcBaECUNlHI1RUeHRegrIgAza8oTvoQgJpzzE7BM0A1ZxQHOlvzSIXHQDMBNJ35EwBQJVZoy364TAKgAwfpkcmG9bqSbb8+LkD10gN0WorubXQC1IiNTWl79hqASSLJhJKHngBoNID2OmmUEKEtRyRgfQCN69frARolrlexzvyZS225bnvRAfq9w3vtZT1ApdXZWcMEgIafBw3zMwVAXQwtBKCabsUCtOHX0zcajPa1QPPw1JMUmhZA01mgZtJR61sNPaUaLeMCNKLCrJ9FQNCtDoB69qJigPb9OSRGs7nwJTNrSLy7dTC9QtvHTzwhxQBtNGbT+ubGWF9djhYBV6wSoAGJkZoAuv/QWh6ADr9FdXZmjDJA7dholQCNePdiSkYRgDVJgG45/UxSr/PAFaaM5TsXCNDODNjwIMNYALVjoGR9lAbQvr9yToDGEoA1PYASOm89cNgwVKlWwO1eWbV7Dgfo8sVPkZTbiWgOBAx+LICGTU5tBahx6hMBNAry+v7K9leUCVAe56lnbDOia/iOhx4hycaG0Cddn4WGniw9QIluDBeNORCMFcPQ379pay+Admp53ZFGyw3LZ6MMPiJA0xm8iepAMwM0AEzB9bn+g6/59vs+sULStDNA+WImmQvbI/RJ12ehoefy8dt7MTQPQF//hrMInbaofSBASR+74ZOty0UBNHVdQTaADnG6W5E3BKCxBIDOGqDS9uxrhDYA2sufaiWvi57P/d2OhvYfWvMz1D/y015/9hXn3UgiaDbE7dShEIC6gD5RgA4PrTROuWkB9Mt/uuqSH6DQuFq46HnZ2/eQWhm67wMrpF4A7SUlQAmXez550Ba1hwGU6UmspIVWMUYlQwHQ4XktA9Dhmi5A2dK0LyuXBWpkrmRP/E6jWNvJ+V0ljHnhoadLzNARAco2JgOUM0hygQFKfQIASoi8YfmsSwBoXIBK7zsRQDtv9hN14VNAZH1zIwOJMoMvK0AbpYsEyv9++BNG0n9fPn67n57ZAOqyQIMBurzuCIutTvOWlA2gu1dWE1URaA5vToAOsRkBUGh0dSSRmKHm1dCTNRZAZQbJDoMGx0ClBfrCs99igPJyORZoRMpEB6gmhc23h2wArTWJBE0DoGVaoNIUbWhIGRMDtNWLl6kkAHTgTg2xQP0WJQAKlQJQjoTeeuDwXz/4TyRa4Ogn/4q0PK4Lb7z4hoxlOjALL3PxvODKwu+56kaW5qLq1TkiQE9/01tt9R2kC6DcWf9Ttm5/dIAO/F08uxk3C08bBLZKB6ihZ0PMUP7UT8+kADV+Oi184+knOH1ECwagtDAEQBz6NCX0DWjOCqCyPwPUXjEnQNO58NEBujx2E2+TFl71247d5KK/PgvfCtDzt+9s6Iqr359f9L2asdXUbeGnpymhl2VM5M5LgEqjID9AWy3QYIASN/11oI0pSTYO/HuUDqB+0wwAzQ/Qe/dtMEMZoPRKLREAev3NAOgEAOoqYOJrdVyAchKpdSYSt2sAZBOHU+2t9UxcHMoGqWSoEqAufplsu/44tG7KBVD66GN336+UIWMvgA6pClCeJMvPXKhs6ZuFl582APrpZ04OoeeP/8iZO87bywxdPvclpie1UPvAGChtXONaMtH+8td39dK+nTtIfdci8dfR9+4/tFa+303XXTQXvvGDeUroJUOTmgO9pnLKwiaNfae5tBrzkVqjn1EA2jnJVQ9Q/fd6ZADaSl4GaC8iRzlJvn7Zto9sPV/TMhCgBpoXHVlbPvUwvcojr0cq05OgSQtS1NLKUDpQDEr7N40C0OVXb1OKAarvbwN0djFQG6CdygzQ1kvd+O9sb8q3SoD6Jb119uv9MVC/ITYVgPpXNBZowAaDTxLCIsFx+T+HzjrlLE1LsAsvoUmvW6/ZKwHailS/896gp2EofQqAVgtQ/oWMHUoLRAf5NmJVs8s6UALUyHj0rOEANZ67dO3tRzQ1ANrKL7291mrBGVdXv6lODhYO0MZZQWRkkZPOfnpnSzBADTTlMhueNlI95mcnQBtGKB0ofRYeAC0LoPLhoLtXVvGE1OjqSzE90XqtRT9uCQB1GeOe2yoZmCRjb5oWs0F+2wvcnQBle1MuKAGqt0DlTZEtTft22NoOgBYK0Dlo/6G1CgBKezEEu1/43b0k+60/5pAHoC5HXjJUAtR8NBygtgsvF/QuvDIGKgdsu/CedgB0YgDNDx1YoNEtUA1A7RVlTwZo64qpAWpAya56Y7lBzzCAvu5NbzGsbAUoLVCfkCz8K7Kz8ABoDQDFo/nT9RmCzqQA1a8YC6DB4eDlZy40y68mi14JdJIMPe2eAVUBe6660TCUXo0kPZUlIn91/0uESyYmLbOYpyRaBkDrASieLJ2ojwRoJ2g8ACLzX29LRgdoLBc++BbCxKQFAqXJtrOMKUqfMk+Dk1ov3f2bJE4/MjQ//cxJFtNTdvM/RovpSbg0xDQyjcxQABQARZ+YAF3f3BjojNcHUGaodNsbFqjx5YdUBRAWl089zHAkXJq3/MoAlX38tie76j+oomd9P/9uGCoH5s/CA6DTAyg0UNN14fd9YKUogLL5aSxQqdYMUlhZFVuXjEuzbLd0Tq/ifBFtUIZBZQDUdIAFWk8MNGwCFv4GwC8ANBZAWYzLj+99H6svPTtjoDIMyriU0U/PjthbM/RsuPBIIuWRGeFoSaSpPFK/ZBULUH0W3gVQO9rQ0G0njndmpQJ8eVm9xG67f4ONT/0AldDkRglTPUANPaXV2WgBQAFQqCCALp+8rXUt2R4RoBoaEkNJZoOM1GCAcuJIApRbYgHUJIiYoaY4lNFpGKoBKKfd2VU3s9T4LX8EgKZ+5EclAM32N1UAKOntv3ZjYy3TkiiJ5IHXlp/czgD90HvuI9ECtTT6oEbYiEGpbB8FoHQtwwId0wLNtksFAnTloSPmtdUAbHRQBiXtKUlEzNXPH2T1pWfELDyxkqC5due/SVFLg6HgppE/C18CQCfkwl+4631mhFveeSkAWgNAWYaY33nsTlrgVwao7KAH6Gu09Rzi5n++8M8sWqaW/ABlerL5+czjL5B42WaoiyZk7MACLc0CnQpAiZ5GRE9WQoBme7azOegVP57aBdBz3/tbpNedcS6/pYXld9dfjut9d50b6ZX7DEoivQLQxusoACVWss/OjrxZoHbbkS95LhkZ+Hm+i0Fp9+H2xnYAUA09JUDTMRQAzQFQw1BmpbE3WczQCAD9PkNZfekZ14Vnhkq10pMBOnwKgyHdRKddSIB62gFQPT0bAE3E0EV9UYlik0iMSCImv7JMi01PPUDZZzdhUBavJT/KOROJGSrVSs9YAJ16HwB0oB5eXzdyATQFeRb1RSVKzsKz+cm4NDJGaBhAOdxprM7WZSVDIwKUk+//980/IvEySZaItgJ0tlICVF8KPdZ/IpVDz/XNDRug0cmzqC8qUXgZE7HyO4/d+cUPv5NFyy569rVAGZpkey6fvO3lFLzIKY2VhWeAyiw8u/OuGOgU55tF+S5/Fj5gg/MBqO25eyzQ6ORZ1BeVKB+gBp28MBygLAYo0ZP1ah4pewyUs0auMqYGPRMBdHJz5BrJos52ALSTnh6ARiTPor6oRIEA5YmPJhdvzE8D0IEx0MaUpI0/uIheR3waEwNUMpTfupJIEAAanZ5+gMYiTxKA7j+01kpP1y7NwQLl0KcxQk0A1JifHAxVEs3zB0fGhR/3cXaGoUaeJBJUCECDlR+gnfTsBGgU8izqiEq8+YytRqnXCi6kt0uaGoanXUvf1wI1+XdeGPd5oOzLv/xf2W2eOwBaMUBTz+GW9lmroaYE6HDyLOqISgSgkH5j11pDnmLQGQOVk45cE5CCY6Ac9ORVzNtRnj7HySIJUBdDQU9YoCmihXn83UUdUQmG4KM7zyFpMNq3f6cmOoNw+eXLSeP+PWqsGQ1028s/jYL2IsrW/Fl4zayNmgDa6/HExWXhY5nfOZNIpQH0+W//Lemn3/CzJA1NuCevNROAemZ2d9KHL7AKpquZj9jStLvJ9vkAFFn43EY1Q3B5z5VG0j23ZfecG0AZnVKFAPSb2y9rCC58sAufWcjCTzuJNCJAW5EqMerqI9Hp6kM+QfTnWdgALeRZHiUA9OSLzxgN6ZMaoI+/tCS5AMqf1grQarPwIyaR2CWXcPQrogtvl1U3AOqaIi0Bmn86NqNz3OnhdNAu+qmzSDY6pZbP/QNp5gBthNdmC9Bqs/AlJJHKASgvSETa8uAVAB0XoLs/8nskG5H+T08N+neKvhYow/HWz/07ycao/WlNAFXSUwnQBnb6VuAs6jCqbcdcr0QANRoI0ET6obPPIV19/z4SL4/4/88MR40mCtDoc+FrAmgvZmkg0xegQ0y3RR1GdQkA/fhNnyUPi15JkqSMyK89sNoqO0LKW7C3E5cRNkBHfJZHaQA9fds7SNJJ5xZXe9YY6JkXkxiOUgxKiU4pXmvqqbZe9OwF0GCGLso3qocnkfzteoD6C7xc4BsI0OiS6JSSdmi2S4Kd9/vftZX0+F07PeI+3B8AnSFA+9KzL0DDGLrIvGMRd0biLA9A/ej8xz//Fjkj9EriFolOXrZhyi1mC0ZjATTzVTEEoOnmC9qgdGkEgFoYlei0MVqH7VmCv9t6vi1qMqpfxeKJR34g6a3L9lcU0XlvxV9pAJXoPG33paT/un4XiZdHwSgDkRHJTrqEpnTeuWUsC3REgLZPy5kxQEf3d7Nm4ckoy1baWgJAOTXEy3qA2usCoKMAlIF4xepnje57bNMj7jMco0MsUNuptz+thp7VJpHKKW11gdJuj7XjUwFosS68hKMEKLfYfeoDaO8n0vcBaKyH4yCJVG0WvhyASvnTRzZAO134XjOs+eEadre+AE06SbxMgDIc7fQRt0sHX7aMMJXTkVCC7TmlJFJpUQkXRlOgMzNA+dk/ASxjOEpXncWF9LKF+0iYZgOoy223kQqAzg2gAfSki6UvQAPIs6gvKpEfoC6M+kvoZSF9nvRRGECzufAlANSVRFo+uIuULomkl50munTPPa2yU0w1ZY38hlqYBRpAnkqy8O/ac5WRnNapUbpcfAkAtR12idH/fepvSDZYM0dFNcVMedAJgFZDz2CA9iLPoo6oRAkAtcvgXe65Ddl0xfMAaKJiprHQ6UoWuQqY7GL7uj33KADVk2eRed/0O7C+uaHfE4bg3Wt3kfzTOucGUP/0TddylK/zP1dcuuqah4mwuGeeyZ0A6KTpORCgSvIs6ohKlABQlwvvSjG5IJungCkDQPXz30sDqEwZsdiFZ8n2nBiVDruNzuWXPmpkY1Q69dEH1usfOCrToo6oBENQOvL6B9nZAA1LNJUJUNuF5+J5lu22Z0glyQSRnKCpSSW5egKgIwJ0zlrUsRvjAtQupJcJIg1A5VpxMQqABjzIThbJ+0voZcFTThe+L0AnGgMFQEcGqO2w+x+oHFbqVCZAXQXzrtIlF0wTYVQWydvpI+m2ux4pkiKtBIDOU8EPpgFAIwDUxqiEo0wQ2bIhm872BECVAJUTOiUu7RaZaMqZSrIdc1d5E/ecIjqDZ6DuuOAXpGCB9sOopozpNQ+1sx4+wn2mC1BZNu+Ho3ykiOvTDKX1fV34dKcQAFqBKgRonl0aF6BS8tEhmkJ6zz93AqDjltOnfozIIFkYtdE5Q38cAI2A0R4AtZz64WMYF6AavHIJvdQoT2PSF9LnfCI9AAqAagG656obM6ixS0m/azhAg7/aA9PLzvvlhnJCEwANQKfroXayfUSAvny+2c/9tFryXOBFKSdtqgKonUqSoHR9KpE6cACTAKh0z7lFuvkjAlQW1fvbAVAAFACdF0AlLvO77QBolKmcMtE01oRO6bzLlJE8D19TtDQ/jAKggwDKEzrltE7Np1FUOEBdSSE76ZQZndf8xZ8Y2QBt/TTDSWsDlNttgOZnBAAKgNYPUDtZJAEqP01HqDsf/DMjG6DcbgNUriU1E4C6Hh3iAqvEa2rZfx5nI1LiVQoABUB96HRJ32c4QCVubIByuw3QdMBybTlM0QEqC+Z79Ul0ovJuugDKn7oAah+unAB9zc/kAGieEQKgtQGUzxVNn4FnVfnAKke8gxKOroOg6RMXoLGUDvElj3BeAD1+4okMauxS9O3HPavyHJOZCz8ZVIEqASgEQVC1AIUgCKoQoByQoqU7HnqE5AlaoQ/6oA/6oI/ss+B+ZgWP0Ad90Ad90Ef2AUDRB33QB32GARSCIAjqq1djoOb9wOK+WNvJ+V0YM8aMMWPMYdtZ5N+B0g4ExowxY8wYM/7SA4IgKO+/cp71lp+HIAiCAgSAQhAEAaAQBEEAKARB0DQAKgOi52/facuOm6IbuqEbuqEbCVl4CIKgNGVMP3r6m5NKP1CMBCPBSDCS0kaiAujFV+yKq+AdxkgwEowEIylnJLBAMRKMBCPBSFJaoDj0GAlGgpFgJOEAvWD7LxnFagzbYYwEI8FIMJJCRgILFCPBSDASjAQuPEaCkWAkGAkAipFgJBgJRgKA4tBjJBgJRjJjgEIQBEF4oDIEQRAACkEQBIBCEAQBoBAEQQAoBEEQBIBCEAQBoBAEQQAoBEFQXfp/W2Uu3QlKw8cAAAAASUVORK5CYII=" alt="The relay crew and four winter pilots gather under Christmas lights on a snowy rooftop."><div class="load-caption" role="status" aria-live="polite"><small id="loadCourse"></small><h2>Finding map<span aria-hidden="true">…</span></h2><progress id="loadProgress" aria-label="Course preparation" max="3" value="0"></progress></div></div>
 <div class="hud" id="hud" hidden><span><small>ALT</small> <b id="alt">0</b> m</span><span id="pilotHandle"></span><span id="fuel">BOOST ●</span><span><span class="sr">Tokens earned </span>+<b id="earned">0</b> <i class="cell"></i></span><button class="square" id="pause" aria-label="Pause game"><svg><use href="#pause-icon"/></svg></button></div>
 <div id="message" hidden></div>
 <div class="cover" id="cover" hidden><div class="panel"><span class="routeid" id="summaryTag"></span><h2 id="summaryTitle"></h2><p id="summaryText"></p><div class="actions"><button id="again" class="primary"></button><button id="menu" class="secondary">Menu</button></div></div></div><div id="touch" class="touch" hidden><button data-move="left" aria-label="Steer left">←</button><button data-move="right" aria-label="Steer right">→</button><button data-move="grab" aria-label="Grab nearby zipline">Grab</button><button data-move="jet"><svg><use href="#bolt-icon"/></svg>Boost</button></div></div>
 <div class="routes"><div class="route-stats"><span id="difficulty"></span><span class="separator">/</span><span>BEST <strong id="best">0 m</strong></span></div><div class="routelist" id="routes" aria-label="Select course" role="group"></div></div></section>
 
 <section class="collection" id="locker" role="tabpanel" aria-labelledby="openLocker" hidden><div class="dialogtop"><h2>Your locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b> tokens</span></div>
-<nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="accessories">Accessories</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
+<nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="accessories">Accessories</button><button data-tab="covers">Covers</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
 <div id="lockerShelf"><div id="merch" class="merch"></div></div><section id="codePanel" hidden><h3>Redeem tokens</h3><form id="redeemForm"><label for="codeInput">Token code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><div class="dialogtop"><strong id="accountOwner"></strong><button id="switchPilot" class="secondary">Switch player</button></div><h3>Personal bests</h3><ul id="scoreList"></ul><h3 id="saveTitle">Take your locker with you</h3><p id="saveHint">Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></section>
-<section id="shop" class="collection" role="tabpanel" aria-labelledby="shopTab" hidden><div class="shop-head"><div><span class="routeid">Winter collection</span><h2>Snow Patrol<span>.</span></h2></div><canvas id="winterCrew" width="210" height="64" aria-label="Tinsel, Clove, Drift and Rime Walker"></canvas></div><div class="shop-filter" aria-label="Shop collection"><button id="winterFilter" aria-pressed="true">Winter skins</button><button id="allFilter" aria-pressed="false">All pilots</button></div><div id="shopShelf"></div><p id="shopNote" class="note" role="status"></p></section>
+<section id="shop" class="collection" role="tabpanel" aria-labelledby="shopTab" hidden><div class="shop-head"><div><span class="routeid">Winter collection</span><h2>Snow Patrol<span>.</span></h2></div><canvas id="winterCrew" width="210" height="64" aria-label="Tinsel, Clove, Drift and Rime Walker"></canvas></div><div class="shop-filter" aria-label="Shop collection"><button id="winterFilter" aria-pressed="true">Winter skins</button><button id="allFilter" aria-pressed="false">All pilots</button><button id="bundleFilter" aria-pressed="false">Bundles</button></div><div id="shopShelf"></div><p id="shopNote" class="note" role="status"></p></section>
 <section class="foot" id="lobbyFoot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>E</kbd> grab <kbd>SPACE</kbd> boost · hold for gold pack <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
 </main>
 <dialog id="briefing" aria-labelledby="briefTitle"><div class="signal-line"><span>UPDRAFT FM</span><span>23:48</span></div>
@@ -115,7 +113,8 @@ const ART = (() => {
     {"id":"tinsel","name":"Tinsel","desc":"A pine-tree courier wrapped in coloured bulbs.","cost":1200,"colors":["#163738","#256350","#61a376","#ffc752","#e86b62","#f2e7bb"],"shape":["       4","      444","       4","      131","     13331","    1325231","     13331","   123343321","  13323623331","    1313131","  13355333321"," 1333433233331","122333325333221","     16661","     32 23","    221 122"],"winter":true},
     {"id":"clove","name":"Clove","desc":"A gingerbread skater with icing cuffs and peppermint wheels.","cost":2400,"colors":["#492f34","#a35735","#dc925b","#fff0ca","#d84e51","#67b4a6"],"shape":["      555","    1555554","    4444444","   123333321","   134334431","   131331131","   133443331","    1233331","  441555555144"," 43213344331334","  112335533211","    13344331","    12333321","    141 141","   1661 1661","   55    55"],"winter":true},
     {"id":"drift","name":"Drift","desc":"An arctic hare in glacier goggles and a blue parka.","cost":1800,"colors":["#263648","#5985ac","#9bc9d3","#eff7ed","#ffa562","#637998"],"shape":["   44    44","   464  464","   14411441","   14444441","  1223333321","  1341131431","   14454441","    144441","   13355331","  4323333234","  4123223214","    1333321","   12233221","    144 441","   4441 1444"],"winter":true},
-    {"id":"rime","name":"Rime Walker","desc":"An ice golem with a lantern glowing behind its ribs.","cost":6000,"colors":["#24334c","#506696","#89b6dd","#dcfaff","#ffc583","#ab91d8"],"shape":["    4    4","   434  434","  1333443331","   13444431","   13133131","    133331","  4432222344"," 433134431334"," 321345543123"," 431345543134","  4123443214","    123321","    131131","   143  341","  4441  1444"],"winter":true}
+    {"id":"rime","name":"Rime Walker","desc":"An ice golem with a lantern glowing behind its ribs.","cost":6000,"colors":["#24334c","#506696","#89b6dd","#dcfaff","#ffc583","#ab91d8"],"shape":["    4    4","   434  434","  1333443331","   13444431","   13133131","    133331","  4432222344"," 433134431334"," 321345543123"," 431345543134","  4123443214","    123321","    131131","   143  341","  4441  1444"],"winter":true},
+    {"id":"brine","name":"Big Dill","desc":"A barrel-aged pickle with a brass jar-lid belt and brine dripping off his boots.","cost":100000,"colors":["#213723","#487338","#83b649","#c8e982","#bf873c","#f3cb70"],"shape":["        1111","      1123321","     123434321","     134332231","    1233333321","   12341341321","   13441341321","   12333333221","  12333111321","  13243233321","  1233324321","  1232233321","  1555665551","  1525665251","   12233321","    122321","    12  21","   155  551","   111  111"]}
   ];
   const jets=[
     {id:"pulse",name:"Pulse",desc:"One strong shot per landing.",cost:0,power:465,charges:1,body:"#879b95",fire:"#ff9560",type:0},
@@ -141,6 +140,7 @@ const ART = (() => {
     const n=item.shape.length;
     for(let i=0;item.cost>=20000&&i<3;i++){
       const phase=(t*.85+i/3)%1;
+      if(item.id==="brine")rect(c,-7+i*5,-n+2-phase*5,1,2,item.colors[3]);
       if(item.id==="ashhydra")rect(c,-5+i*6+phase*3,-n+2-phase*4,2,1,item.colors[3+i%2]);
       if(item.id==="reeforgan"){const y=-n+4-phase*5;rect(c,-4+i*4,y,2,2,item.colors[5]);rect(c,-4+i*4,y,1,1,"#344453")}
       if(item.id==="staticjack")rect(c,-10+i%2*16,-n+3+phase*10,2+i,1,item.colors[3+i%2]);
@@ -252,7 +252,7 @@ const Cargo = (() => {
     {id:"drone",name:"Pip drone",slot:"companion",desc:"A hovering camera buddy. Flies alongside any wearable."},
     {id:"kite",name:"Pocket ray",slot:"companion",desc:"A tiny sky ray on a ribbon. Pair it with any wearable."}
   ];
-  const palettes={tinsel:["#61a376","#ffc752"],clove:["#d84e51","#fff0ca"],drift:["#5985ac","#dcfaff"],rime:["#89b6dd","#ffc583"],ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
+  const palettes={brine:["#56883c","#d6ea80"],tinsel:["#61a376","#ffc752"],clove:["#d84e51","#fff0ca"],drift:["#5985ac","#dcfaff"],rime:["#89b6dd","#ffc583"],ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
   const patterns={
     backpack:["....11111....","...1222221...","..133333331..",".13344444331.",".12331113321.","1223333333221","1231111111321","1232555521321",".13212221231.",".12222222221.","..111111111.."],
     goggles:["..11111.11111..",".1222221222221.","123444212344421","123454222345421",".1244421244421.","..12221.12221..","...111...111..."],
@@ -324,11 +324,38 @@ const Cargo = (() => {
     for(const dx of [-7,6])ART.rect(c,x+dx,y-3,1,1,"#82909a");
     if(rare)ART.rect(c,x-1,y-12,3,2,"#9388a5");
   }
-  function canopy(c,x,y,p){
+  const bundles=[
+    {id:"cookie",name:"Cookie Crumb",cost:1500,desc:"Golden biscuit shells dotted with dark chocolate chunks.",colors:["#825035","#e1a657","#53362e","#f9ce85"],badge:["..2222..",".224222.","22223322","23223322","23322242","22232222",".223322.","..2222.."]},
+    {id:"gingerbread",name:"Gingerbread Man",cost:2400,desc:"An iced gingerbread pilot with a cherry button.",colors:["#984e34","#cf8751","#ffedc9","#b93938"],badge:["..2222..","..2332..","...22...","22222222","3.2422.3","..2322..","..2..2..",".33..33."]},
+    {id:"knit",name:"Cable Knit",cost:3200,desc:"Cranberry wool with a cream snowflake and a ribbed cuff.",colors:["#813449","#bd4e5a","#fff0cf","#5b827f"],badge:["42233224","23233232","22333322","33322333","22333322","23233232","42233224","43434343"]}
+  ];
+  function coverBadge(c,b,x,y){
+    b.badge.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]!==".")ART.rect(c,x+i,y+j,1,1,b.colors[Number(row[i])-1])});
+  }
+  function pack(c,jet,x,y,scale,lit,time,id){
+    ART.pack(c,jet,x,y,scale,lit,time);
+    const cover=bundles.find(b=>b.id===id);if(!cover)return;
+    c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
+    coverBadge(c,cover,-4,-9);c.restore();
+  }
+  function canopy(c,x,y,p,id){
+    const cover=bundles.find(b=>b.id===id);
+    if(cover){
+      const [edge,cloth,stitch,trim]=cover.colors;
+      for(let i=-15;i<=15;i++){
+        const rise=Math.round(Math.sqrt(225-i*i)*.65);
+        ART.rect(c,x+i,y-32-rise,1,rise+2,cloth);
+        ART.rect(c,x+i,y-32-rise,1,1,edge);
+        ART.rect(c,x+i,y-31,1,1,(i+15)%4<2?trim:edge);
+        if(Math.abs(i)>5&&rise>3&&(i+15)%5===0)ART.rect(c,x+i,y-33-rise/2,2,2,stitch);
+      }
+      coverBadge(c,cover,x-4,y-40);
+    }else{
     const [a,b]=palette(p);for(let i=-15;i<=15;i++){const dy=Math.round(Math.sqrt(Math.max(0,225-i*i))*.65);ART.rect(c,x+i,y-32-dy,1,dy+2,Math.floor((i+15)/5)%2?a:b)}
+    }
     for(const dx of [-15,-6,6,15])ART.line(c,x+dx,y-31,x+dx*.24,y-14,"#eadfca");
   }
-  return {accessories,palette,accessory,icon,crate,canopy};
+  return {accessories,bundles,palette,accessory,icon,crate,canopy,pack};
 })();
 </script><script>"use strict";
 const Accounts=(()=>{
@@ -431,7 +458,7 @@ const Accounts=(()=>{
 const Locker = (() => {
   const $=id=>document.getElementById(id), key="sidequest.updraft.v2";
   const number=(n,cap)=>Number.isSafeInteger(n)?Math.max(0,Math.min(cap,n)):0;
-  const base=()=>({v:2,cells:0,pilots:ART.pilots.filter(x=>!x.cost).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",redeemed:[]});
+  const base=()=>({v:2,cells:0,pilots:ART.pilots.filter(x=>!x.cost).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",redeemed:[]});
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
@@ -449,11 +476,13 @@ const Locker = (() => {
     for(const pilot of ART.pilots){
       if(Array.isArray(raw.tickets)&&raw.tickets.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
     }
+    p.bundles=Cargo.bundles.filter(b=>Array.isArray(raw.bundles)&&raw.bundles.includes(b.id)).map(b=>b.id);
+    for(const slot of ["packCover","chuteCover"])if(p.bundles.includes(raw[slot]))p[slot]=raw[slot];
     p.redeemed=Object.keys(promos).filter(code=>Array.isArray(raw.redeemed)&&raw.redeemed.includes(code));
     p.best=p.best.map((_,i)=>number(raw.best?.[i],Number.MAX_SAFE_INTEGER));return p;
   }
   const promos={UPDRAFT600:600, SKYHIGH900:900};
-  let profile=base(),tab="pilots",pending=null,storeOK=true,screen="mode",winterOnly=true;
+  let profile=base(),tab="pilots",pending=null,storeOK=true,screen="mode",shopFilter="winter";
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
   function sync(){if(Accounts.id)Accounts.save(profile);else try{localStorage.setItem(key,JSON.stringify(profile))}catch{storeOK=false}
     $("wallet").textContent=profile.cells;$("lockerBalance").textContent=profile.cells;}
@@ -472,6 +501,46 @@ const Locker = (() => {
     if(screen!=="mode")drawStore();
     $("lobbyPilot").textContent=choice("pilots").name;
   }
+  function drawBundles(grid,feedback,shopping){
+    const pilot=choice("pilots");
+    const items=Cargo.bundles.filter(bundle=>shopping||profile.bundles.includes(bundle.id));
+    if(!items.length)feedback.textContent="Find matching jetpack and parachute covers in Shop → Bundles.";
+    for(const bundle of items){
+      const card=document.createElement("article");card.className="item";
+      const view=document.createElement("canvas");view.width=90;view.height=48;view.setAttribute("aria-hidden","true");
+      const c=view.getContext("2d");Cargo.pack(c,ART.jets[1],18,31,1.6,false,0,bundle.id);
+      Cargo.canopy(c,61,52,pilot,bundle.id);
+      const title=document.createElement("h3");title.textContent=bundle.name;
+      const desc=document.createElement("p");desc.textContent=bundle.desc+" Includes both gear covers.";
+      card.append(view,title,desc);
+      if(shopping){
+        const button=document.createElement("button");button.className="gear-action";
+        button.disabled=profile.bundles.includes(bundle.id);
+        button.textContent=button.disabled?"Owned":"Buy · "+bundle.cost.toLocaleString("en-US")+" tokens";
+        button.setAttribute("aria-label",bundle.name+" — "+button.textContent);
+        button.onclick=()=>{
+          if(profile.bundles.includes(bundle.id))return;
+          if(profile.cells<bundle.cost){feedback.textContent="Earn "+(bundle.cost-profile.cells).toLocaleString("en-US")+" more tokens for "+bundle.name+".";return}
+          profile.cells-=bundle.cost;profile.bundles.push(bundle.id);sync();drawStore();
+          feedback.textContent=bundle.name+" unlocked. Equip either cover in Locker → Covers.";
+        };
+        card.append(button);
+      }else{
+        for(const [slot,label] of [["packCover","jetpack"],["chuteCover","parachute"]]){
+          const button=document.createElement("button");button.className="gear-action";
+          const active=profile[slot]===bundle.id;
+          button.textContent=(active?"Remove ":"Equip ")+label+" cover";
+          button.setAttribute("aria-label",bundle.name+" "+label+" cover");button.setAttribute("aria-pressed",String(active));
+          button.onclick=()=>{
+            profile[slot]=active?"":bundle.id;sync();drawStore();
+            feedback.textContent=bundle.name+" "+label+" cover "+(active?"removed.":"equipped.");
+          };
+          card.append(button);
+        }
+      }
+      grid.append(card);
+    }
+  }
   function drawStore(){
     $("accountOwner").textContent=Accounts.id?"Signed in as "+Accounts.id:"Guest locker";
     $("saveHint").textContent=Accounts.id?"Open your save link on another device and enter your player password. If your account is already there, the higher score for each course is kept.":"Copy a guest save link to carry your locker and best heights to another device.";
@@ -487,8 +556,9 @@ const Locker = (() => {
       }));
     }
     if(codes||save)return;
+    if(shopping?shopFilter==="bundles":tab==="covers"){drawBundles(grid,feedback,shopping);return}
     const catalog=wearables?Cargo.accessories:ART.pilots;
-    const items=catalog.filter(item=>shopping?(!winterOnly||item.winter):profile[wearables?"accessories":"pilots"].includes(item.id));
+    const items=catalog.filter(item=>shopping?(shopFilter!=="winter"||item.winter):profile[wearables?"accessories":"pilots"].includes(item.id));
     if(!items.length){feedback.textContent="Land on blue crates to collect accessories. Choose one here to equip it.";return}
     for(const item of items){
       const slot=item.slot||"wear",owned=profile[wearables?"accessories":"pilots"].includes(item.id),active=(wearables?profile[slot]:profile.pilot)===item.id;
@@ -533,9 +603,13 @@ const Locker = (() => {
         if(next){e.preventDefault();$(tabIds[next]).click();$(tabIds[next]).focus()}
       };
     }
-    for(const [id,winter] of [["winterFilter",true],["allFilter",false]]){
-      $(id).onclick=()=>{winterOnly=winter;$("winterFilter").setAttribute("aria-pressed",String(winter));
-        $("allFilter").setAttribute("aria-pressed",String(!winter));$("shopNote").textContent="";drawStore()};
+    const filters={winterFilter:"winter",allFilter:"all",bundleFilter:"bundles"};
+    for(const [id,filter] of Object.entries(filters)){
+      $(id).onclick=()=>{
+        shopFilter=filter;
+        for(const key of Object.keys(filters))$(key).setAttribute("aria-pressed",String(filters[key]===filter));
+        $("shopNote").textContent="";drawStore();
+      };
     }
     const poster=$("winterCrew").getContext("2d");
     ART.pilots.filter(p=>p.winter).forEach((p,i)=>ART.sprite(poster,p,27+i*51,53,2.35));
@@ -947,7 +1021,7 @@ const Effects = (() => {
     ART.sprite(c,p,cx,cy,scale,direction,reduce?0:time,pose,strideTime);
     Cargo.accessory(c,Locker.data.companion,p,cx,cy,scale,direction,time);
     Cargo.accessory(c,Locker.data.wear,p,cx,cy,scale,direction,time);
-    if(inRun&&packItem)ART.pack(c,packItem,cx-direction*7*scale,cy-5*scale,scale*.85,packItem===goldPack?mode==="play"&&wantsBurn()&&!ride&&!rescue:fx>0,time);
+    if(inRun&&packItem)Cargo.pack(c,packItem,cx-direction*7*scale,cy-5*scale,scale*.85,packItem===goldPack?mode==="play"&&wantsBurn()&&!ride&&!rescue:fx>0,time,Locker.data.packCover);
     if(inRun&&ride){
       const grip=cy-15,sleeve=p.colors[1],glove=p.colors[3];
       for(const side of [-1,1]){
@@ -1084,7 +1158,9 @@ const Effects = (() => {
   }
   function pos(p){return p.x+(p.kind==="move"?Math.sin(runTime*(1.25+map*.085)+p.i)*(13+map):0)}
   function wind(){if(map===endless)return Math.min(35,Math.floor(z/1200)*5)*Math.sin(runTime*.72+z*.0018);return map<4?0:Math.sin(runTime*.72+z*.0018)*(map===4?38:46)}
-  const sy=v=>h-(matchMedia("(pointer: coarse)").matches?48:30)+cam-v;
+  const pilotScale=1.25;
+  let viewBaseline=0;
+  const sy=height=>viewBaseline-height;
   function spark(at,height,color,count,power=60){
     for(let i=0;i<count;i++){const angle=Math.random()*Math.PI*2,s=(.3+Math.random()*.7)*power;particles.push({x:at,z:height,vx:Math.cos(angle)*s,vz:Math.sin(angle)*s+17,life:.28+Math.random()*.3,color})}
   }
@@ -1131,12 +1207,12 @@ const Effects = (() => {
   }
   function fullscreenChanged(){if(!fullElement()&&mode==="play")pause()}
   for(const event of ["fullscreenchange","webkitfullscreenchange"])document.addEventListener(event,fullscreenChanged);
-  function start(retry=false,prepared=false){
+  function start(retry=false){
     previewMap=-1;
-    if(!prepared)expand();
+    expand();
     Effects.unlock();
     chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
-    if(!retry){cam=0;if(!prepared)build();checkpoint=0;peak=0;earnings=0;savedFlags.clear();runTime=0}
+    if(!retry){cam=0;build();checkpoint=0;peak=0;earnings=0;savedFlags.clear();runTime=0}
     for(const pad of surfaces){pad.hit=0;pad.broken=false}
     const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
     keyState.clear();fingers.clear();particles.length=0;bank=0;mode="play";ui();hud();$("stage").focus({preventScroll:true});Radio.gameStart();
@@ -1429,8 +1505,14 @@ const Effects = (() => {
   }
   function draw(t){
     if(mode==="idle"){idle(t);return}
-    const origin=w/2-cameraX;
-    ART.scenery(c,w,h,map===endless?Math.floor(cam/2500)%endless:map,cam,t,cameraX);
+    const locked=packItem===goldPack&&fuelSeconds>0;
+    const inset=matchMedia("(pointer: coarse)").matches?48:30;
+    const viewX=locked?x:cameraX;
+    // The sprite is drawn from its boots. Center the body while the tank has fuel.
+    viewBaseline=locked?z+h/2+Locker.choice("pilots").shape.length*pilotScale/2:h-inset+cam;
+    const viewHeight=viewBaseline-h+inset;
+    const origin=w/2-viewX;
+    ART.scenery(c,w,h,map===endless?Math.floor(Math.max(0,cam)/2500)%endless:map,viewHeight,t,viewX);
     for(const p of cables)drawCable(p,origin);
     for(const p of surfaces){const y=sy(p.z);if(p.broken||y< -20||y>h+5)continue;ART.pad(c,origin+pos(p)-p.width/2,y,p.width,map===7&&!p.branch&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0?"spring":p.kind,p.hit);
       if(p.branch){ART.rect(c,origin+p.x-6,y+2,12,2,"#75d9c9")}
@@ -1442,8 +1524,8 @@ const Effects = (() => {
       const flow=wind();c.globalAlpha=.42;
       for(let i=0;i<7;i++){const flight=((ART.hash(i+3)*w+flow*t*.4)%w+w)%w;ART.rect(c,flight,i*h/8+12,Math.max(2,Math.abs(flow)*.2),1,"#c4d9df")}c.globalAlpha=1;
     }
-    paintPilot(origin+x,sy(z),1.25,face,t,true);
-    if(rescue)Cargo.canopy(c,origin+x,sy(z),Locker.choice("pilots"));
+    paintPilot(origin+x,sy(z),pilotScale,face,t,true);
+    if(rescue)Cargo.canopy(c,origin+x,sy(z),Locker.choice("pilots"),Locker.data.chuteCover);
     if(map===endless)return;
     const n=clamp(peak/goal,0,1);ART.rect(c,w-8,h*.26,1,h*.46,"#857982");ART.rect(c,w-9,h*.26+h*.46*(1-n),3,Math.max(2,h*.46*n),"#ff915b");
   }
@@ -1451,7 +1533,7 @@ const Effects = (() => {
     const elapsed=last===null?0:Math.min((t-last)/1000,.065);last=t;
     if(mode==="play"){bank+=elapsed;while(bank>=1/120&&mode==="play"){step(1/120);bank-=1/120}}
     if(mode==="play"||mode==="idle")clock+=elapsed;
-    if(mode!=="loading"&&!$("modePanel").hidden)draw(clock);requestAnimationFrame(frame);
+    if(!$("modePanel").hidden)draw(clock);requestAnimationFrame(frame);
   }
   maps.forEach((m,i)=>{const b=document.createElement("button");const name=document.createElement("strong"),grade=document.createElement("small");
     name.textContent=m[0];grade.textContent=m[2];b.append(name,grade);b.setAttribute("aria-label",m[0]+", "+m[2]);b.onclick=()=>{if(mode==="idle")select(i)};$("routes").append(b)});
@@ -1460,20 +1542,9 @@ const Effects = (() => {
     $("previewToggle").setAttribute("aria-label",$("previewToggle").textContent);
   }
   previewControl();$("previewToggle").onclick=()=>{previewPaused=!previewPaused;previewControl()};
-  const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
-  async function launchCourse(){
-    if(mode==="loading")return;
-    mode="loading";expand();Effects.unlock();Radio.gameStart();
-    $("cover").hidden=true;$("lobby").hidden=true;$("pilotPlate").hidden=true;
-    $("loadCourse").textContent=maps[map][0];$("stateLabel").textContent="LOADING";
-    const overlay=$("mapLoad"),progress=$("loadProgress");overlay.hidden=false;progress.value=0;
-    const began=performance.now();
-    await nextPaint();await nextPaint();
-    await $("loadArt").decode().catch(()=>{});progress.value=1;
-    await nextPaint();seed=Math.floor(Math.random()*0x100000);cam=0;build();progress.value=2;
-    await nextPaint();size();progress.value=3;
-    await new Promise(resolve=>setTimeout(resolve,Math.max(0,1450-(performance.now()-began))));
-    overlay.hidden=true;start(false,true);
+  function launchCourse(){
+    seed=Math.floor(Math.random()*0x100000);
+    start();
     if(document.hidden)pause();
   }
   $("play").onclick=launchCourse;
@@ -1502,7 +1573,6 @@ const Effects = (() => {
   });
   if(matchMedia("(pointer: coarse)").matches)$("controls").textContent="Hold an arrow to steer. Hold Grab near a cable. Tap Boost to jump off. Hold Boost for the gold jetpack.";
   const briefing=$("briefing");
-  let briefingTimer;
   for(const pilot of ART.pilots){
     const item=document.createElement("figure"),pic=document.createElement("canvas"),name=document.createElement("figcaption");
     pic.width=pic.height=48;pic.setAttribute("aria-hidden","true");
@@ -1510,18 +1580,12 @@ const Effects = (() => {
     item.append(pic,name);$("lineup").append(item);
   }
   $("enterArcade").onclick=()=>briefing.close();
-  briefing.addEventListener("close",()=>{clearTimeout(briefingTimer);$("play").focus({preventScroll:true})});
+  briefing.addEventListener("close",()=>$("crewButton").focus({preventScroll:true}));
   $("crewButton").onclick=()=>briefing.showModal();
   let mounted=false;
   function openArcade(){
     $("playerMenu").textContent=Accounts.id||"Guest";
     document.querySelector("main").inert=false;
-    if(!mounted&&!location.hash.startsWith("#locker=")){
-      briefing.showModal();
-      briefingTimer=setTimeout(()=>{if(briefing.open)briefing.close()},6000);
-      briefing.addEventListener("pointerdown",()=>clearTimeout(briefingTimer),{once:true});
-      briefing.addEventListener("keydown",()=>clearTimeout(briefingTimer),{once:true});
-    }
     if(!mounted){
       Locker.mount(()=>select(Locker.data.map));Radio.mount();Effects.mount();new ResizeObserver(size).observe(canvas);requestAnimationFrame(frame);mounted=true;
     }
