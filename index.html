@@ -1030,6 +1030,9 @@ const Effects = (() => {
       }
     }
   }
+  function crateJet(pad){
+    return variation(pad.i,19)<1/8?goldPack:ART.jets[1+Math.floor(variation(pad.i,6)*3)];
+  }
   function openBox(box){
     landingHeight=Math.max(landingHeight,box.pad.z);box.open=true;Effects.play("crate");const pilot=Locker.choice("pilots"),[body,fireColour]=Cargo.palette(pilot);
     for(let i=0;i<8;i++){
@@ -1039,12 +1042,13 @@ const Effects = (() => {
     }
     z=box.pad.z+16;vz=390;charges=1;
     if(box.rare){Effects.play("rare");
-      if(variation(box.pad.i,19)<1/8){
+      const variant=crateJet(box.pad);
+      if(variant===goldPack){
         packItem=goldPack;boosts=0;fuelSeconds=tankSeconds;
         say("Legendary Auric Drive · hold Boost");hud();return;
       }
       if(packItem===goldPack){say("Auric Drive equipped · "+fuelPercent()+"% fuel");return}
-      const variant=ART.jets[1+Math.floor(variation(box.pad.i,6)*3)];packItem={...variant,body,fire:fireColour};
+      packItem={...variant,body,fire:fireColour};
       boosts=variant.id==="twin"?5:3;say(pilot.name+"’s "+variant.name+" · "+boosts+" shots");return}
     if(variation(box.pad.i,7)<.38&&!chute){chute=true;say("Rescue chute packed");return}
     const found=Locker.discover();
@@ -1372,23 +1376,11 @@ const Effects = (() => {
     // Mark contact times once so low frame rates, pausing and looping all show the same pickups.
     for(const leg of demo){
       const samples=Math.ceil(leg.seconds*120);
-      let previous=previewPose(leg,0);
       for(let i=0;i<=samples;i++){
         const u=i/samples,p=previewPose(leg,u),time=leg.start+u*leg.seconds;
         for(const q of demoTokens){
           if(q.at===Infinity&&Math.abs(p.x-q.pad.x)<15&&Math.abs(p.z+13-q.z)<18)q.at=time;
         }
-        if(p.z<previous.z){
-          for(const q of demoCrates){
-            const top=q.pad.z+16;
-            if(q.at===Infinity&&previous.z>=top&&p.z<=top){
-              const fraction=(previous.z-top)/(previous.z-p.z);
-              const impactX=previous.x+fraction*(p.x-previous.x);
-              if(Math.abs(impactX-q.pad.x)<=15)q.at=time-(1-fraction)*leg.seconds/samples;
-            }
-          }
-        }
-        previous=p;
       }
     }
   }
@@ -1397,8 +1389,20 @@ const Effects = (() => {
     cam=0;build();
     const first=Math.max(0,pads.findIndex(p=>p.zipTo)-3),last=Math.min(pads.length-1,first+26);
     demo=[];duration=0;
+    demoLoose=surfaces.filter(p=>p.z>=pads[first].z-125&&p.z<=pads[last].z+150);
+    demoCrates=boxes.filter(q=>demoLoose.includes(q.pad)).map(q=>({...q,at:Infinity}));
+    // Stage one early rare drop in each replay, using only the preview's crate list.
+    const stops=pads.slice(first+1,last).filter(p=>!p.dock&&p.kind!=="break"&&p.kind!=="save");
+    const showcase=stops.slice(0,3).find(p=>demoCrates.some(q=>q.pad===p))||stops[0];
+    if(showcase){
+      const box=demoCrates.find(q=>q.pad===showcase);
+      if(box)box.rare=true;else demoCrates.push({pad:showcase,rare:true,at:Infinity});
+    }
+    const cratesByPad=new Map(demoCrates.map(q=>[q.pad,q]));
+    demoTokens=cells.filter(q=>demoLoose.includes(q.pad)&&!cratesByPad.has(q.pad)).map(q=>({...q,at:Infinity}));
+    let pack=null,shots=0;
     function segment(ax,az,bx,bz,kind,dir,seconds,height=0){
-      demo.push({ax,az,bx,bz,kind,dir,seconds,height,start:duration});duration+=seconds;
+      demo.push({ax,az,bx,bz,kind,dir,seconds,height,pack,start:duration});duration+=seconds;
     }
     for(let i=first;i<last;i++){
       const a=pads[i],b=pads[i+1],dir=Math.sign(b.x-a.x)||a.heading||1;
@@ -1407,11 +1411,20 @@ const Effects = (() => {
         segment(a.x,a.z,lx,low,"jump",dir,.22,10);
         segment(lx,low,rx,high,"ride",a.heading,Math.hypot(rx-lx,high-low)/375);
         segment(rx,high,b.x,b.z,"jump",dir,.23,4);
-      }else segment(a.x,a.z,b.x,b.z,"jump",dir,a.kind==="spring"?.53:.40,a.kind==="spring"?69:38);
+        continue;
+      }
+      const crate=cratesByPad.get(b),top=b.z+(crate?16:0);
+      const spring=a.kind==="spring";
+      const seconds=pack ? .60 : spring ? .53 : .40;
+      const height=pack ? 84 : spring ? 69 : 38;
+      segment(a.x,a.z,b.x,top,pack?"boost":"jump",dir,seconds,height);
+      if(pack&&--shots===0)pack=null;
+      if(crate){
+        crate.at=duration;
+        if(crate.rare){pack=crateJet(b);shots=pack===goldPack?6:pack.id==="twin"?5:3}
+        segment(b.x,top,b.x,b.z,crate.rare?"equip":"smash",dir,crate.rare ? .30 : .13);
+      }
     }
-    demoLoose=surfaces.filter(p=>p.z>=pads[first].z-125&&p.z<=pads[last].z+150);
-    demoCrates=boxes.filter(q=>demoLoose.includes(q.pad)).map(q=>({...q,at:Infinity}));
-    demoTokens=cells.filter(q=>demoLoose.includes(q.pad)).map(q=>({...q,at:Infinity}));
     timePreviewPickups();
     previewTime=0;previewLast=t;previewMap=map;
   }
@@ -1456,6 +1469,15 @@ const Effects = (() => {
     ART.sprite(c,pilot,cx,cy,scale,leg.dir,anim,pose);
     Cargo.accessory(c,Locker.data.companion,pilot,cx,cy,scale,leg.dir,anim);
     Cargo.accessory(c,Locker.data.wear,pilot,cx,cy,scale,leg.dir,anim);
+    if(leg.pack){
+      const [body,fire]=Cargo.palette(pilot);
+      const jet=leg.pack===goldPack?goldPack:{...leg.pack,body,fire};
+      const taking=leg.kind==="equip",ease=taking?u*u*(3-2*u):1;
+      // The pack pops out beside the broken crate, then snaps onto the pilot's back.
+      const packX=cx-leg.dir*scale*(7+(1-ease)*9);
+      const packY=cy+scale*(4-9*ease)-(taking?Math.sin(u*Math.PI)*12:0);
+      Cargo.pack(c,jet,packX,packY,scale*.85,leg.kind==="boost"&&u<.65,anim,Locker.data.packCover);
+    }
     if(leg.kind==="ride"){
       ART.rect(c,cx-3,cy-21,6,4,"#ffad63");
       for(const side of [-1,1])ART.line(c,cx+side*5,cy-13,cx+side*2,cy-19,pilot.colors[3]);
