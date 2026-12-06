@@ -71,7 +71,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <div class="routes"><div class="route-stats"><span id="difficulty"></span><span class="separator">/</span><span>BEST <strong id="best">0 m</strong></span></div><div class="routelist" id="routes" aria-label="Select course" role="group"></div></div></section>
 
 <section class="collection" id="locker" role="tabpanel" aria-labelledby="openLocker" hidden><div class="dialogtop"><h2>Your locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b> tokens</span></div>
-<nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="accessories">Accessories</button><button data-tab="covers">Covers</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
+<nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="quests">Quests</button><button data-tab="accessories">Accessories</button><button data-tab="covers">Covers</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
 <div id="lockerShelf"><div id="merch" class="merch"></div></div><section id="codePanel" hidden><h3>Redeem tokens</h3><form id="redeemForm"><label for="codeInput">Token code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><div class="dialogtop"><strong id="accountOwner"></strong><button id="switchPilot" class="secondary">Switch player</button></div><h3>Personal bests</h3><ul id="scoreList"></ul><h3 id="saveTitle">Take your locker with you</h3><p id="saveHint">Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></section>
 <section id="shop" class="collection" role="tabpanel" aria-labelledby="shopTab" hidden><div class="shop-head"><div><span class="routeid">Winter collection</span><h2>Snow Patrol<span>.</span></h2></div><canvas id="winterCrew" width="210" height="64" aria-label="Tinsel, Clove, Drift and Rime Walker"></canvas></div><div class="shop-filter" aria-label="Shop collection"><button id="winterFilter" aria-pressed="true">Winter skins</button><button id="allFilter" aria-pressed="false">All pilots</button><button id="bundleFilter" aria-pressed="false">Bundles</button></div><div id="shopShelf"></div><p id="shopNote" class="note" role="status"></p></section>
 <section class="foot" id="lobbyFoot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>E</kbd> grab <kbd>SPACE</kbd> boost · hold for gold pack <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
@@ -114,7 +114,9 @@ const ART = (() => {
     {"id":"clove","name":"Clove","desc":"A gingerbread skater with icing cuffs and peppermint wheels.","cost":2400,"colors":["#492f34","#a35735","#dc925b","#fff0ca","#d84e51","#67b4a6"],"shape":["      555","    1555554","    4444444","   123333321","   134334431","   131331131","   133443331","    1233331","  441555555144"," 43213344331334","  112335533211","    13344331","    12333321","    141 141","   1661 1661","   55    55"],"winter":true},
     {"id":"drift","name":"Drift","desc":"An arctic hare in glacier goggles and a blue parka.","cost":1800,"colors":["#263648","#5985ac","#9bc9d3","#eff7ed","#ffa562","#637998"],"shape":["   44    44","   464  464","   14411441","   14444441","  1223333321","  1341131431","   14454441","    144441","   13355331","  4323333234","  4123223214","    1333321","   12233221","    144 441","   4441 1444"],"winter":true},
     {"id":"rime","name":"Rime Walker","desc":"An ice golem with a lantern glowing behind its ribs.","cost":6000,"colors":["#24334c","#506696","#89b6dd","#dcfaff","#ffc583","#ab91d8"],"shape":["    4    4","   434  434","  1333443331","   13444431","   13133131","    133331","  4432222344"," 433134431334"," 321345543123"," 431345543134","  4123443214","    123321","    131131","   143  341","  4441  1444"],"winter":true},
-    {"id":"brine","name":"Greg","desc":"A barrel-aged pickle with a brass jar-lid belt and brine dripping off his boots.","cost":100000,"colors":["#213723","#487338","#83b649","#c8e982","#bf873c","#f3cb70"],"shape":["        1111","      1123321","     123434321","     134332231","    1233333321","   12341341321","   13441341321","   12333333221","  12333111321","  13243233321","  1233324321","  1232233321","  1555665551","  1525665251","   12233321","    122321","    12  21","   155  551","   111  111"]}
+    {"id":"brine","name":"Greg","desc":"A barrel-aged pickle with a brass jar-lid belt and brine dripping off his boots.","cost":100000,"colors":["#213723","#487338","#83b649","#c8e982","#bf873c","#f3cb70"],"shape":["        1111","      1123321","     123434321","     134332231","    1233333321","   12341341321","   13441341321","   12333333221","  12333111321","  13243233321","  1233324321","  1232233321","  1555665551","  1525665251","   12233321","    122321","    12  21","   155  551","   111  111"]},
+    {"id":"turnstile","name":"Turnstile","desc":"A station pigeon in a conductor’s cap, with a punched ticket tucked under one wing.","colors":["#282639","#536379","#88a0ab","#fbc067","#6cc4ad","#cc5553"],"quest":{"stat":"runs","target":1000,"unit":"games","task":"Play 1,000 games."},"shape":["     1111111","   1166666611","   1666466661","  1111111111111","    12333331","   123333143144","   122333113441","    12555531","   123255521","  12233222211","  122322642241","  122321224441","   12221624441","    122222111","     111111","      41 41","     444 444"]},
+    {"id":"cirrus","name":"Cirrus","desc":"A high-altitude explorer with a sunrise visor and a white pressure suit.","colors":["#222843","#51608b","#a9ccda","#fbeacb","#fb9875","#67e2d6"],"quest":{"stat":"altitude","target":1000000,"unit":"m","task":"Reach 1,000,000 m of total altitude."},"shape":["        616","        161","     1133311","    133444331","   13322222231","   13265555521","   13266544421","   13322222231","    133444331","   21133331112","  2332444423321","  2362366623631","  1332344423331","   11122221111","     133331","    13311331","    12211221","   12221 2221","   11111 1111"]}
   ];
   const jets=[
     {id:"pulse",name:"Pulse",desc:"One strong shot per landing.",cost:0,power:465,charges:1,body:"#879b95",fire:"#ff9560",type:0},
@@ -252,7 +254,7 @@ const Cargo = (() => {
     {id:"drone",name:"Pip drone",slot:"companion",desc:"A hovering camera buddy. Flies alongside any wearable."},
     {id:"kite",name:"Pocket ray",slot:"companion",desc:"A tiny sky ray on a ribbon. Pair it with any wearable."}
   ];
-  const palettes={brine:["#56883c","#d6ea80"],tinsel:["#61a376","#ffc752"],clove:["#d84e51","#fff0ca"],drift:["#5985ac","#dcfaff"],rime:["#89b6dd","#ffc583"],ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
+  const palettes={turnstile:["#586677","#ffc969"],cirrus:["#829fc0","#7ae2d8"],brine:["#56883c","#d6ea80"],tinsel:["#61a376","#ffc752"],clove:["#d84e51","#fff0ca"],drift:["#5985ac","#dcfaff"],rime:["#89b6dd","#ffc583"],ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
   const patterns={
     backpack:["....11111....","...1222221...","..133333331..",".13344444331.",".12331113321.","1223333333221","1231111111321","1232555521321",".13212221231.",".12222222221.","..111111111.."],
     goggles:["..11111.11111..",".1222221222221.","123444212344421","123454222345421",".1244421244421.","..12221.12221..","...111...111..."],
@@ -427,9 +429,7 @@ const Accounts=(()=>{
         if(current.salt!==transfer.salt)throw Error("A different account already uses this username in this browser.");
         const existing=await unlock(current,password);
         session=existing.session;
-        // Keep this device’s locker. Combine both devices’ personal bests.
-        existing.profile.best=existing.profile.best.map((n,i)=>Math.max(n,profile.best[i]||0));
-        profile=existing.profile;
+        profile=Locker.mergeRecords(existing.profile,profile);
       }else session.rev=0;
     }else if(create){
       if(current)throw Error("That username already exists in this browser.");
@@ -459,13 +459,13 @@ const Accounts=(()=>{
 const Locker = (() => {
   const $=id=>document.getElementById(id), key="sidequest.updraft.v2";
   const number=(n,cap)=>Number.isSafeInteger(n)?Math.max(0,Math.min(cap,n)):0;
-  const base=()=>({v:2,cells:0,pilots:ART.pilots.filter(x=>!x.cost).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",redeemed:[]});
+  const base=()=>({v:2,cells:0,runs:0,altitude:0,pilots:ART.pilots.filter(x=>!x.cost&&!x.quest).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",redeemed:[]});
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
     const p=base();p.cells=number(raw.cells,9999999);p.map=number(raw.map,ART.maps.length);p.nickname=nickname(raw.nickname);
     for(const group of ["pilots","jets"]){
-      p[group]=ART[group].filter(x=>!x.cost||(Array.isArray(raw[group])&&raw[group].includes(x.id))).map(x=>x.id);
+      p[group]=ART[group].filter(x=>(!x.cost&&!x.quest)||(Array.isArray(raw[group])&&raw[group].includes(x.id))).map(x=>x.id);
     }
     if(p.pilots.includes(raw.pilot))p.pilot=raw.pilot;if(p.jets.includes(raw.jet))p.jet=raw.jet;
     p.accessories=Cargo.accessories.filter(a=>Array.isArray(raw.accessories)&&raw.accessories.includes(a.id)).map(a=>a.id);
@@ -475,20 +475,38 @@ const Locker = (() => {
     }
     // Older saves may have paid for a pilot before redeeming its voucher.
     for(const pilot of ART.pilots){
-      if(Array.isArray(raw.tickets)&&raw.tickets.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
+      if(!pilot.quest&&Array.isArray(raw.tickets)&&raw.tickets.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
     }
     p.bundles=Cargo.bundles.filter(b=>Array.isArray(raw.bundles)&&raw.bundles.includes(b.id)).map(b=>b.id);
     for(const slot of ["packCover","chuteCover"])if(p.bundles.includes(raw[slot]))p[slot]=raw[slot];
     p.redeemed=Object.keys(promos).filter(code=>Array.isArray(raw.redeemed)&&raw.redeemed.includes(code));
-    p.best=p.best.map((_,i)=>number(raw.best?.[i],Number.MAX_SAFE_INTEGER));return p;
+    p.best=p.best.map((_,i)=>number(raw.best?.[i],Number.MAX_SAFE_INTEGER));
+    // Before quests, only course records were saved. Each nonzero record proves at least one run.
+    p.runs=Math.max(number(raw.runs,Number.MAX_SAFE_INTEGER),p.best.filter(Boolean).length);
+    p.altitude=Math.max(number(raw.altitude,Number.MAX_SAFE_INTEGER),Math.min(Number.MAX_SAFE_INTEGER,p.best.reduce((sum,n)=>sum+n,0)));
+    return p;
   }
   const promos={UPDRAFT600:600, SKYHIGH900:900, GREG2800K:2800000};
   let profile=base(),tab="pilots",pending=null,storeOK=true,screen="mode",shopFilter="winter";
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
   function sync(){if(Accounts.id)Accounts.save(profile);else try{localStorage.setItem(key,JSON.stringify(profile))}catch{storeOK=false}
     $("wallet").textContent=profile.cells;$("lockerBalance").textContent=profile.cells;}
+  function mergeRecords(local,imported){
+    const p=valid(local),other=valid(imported);
+    p.best=p.best.map((n,i)=>Math.max(n,other.best[i]));
+    // Backups can share the same runs. Keep the furthest verified progress.
+    p.runs=Math.max(p.runs,other.runs);p.altitude=Math.max(p.altitude,other.altitude);
+    for(const pilot of ART.pilots){
+      if(pilot.quest&&other.pilots.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
+    }
+    return valid(p);
+  }
+  function beginRun(){profile.runs++;sync()}
   function earn(n){profile.cells+=n;sync()}
-  function record(i,m){if(m>profile.best[i]){profile.best[i]=m;sync()}}
+  function record(i,m,gain=0){
+    if(gain===0&&m<=profile.best[i])return;
+    profile.best[i]=Math.max(profile.best[i],m);profile.altitude+=gain;sync();
+  }
   function choice(group){return ART[group].find(x=>x.id===profile[group==="pilots"?"pilot":"jet"])}
   const tabIds={mode:"modeTab",locker:"openLocker",shop:"shopTab"};
   function navigate(next){
@@ -558,8 +576,9 @@ const Locker = (() => {
     }
     if(codes||save)return;
     if(shopping?shopFilter==="bundles":tab==="covers"){drawBundles(grid,feedback,shopping);return}
+    const quests=!shopping&&tab==="quests";
     const catalog=wearables?Cargo.accessories:ART.pilots;
-    const items=catalog.filter(item=>shopping?(shopFilter!=="winter"||item.winter):profile[wearables?"accessories":"pilots"].includes(item.id));
+    const items=catalog.filter(item=>quests?item.quest:shopping?!item.quest&&(shopFilter!=="winter"||item.winter):profile[wearables?"accessories":"pilots"].includes(item.id));
     if(!items.length){feedback.textContent="Land on blue crates to collect accessories. Choose one here to equip it.";return}
     for(const item of items){
       const slot=item.slot||"wear",owned=profile[wearables?"accessories":"pilots"].includes(item.id),active=(wearables?profile[slot]:profile.pilot)===item.id;
@@ -571,6 +590,20 @@ const Locker = (() => {
       const h=document.createElement("h3");h.textContent=item.name;
       const desc=document.createElement("p");desc.textContent=item.desc;
       const button=document.createElement("button");button.className="gear-action";
+      if(quests){
+        const {stat,target,unit,task}=item.quest;
+        const current=Math.min(profile[stat],target),ready=current===target;
+        const meter=document.createElement("progress");meter.max=target;meter.value=current;
+        meter.setAttribute("aria-label",item.name+" quest progress");meter.style.width="100%";
+        const count=document.createElement("p");count.textContent=current.toLocaleString("en-US")+" / "+target.toLocaleString("en-US")+" "+unit;
+        desc.textContent=task+" "+item.desc;
+        button.textContent=owned?"Claimed":ready?"Claim "+item.name:"In progress";button.disabled=owned||!ready;
+        button.onclick=()=>{
+          if(profile[stat]<target||profile.pilots.includes(item.id))return;
+          profile.pilots.push(item.id);sync();drawStore();feedback.textContent=item.name+" claimed. Equip this skin in Pilots.";
+        };
+        card.append(view,h,desc,meter,count,button);grid.append(card);continue;
+      }
       button.textContent=active?(wearables?"Remove":"Equipped"):owned?"Equip":wearables?"Find in crates": "Buy · "+item.cost.toLocaleString("en-US")+" tokens";
       button.disabled=(active&&!wearables)||(wearables&&!owned);
       button.setAttribute("aria-label",item.name+" — "+button.textContent);
@@ -641,7 +674,7 @@ const Locker = (() => {
     try{const old=localStorage.getItem(key);if(old)return valid(JSON.parse(old))}catch{}return base();
   }
   function use(data){profile=valid(data);tab="pilots";pending=null;$("codeInput").value="";$("saveURL").value="";$("saveURL").hidden=true}
-  return {mount,navigate,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
+  return {mount,navigate,beginRun,mergeRecords,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
 })();
 </script><script>"use strict";
 const Radio=(()=>{
@@ -1195,7 +1228,12 @@ const Effects = (() => {
     $("mechanic").textContent=i===endless?m[3]:m[3]+" "+(courses[i].length+1)+" main platforms. Featured ride · "+specials[i][0]+".";$("best").textContent=Locker.data.best[i]+" m";
     document.querySelectorAll("#routes button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
   }
-  function record(){Locker.record(map,meters(peak));$("best").textContent=Locker.data.best[map]+" m"}
+  let creditedPeak=0;
+  function record(){
+    const height=meters(peak);
+    Locker.record(map,height,Math.max(0,height-creditedPeak));
+    creditedPeak=Math.max(creditedPeak,height);$("best").textContent=Locker.data.best[map]+" m";
+  }
   function earn(n){earnings+=n;Locker.earn(n)}
   const stage=$("stage");
   const fullElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -1217,7 +1255,7 @@ const Effects = (() => {
     expand();
     Effects.unlock();
     chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
-    if(!retry){cam=0;build();checkpoint=0;peak=0;earnings=0;savedFlags.clear();runTime=0}
+    if(!retry){cam=0;build();checkpoint=0;peak=0;creditedPeak=0;earnings=0;savedFlags.clear();runTime=0;Locker.beginRun()}
     for(const pad of surfaces){pad.hit=0;pad.broken=false}
     const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
     keyState.clear();fingers.clear();particles.length=0;bank=0;mode="play";ui();hud();$("stage").focus({preventScroll:true});Radio.gameStart();
@@ -1358,7 +1396,7 @@ const Effects = (() => {
         cell.got=true;Effects.play("cell");charges=1;earn(cell.value);spark(cx,cell.z,cell.value===5?"#ce9df4":"#ffc487",9);say(cell.value===5?"+5 tokens":"+1 token")
       }
     }
-    peak=Math.max(peak,z);if(Accounts.id&&meters(peak)>=Locker.data.best[map]+10)record();followHeight(dt);
+    peak=Math.max(peak,z);followHeight(dt);
     if(chute&&vz<0&&z<cam+3){beginRescue();return}
     if(z<cam-47){record();overlay("lost","Missed the pad",meters(peak)+" m · "+earnings+" tokens banked",checkpoint?"From checkpoint":"Try again");return}
     if(fx>0){fx-=dt;if(Math.random()<.56)spark(x,z,jet().fire,1,25)}
@@ -1556,6 +1594,7 @@ const Effects = (() => {
     const elapsed=last===null?0:Math.min((t-last)/1000,.065);last=t;
     if(mode==="play"){bank+=elapsed;while(bank>=1/120&&mode==="play"){step(1/120);bank-=1/120}}
     if(mode==="play"||mode==="idle")clock+=elapsed;
+    if(mode==="play"&&meters(peak)>=creditedPeak+10)record();
     if(!$("modePanel").hidden)draw(clock);requestAnimationFrame(frame);
   }
   maps.forEach((m,i)=>{const b=document.createElement("button");const name=document.createElement("strong"),grade=document.createElement("small");
@@ -1588,6 +1627,7 @@ const Effects = (() => {
   });
   window.addEventListener("keyup",e=>{keyState.delete(move[e.code]);boostInputs.delete(e.code)});
   window.addEventListener("blur",()=>{if(mode==="play")pause()});
+  window.addEventListener("pagehide",()=>{if(mode==="play")record()});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode==="play")pause()});
   document.querySelectorAll("[data-move]").forEach(b=>{
     b.onpointerdown=e=>{if(mode!=="play")return;e.preventDefault();b.setPointerCapture(e.pointerId);if(b.dataset.move==="jet")pressBoost(e.pointerId);else fingers.set(e.pointerId,b.dataset.move)};
