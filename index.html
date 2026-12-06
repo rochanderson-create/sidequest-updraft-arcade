@@ -1287,6 +1287,35 @@ const Effects = (() => {
   }
   let previewMap=-1,previewTime=0,previewLast=null,previewPaused=reduce;
   let demo=[],demoLoose=[],demoCrates=[],demoTokens=[],duration=0;
+  function previewPose(leg,u){
+    const x=leg.ax+(leg.bx-leg.ax)*u,base=leg.az+(leg.bz-leg.az)*u;
+    const arc=4*u*(1-u)*leg.height;
+    return {x,z:base+arc,base,arc};
+  }
+  function timePreviewPickups(){
+    // Mark contact times once so low frame rates, pausing and looping all show the same pickups.
+    for(const leg of demo){
+      const samples=Math.ceil(leg.seconds*120);
+      let previous=previewPose(leg,0);
+      for(let i=0;i<=samples;i++){
+        const u=i/samples,p=previewPose(leg,u),time=leg.start+u*leg.seconds;
+        for(const q of demoTokens){
+          if(q.at===Infinity&&Math.abs(p.x-q.pad.x)<15&&Math.abs(p.z+13-q.z)<18)q.at=time;
+        }
+        if(p.z<previous.z){
+          for(const q of demoCrates){
+            const top=q.pad.z+16;
+            if(q.at===Infinity&&previous.z>=top&&p.z<=top){
+              const fraction=(previous.z-top)/(previous.z-p.z);
+              const impactX=previous.x+fraction*(p.x-previous.x);
+              if(Math.abs(impactX-q.pad.x)<=15)q.at=time-(1-fraction)*leg.seconds/samples;
+            }
+          }
+        }
+        previous=p;
+      }
+    }
+  }
   function preparePreview(t){
     // Only idle mode builds this snapshot. A real launch creates its own fresh run.
     cam=0;build();
@@ -1305,7 +1334,9 @@ const Effects = (() => {
       }else segment(a.x,a.z,b.x,b.z,"jump",dir,a.kind==="spring"?.53:.40,a.kind==="spring"?69:38);
     }
     demoLoose=surfaces.filter(p=>p.z>=pads[first].z-125&&p.z<=pads[last].z+150);
-    demoCrates=boxes.filter(q=>demoLoose.includes(q.pad));demoTokens=cells.filter(q=>demoLoose.includes(q.pad));
+    demoCrates=boxes.filter(q=>demoLoose.includes(q.pad)).map(q=>({...q,at:Infinity}));
+    demoTokens=cells.filter(q=>demoLoose.includes(q.pad)).map(q=>({...q,at:Infinity}));
+    timePreviewPickups();
     previewTime=0;previewLast=t;previewMap=map;
   }
   function idle(t){
@@ -1313,8 +1344,8 @@ const Effects = (() => {
     if(!previewPaused&&previewLast!==null)previewTime=(previewTime+Math.min(.08,Math.max(0,t-previewLast)))%duration;
     previewLast=t;
     const leg=demo.find(q=>previewTime<q.start+q.seconds)||demo[demo.length-1];
-    const u=clamp((previewTime-leg.start)/leg.seconds,0,1),arc=4*u*(1-u)*leg.height;
-    const px=leg.ax+(leg.bx-leg.ax)*u,base=leg.az+(leg.bz-leg.az)*u,pz=base+arc;
+    const u=clamp((previewTime-leg.start)/leg.seconds,0,1);
+    const {x:px,z:pz,base,arc}=previewPose(leg,u);
     const left=w*(w<395?.66:.65)-px,floor=h*.69+base+arc*.14;
     const theme=map===endless?Math.floor(base/1800)%endless:map,anim=previewTime;
     ART.scenery(c,w,h,theme,base,anim,px);
@@ -1328,8 +1359,22 @@ const Effects = (() => {
       if(xx< -80||xx>w+80||yy< -20||yy>h+20)continue;
       ART.pad(c,xx-p.width/2,yy,p.width,p.kind,0);if(p.branch)ART.rect(c,xx-6,yy+2,12,2,"#75d9c9");
     }
-    for(const q of demoCrates)Cargo.crate(c,left+q.pad.x,floor-q.pad.z,q.rare);
-    for(const q of demoTokens)ART.cell(c,left+q.pad.x,floor-q.z,anim,q.value);
+    for(const q of demoCrates){
+      const age=anim-q.at,xx=left+q.pad.x,yy=floor-q.pad.z;
+      if(age<0){Cargo.crate(c,xx,yy,q.rare);continue}
+      if(age>=.32||reduce)continue;
+      for(let i=0;i<6;i++){
+        const spread=i%3-1,drop=age*(32+age*155);
+        ART.rect(c,xx+spread*(4+age*33),yy-13+Math.floor(i/3)*5+drop,3+i%3,2,i%2?"#637d90":"#425b70");
+      }
+    }
+    for(const q of demoTokens){
+      const age=anim-q.at,xx=left+q.pad.x,yy=floor-q.z;
+      if(age<0){ART.cell(c,xx,yy,anim,q.value);continue}
+      if(age>=.22||reduce)continue;
+      const radius=2+age*35,color=q.value===5?"#e5c5ff":"#ffda98";
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])ART.rect(c,xx+dx*radius,yy+dy*radius,2,1,color);
+    }
     const pilot=Locker.choice("pilots"),cx=left+px,cy=floor-pz,scale=1.8;
     const pose=leg.kind==="ride"?"ride":u<.48?"rise":"fall";
     ART.sprite(c,pilot,cx,cy,scale,leg.dir,anim,pose);
