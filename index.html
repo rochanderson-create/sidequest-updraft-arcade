@@ -327,10 +327,11 @@ const Cargo = (() => {
   const bundles=[
     {id:"cookie",name:"Cookie Crumb",cost:1500,desc:"Golden biscuit shells dotted with dark chocolate chunks.",colors:["#825035","#e1a657","#53362e","#f9ce85"],badge:["..2222..",".224222.","22223322","23223322","23322242","22232222",".223322.","..2222.."]},
     {id:"gingerbread",name:"Gingerbread Man",cost:2400,desc:"An iced gingerbread pilot with a cherry button.",colors:["#984e34","#cf8751","#ffedc9","#b93938"],badge:["..2222..","..2332..","...22...","22222222","3.2422.3","..2322..","..2..2..",".33..33."]},
-    {id:"knit",name:"Cable Knit",cost:3200,desc:"Cranberry wool with a cream snowflake and a ribbed cuff.",colors:["#813449","#bd4e5a","#fff0cf","#5b827f"],badge:["42233224","23233232","22333322","33322333","22333322","23233232","42233224","43434343"]}
+    {id:"knit",name:"Cable Knit",cost:3200,desc:"Cranberry wool with a cream snowflake and a ribbed cuff.",colors:["#813449","#bd4e5a","#fff0cf","#5b827f"],badge:["42233224","23233232","22333322","33322333","22333322","23233232","42233224","43434343"]},
+    {id:"pickle",name:"Greg’s Pickle Bundle",cost:4000,desc:"A brass-lidded brine jar for your jetpack and a pickle-slice parachute.",colors:["#344e2a","#83ae49","#d6ef96","#d8a551"],badge:[".444444.",".414144.","12222221","13221121","13213221","13212221","12222221",".111111."],canopyBadge:["..1111..",".122221.","12323321","12233221","12322321","12233221",".122221.","..1111.."]}
   ];
-  function coverBadge(c,b,x,y){
-    b.badge.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]!==".")ART.rect(c,x+i,y+j,1,1,b.colors[Number(row[i])-1])});
+  function coverBadge(c,b,x,y,rows=b.badge){
+    rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]!==".")ART.rect(c,x+i,y+j,1,1,b.colors[Number(row[i])-1])});
   }
   function pack(c,jet,x,y,scale,lit,time,id){
     ART.pack(c,jet,x,y,scale,lit,time);
@@ -349,7 +350,7 @@ const Cargo = (() => {
         ART.rect(c,x+i,y-31,1,1,(i+15)%4<2?trim:edge);
         if(Math.abs(i)>5&&rise>3&&(i+15)%5===0)ART.rect(c,x+i,y-33-rise/2,2,2,stitch);
       }
-      coverBadge(c,cover,x-4,y-40);
+      coverBadge(c,cover,x-4,y-40,cover.canopyBadge);
     }else{
     const [a,b]=palette(p);for(let i=-15;i<=15;i++){const dy=Math.round(Math.sqrt(Math.max(0,225-i*i))*.65);ART.rect(c,x+i,y-32-dy,1,dy+2,Math.floor((i+15)/5)%2?a:b)}
     }
