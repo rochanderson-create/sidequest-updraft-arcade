@@ -49,6 +49,25 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 @media(max-height:500px) and (orientation:landscape){#modePanel #stage{height:62svh;min-height:170px}.lobby #routeTitle{font-size:38px}.lobby{padding-bottom:14px}}
 .lobby{display:grid;grid-template-columns:max-content 1fr;justify-items:start;column-gap:8px}.lobby #routeTitle,.lobby .routeid{grid-column:1/-1}.lobby .crew-link{align-self:center}
 @media(max-width:540px){.lobby .crew-link{grid-column:1/-1}.shop-head .routeid{font-size:10px}}
+
+#shop .item.totality-feature{
+  grid-column:1/-1;display:grid;grid-template-columns:minmax(0,3fr) minmax(205px,2fr);
+  grid-template-rows:1fr auto auto 1fr;column-gap:clamp(16px,3vw,40px);align-items:center;
+  min-width:0;padding:clamp(14px,2vw,26px);border-color:#806988;background:#26232e;
+}
+#shop .totality-feature canvas{
+  grid-area:1/1/5/2;display:block;width:100%;height:clamp(170px,17vw,220px);margin:0;object-fit:contain;
+  image-rendering:pixelated;border:1px solid #4e435c;border-radius:3px;background:#201c2c;
+}
+#shop .totality-feature h3{grid-area:2/2;font-size:clamp(30px,4vw,50px);line-height:1;margin:0;color:#ffe2a7}
+#shop .totality-feature p{grid-area:3/2;font-size:14px;line-height:1.45;margin:10px 0 14px;max-width:38ch}
+#shop .totality-feature button{grid-area:4/2;align-self:start;justify-self:start;margin:0;padding:10px 16px}
+@media(max-width:650px){
+  #shop .item.totality-feature{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:8px}
+  #shop .totality-feature canvas,#shop .totality-feature h3,#shop .totality-feature p,#shop .totality-feature button{grid-area:auto}
+  #shop .totality-feature canvas{height:146px}
+  #shop .totality-feature p{margin:0}
+}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -485,7 +504,7 @@ const Locker = (() => {
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
-    const p=base();p.cells=number(raw.cells,9999999);p.map=number(raw.map,ART.maps.length);p.nickname=nickname(raw.nickname);
+    const p=base();p.cells=number(raw.cells,Number.MAX_SAFE_INTEGER);p.map=number(raw.map,ART.maps.length);p.nickname=nickname(raw.nickname);
     for(const group of ["pilots","jets"]){
       p[group]=ART[group].filter(x=>(!x.cost&&!x.quest)||(Array.isArray(raw[group])&&raw[group].includes(x.id))).map(x=>x.id);
     }
@@ -509,7 +528,7 @@ const Locker = (() => {
     p.altitude=Math.max(number(raw.altitude,Number.MAX_SAFE_INTEGER),Math.min(Number.MAX_SAFE_INTEGER,p.best.reduce((sum,n)=>sum+n,0)));
     return p;
   }
-  const promos={UPDRAFT600:600, SKYHIGH900:900, GREG2800K:2800000};
+  const promos={UPDRAFT600:600, SKYHIGH900:900, GREG2800K:2800000, TOTALITY7M:7000000};
   let profile=base(),tab="pilots",pending=null,storeOK=true,screen="mode",shopFilter="winter";
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
   function sync(){if(Accounts.id)Accounts.save(profile);else try{localStorage.setItem(key,JSON.stringify(profile))}catch{storeOK=false}
@@ -565,13 +584,26 @@ const Locker = (() => {
     const items=Cargo.bundles.filter(bundle=>shopping||profile.bundles.includes(bundle.id));
     if(!items.length)feedback.textContent="Find matching jetpack and parachute covers in Shop → Bundles.";
     for(const bundle of items){
-      const card=document.createElement("article");card.className="item";
-      const view=document.createElement("canvas");view.width=bundle.pilot?145:90;view.height=48;view.setAttribute("aria-hidden","true");
-      const c=view.getContext("2d");Cargo.pack(c,ART.jets[1],18,31,1.6,false,0,bundle.id);
-      Cargo.canopy(c,61,52,pilot,bundle.id);
-      if(bundle.pilot){
-        const featured=ART.pilots.find(p=>p.id===bundle.pilot);
-        ART.sprite(c,featured,121,40,1.45);Cargo.accessory(c,bundle.companion,featured,121,40,1.45,1,0);
+      const featured=shopping&&bundle.id==="totality";
+      const card=document.createElement("article");card.className=featured?"item totality-feature":"item";
+      const view=document.createElement("canvas");view.width=featured?224:bundle.pilot?145:90;view.height=featured?86:48;view.setAttribute("aria-hidden","true");
+      const c=view.getContext("2d");
+      if(featured){
+        for(let i=0;i<42;i++){
+          const x=Math.floor(ART.hash(i+35)*view.width),y=Math.floor(ART.hash(i+271)*view.height);
+          ART.rect(c,x,y,i%8===0?2:1,1,i%4===0?"#967fa8":"#524760");
+        }
+        const orrery=ART.pilots.find(p=>p.id===bundle.pilot);
+        ART.sprite(c,orrery,76,72,2.85);Cargo.accessory(c,bundle.companion,orrery,76,72,2.1,1,0);
+        Cargo.pack(c,ART.jets[1],131,53,2.4,false,0,bundle.id);
+        c.save();c.translate(185,45);c.scale(1.6,1.6);Cargo.canopy(c,0,30,orrery,bundle.id);c.restore();
+      }else{
+        Cargo.pack(c,ART.jets[1],18,31,1.6,false,0,bundle.id);
+        Cargo.canopy(c,61,52,pilot,bundle.id);
+        if(bundle.pilot){
+          const owner=ART.pilots.find(p=>p.id===bundle.pilot);
+          ART.sprite(c,owner,121,40,1.45);Cargo.accessory(c,bundle.companion,owner,121,40,1.45,1,0);
+        }
       }
       const title=document.createElement("h3");title.textContent=bundle.name;
       const desc=document.createElement("p");desc.textContent=bundle.pilot?bundle.desc:bundle.desc+" Includes both gear covers.";
