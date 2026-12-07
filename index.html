@@ -78,6 +78,10 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
   #shop .totality-feature canvas{height:146px}
   #shop .totality-feature p{margin:0}
 }
+.collection .pilot-stat{border-top:2px solid #a5c8c1;background:#222c2d}
+.collection .pilot-stat h3{font:600 13px var(--mono);color:#c8dfdc}
+.collection .pilot-stat strong{display:block;margin:12px 0 8px;font:650 clamp(16px,2vw,23px)/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.collection .skill-rank{background:#2f2a23;border-top-color:#e3b775}.collection .skill-rank h3{color:#f5cf96}
 #timeSummary{display:flex;flex-wrap:wrap;gap:12px 30px;padding:12px 0;border-bottom:1px solid var(--line)}#timeSummary[hidden]{display:none}#timeSummary dt{color:#b5b5b6;font-size:12px}#timeSummary dd{margin:4px 0;font:16px var(--mono);font-variant-numeric:tabular-nums}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
@@ -737,6 +741,36 @@ const Locker = (() => {
       grid.append(card);
     }
   }
+  const skillRanks=[
+    {name:"Rookie",height:0,rides:0,summits:0},
+    {name:"Smooth",height:50,rides:0,summits:0},
+    {name:"Sweet",height:150,rides:5,summits:0},
+    {name:"Ice Cold",height:400,rides:15,summits:1},
+    {name:"Certified Sweat",height:800,rides:30,summits:3}
+  ];
+  function drawPilotStats(grid){
+    const clock=document.createElement("article");clock.className="item pilot-stat";
+    const label=document.createElement("h3");label.textContent="Total time";
+    const total=document.createElement("strong"),runs=document.createElement("p");
+    const render=()=>{total.textContent=timeText(profile.totalMs);runs.textContent=timeText(profile.playMs)+" in runs"};
+    render();timeViews.push(render);clock.append(label,total,runs);
+    const height=Math.max(...profile.best);
+    const nextIndex=skillRanks.findIndex(r=>height<r.height||profile.zips<r.rides||profile.summits<r.summits);
+    const tier=nextIndex<0?skillRanks.length-1:nextIndex-1;
+    const rank=document.createElement("article");rank.className="item pilot-stat skill-rank";
+    const heading=document.createElement("h3");heading.textContent="Skill rank";
+    const name=document.createElement("strong");name.textContent=skillRanks[tier].name;
+    const detail=document.createElement("p");
+    if(nextIndex<0){detail.textContent="Top rank · "+height.toLocaleString("en-US")+" m personal best"}
+    else{
+      const next=skillRanks[nextIndex],goals=[];
+      if(height<next.height)goals.push("reach "+next.height+" m in one run");
+      if(profile.zips<next.rides)goals.push("finish "+(next.rides-profile.zips)+" more zipline rides");
+      if(profile.summits<next.summits){const n=next.summits-profile.summits;goals.push("reach "+n+" more summit"+(n===1?"":"s"))}
+      detail.textContent="For "+next.name+", "+goals.join(" and ")+".";
+    }
+    rank.append(heading,name,detail);grid.append(clock,rank);
+  }
   function drawTimeQuests(grid,feedback){
     for(const q of timeQuests){
       const card=document.createElement("article");card.className="item";
@@ -771,9 +805,8 @@ const Locker = (() => {
     grid.replaceChildren();grid.hidden=save||codes;$("savePanel").hidden=!save;$("codePanel").hidden=!codes;
     document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
     timeViews=[];
-    const showTime=save||(!shopping&&tab==="quests");
-    $("timeSummary").hidden=!showTime;
-    if(showTime){
+    $("timeSummary").hidden=!save;
+    if(save){
       const render=()=>{$("totalTime").textContent=timeText(profile.totalMs);$("runTime").textContent=timeText(profile.playMs)};
       timeViews.push(render);render();
     }
@@ -793,7 +826,7 @@ const Locker = (() => {
       if(!shopping)return;
     }
     const quests=!shopping&&tab==="quests";
-    if(quests){shelfTitle("Playtime rewards");drawTimeQuests(grid,feedback);shelfTitle("Pilot rewards")}
+    if(quests){shelfTitle("Playtime rewards");drawPilotStats(grid);drawTimeQuests(grid,feedback);shelfTitle("Pilot rewards")}
     const catalog=wearables?Cargo.accessories:ART.pilots;
     const items=catalog.filter(item=>quests?item.quest:shopping?!item.quest:profile[wearables?"accessories":"pilots"].includes(item.id));
     if(!items.length){feedback.textContent="Land on blue crates to collect accessories. Choose one here to equip it.";return}
