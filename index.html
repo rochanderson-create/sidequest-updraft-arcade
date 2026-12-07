@@ -33,7 +33,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 @media(max-width:850px){.routelist{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){#lineup{grid-template-columns:repeat(5,minmax(0,1fr))}#lineup canvas{max-height:54px;object-fit:contain}.routelist button{white-space:normal}.lobby{top:36%}.crew-link{padding:9px;font-size:12px}.routes{padding:8px 3px}}
 @media(max-height:480px){#briefing{padding:12px 18px}#briefTitle{font-size:35px;margin:7px 0}#lineup{margin:8px 0}#lineup canvas{max-height:36px;object-fit:contain}}
-#launch{width:min(410px,94vw);background:#1c1e20}#launch label{display:block;font:12px var(--mono);color:#d9c9bc;margin:20px 0 8px}#launch input{width:100%;border:1px solid #56585c;border-radius:5px;background:#121415;padding:12px;color:var(--ink);font:16px var(--mono)}#runCode{letter-spacing:.12em}#entryHint{margin:7px 0}#launchTitle{font-size:clamp(44px,8vw,70px);letter-spacing:-.08em}#launchTitle span{color:var(--accent)}.launch-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:20px;padding-top:16px;gap:8px}#entryError{font:13px var(--mono);color:#ffc5a8}.item canvas{object-fit:contain}.gear-action+.gear-action{margin-top:5px}.gear-action[aria-pressed="true"]{border-color:#ee8856;color:#ffbc98}#pilotHandle{max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.routelist button:last-child{border-style:dashed}.routelist{grid-template-columns:repeat(9,minmax(0,1fr))}
+.item canvas{object-fit:contain}.gear-action+.gear-action{margin-top:5px}.gear-action[aria-pressed="true"]{border-color:#ee8856;color:#ffbc98}#pilotHandle{max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.routelist button:last-child{border-style:dashed}.routelist{grid-template-columns:repeat(9,minmax(0,1fr))}
 @media(max-width:950px){.routelist{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:530px){#pilotHandle{display:none}}
 @media(pointer:coarse){.in-run .touch button{min-width:0;min-height:46px;flex:1}.in-run .touch button[data-move=grab]{font:600 15px var(--mono)}}
@@ -98,12 +98,6 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <dialog id="briefing" aria-labelledby="briefTitle"><div class="signal-line"><span>UPDRAFT FM</span><span>23:48</span></div>
 <h2 id="briefTitle">Dead air<span>.</span></h2><p>The summit antenna went quiet halfway through a song. Your crew has one spare transmitter. Bounce from roof to roof and get it on the air.</p>
 <div id="lineup" aria-label="Flight crew"></div><button id="enterArcade" class="primary">Enter arcade</button></dialog>
-<dialog id="launch" aria-labelledby="launchTitle" aria-describedby="entryHint"><form id="launchForm">
-<div class="signal-line"><span>UPDRAFT FM</span><span>CREW ACCESS</span></div><h2 id="launchTitle">Sign on<span>.</span></h2>
-<p id="entryHint">Enter the arcade access code to play.</p>
-
-<label for="runCode">Access code</label><input id="runCode" type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" required aria-describedby="entryError">
-<div class="launch-foot"><span role="status" id="entryError"></span><button class="primary" type="submit">Enter arcade</button></div></form></dialog>
 <dialog id="account" aria-labelledby="accountTitle"><form id="accountForm">
 <div class="signal-line"><span>UPDRAFT FM</span><span>PLAYER PROFILES</span></div>
 <h2 id="accountTitle">Pilot sign-in</h2><p id="accountHint">Scores and lockers are saved in this browser. A save link carries your account to another device.</p>
@@ -441,12 +435,35 @@ const Accounts=(()=>{
     const bytes=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:utf.encode(session.id)},session.key,utf.encode(json));
     return {id:session.id,salt:session.salt,iv:encode(iv),box:encode(bytes),rev:session.rev+1};
   }
-  async function unlock(row,password){
-    const key=await derive(password,row.salt);
+  async function openWithKey(row,key){
     try{
       const bytes=await crypto.subtle.decrypt({name:"AES-GCM",iv:decode(row.iv),additionalData:utf.encode(row.id)},key,decode(row.box));
       return {session:{id:row.id,salt:row.salt,key,rev:row.rev},profile:JSON.parse(reader.decode(bytes))};
     }catch{throw Error("Username or password didn’t match.")}
+  }
+  async function unlock(row,password){return openWithKey(row,await derive(password,row.salt))}
+  // This record uses an ID outside the username alphabet. IndexedDB can clone a non-extractable CryptoKey.
+  const sessionId="!current-pilot";
+  async function remember(session){
+    const conn=await database();
+    return new Promise((resolve,reject)=>{
+      const tx=conn.transaction("players","readwrite"),table=tx.objectStore("players");
+      if(session)table.put({id:sessionId,pilot:session.id,salt:session.salt,key:session.key});
+      else table.delete(sessionId);
+      tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error("Could not update sign-in on this browser."));
+    });
+  }
+  async function resume(){
+    const remembered=await read(sessionId);
+    if(!remembered)return null;
+    const row=await read(remembered.pilot);
+    if(!row||row.salt!==remembered.salt)return null;
+    const {session,profile}=await openWithKey(row,remembered.key);
+    active=session;failed=false;return profile;
+  }
+  async function readBackup(transfer){
+    if(!active||transfer.id!==active.id||transfer.salt!==active.salt)return null;
+    return (await openWithKey(transfer,active.key)).profile;
   }
   function incoming(hash){
     if(!hash.startsWith("#pilot="))return null;
@@ -473,7 +490,7 @@ const Accounts=(()=>{
       }else session.rev=0;
     }else if(create){
       if(current)throw Error("That username already exists in this browser.");
-      if(password.length<8||password.trim().toUpperCase()==="NIGHTSHIFT")throw Error("Choose a personal password of at least 8 characters, different from the game code.");
+      if(password.length<8)throw Error("Choose a password of at least 8 characters.");
       const salt=encode(crypto.getRandomValues(new Uint8Array(16)));
       session={id,salt,key:await derive(password,salt),rev:0};profile=initial;profile.nickname=name.trim();
     }else{
@@ -481,7 +498,9 @@ const Accounts=(()=>{
       ({session,profile}=await unlock(current,password));
     }
     if(create||transfer){const row=await seal(session,JSON.stringify(profile));await commit(row,session.rev);session.rev=row.rev}
-    active=session;failed=false;warn("");return profile;
+    active=session;failed=false;warn("");
+    try{await remember(session)}catch{warn("Signed in for now. This browser could not remember your sign-in.")}
+    return profile;
   }
   function save(profile){
     if(!active||failed)return;
@@ -493,8 +512,8 @@ const Accounts=(()=>{
   async function backup(profile){
     const row=await seal(active,JSON.stringify(profile));return "pilot="+btoa(JSON.stringify(row));
   }
-  async function leave(){await tail;active=null;failed=false;warn("")}
-  return {enter,save,backup,leave,incoming,get id(){return active?.id||""}};
+  async function leave(){await tail;if(active)await remember(null);active=null;failed=false;warn("")}
+  return {enter,save,backup,leave,incoming,resume,readBackup,get id(){return active?.id||""}};
 })();
 const Locker = (() => {
   const $=id=>document.getElementById(id), key="sidequest.updraft.v2";
@@ -1720,13 +1739,13 @@ const Effects = (() => {
   let mounted=false;
   function openArcade(){
     $("playerMenu").textContent=Accounts.id||"Guest";
+    $("switchPilot").textContent=Accounts.id?"Switch player / sign out":"Sign in";
     document.querySelector("main").inert=false;
     if(!mounted){
       Locker.mount(()=>select(Locker.data.map));Radio.mount();Effects.mount();new ResizeObserver(size).observe(canvas);requestAnimationFrame(frame);mounted=true;
     }
     Locker.navigate("mode");select(Locker.data.map);ui();size();
   }
-  const launch=$("launch"),entry=$("runCode");
   const account=$("account"),nameInput=$("nickname"),passInput=$("pilotPass");
   let creating=false,transfer=null,busy=false;
   function accountMode(create){
@@ -1742,11 +1761,12 @@ const Effects = (() => {
   function localStorageAvailable(){try{return Boolean(localStorage.getItem("sidequest.updraft.v2"))}catch{return false}}
   function showAccount(){
     document.querySelector("main").inert=true;nameInput.value=transfer?.id||"";passInput.value="";$("carrySave").checked=false;
+    $("guestPlay").textContent=Accounts.id?"Back to lobby":"Play as guest";
     accountMode(false);account.showModal();(transfer?passInput:nameInput).focus();
   }
-  account.addEventListener("cancel",e=>e.preventDefault());
+  account.addEventListener("cancel",e=>{e.preventDefault();if(!busy)$("guestPlay").click()});
   $("authMode").onclick=()=>{if(!busy){passInput.value="";accountMode(!creating);passInput.focus()}};
-  $("guestPlay").onclick=()=>{if(!busy){passInput.value="";transfer=null;if(location.hash.startsWith("#pilot="))history.replaceState(null,"",location.pathname+location.search);Locker.use(Locker.guest());account.close();openArcade()}};
+  $("guestPlay").onclick=()=>{if(!busy){passInput.value="";transfer=null;if(location.hash.startsWith("#pilot="))history.replaceState(null,"",location.pathname+location.search);if(!Accounts.id)Locker.use(Locker.guest());account.close();openArcade()}};
   $("accountForm").onsubmit=async e=>{
     e.preventDefault();if(busy)return;busy=true;$("authSubmit").disabled=true;$("accountError").textContent="Opening your locker…";
     try{
@@ -1760,21 +1780,29 @@ const Effects = (() => {
   };
   $("switchPilot").onclick=async()=>{
     $("switchPilot").disabled=true;
-    try{await Accounts.leave();Locker.use(Locker.base());Locker.navigate("mode");showAccount()}
+    try{await Accounts.leave();Locker.use(Locker.guest());Locker.navigate("mode");showAccount()}
+    catch(err){$("lockerNote").textContent=err.message||"Could not sign out. Please try again."}
     finally{$("switchPilot").disabled=false}
   };
-  launch.addEventListener("cancel",e=>e.preventDefault());
-  entry.addEventListener("input",()=>{$("entryError").textContent="";entry.removeAttribute("aria-invalid")});
-  $("launchForm").onsubmit=e=>{
-    e.preventDefault();
-    if(entry.value.trim().toUpperCase()!=="NIGHTSHIFT"){
-      $("entryError").textContent="That code didn’t match. Try again.";entry.setAttribute("aria-invalid","true");entry.focus();entry.select();return;
+  async function enterLobby(){
+    let saved=null;
+    if(!location.hash.startsWith("#locker=")){
+      try{saved=await Accounts.resume()}catch{/* Guest play also works with browser storage disabled. */}
     }
-    entry.value="";launch.close();
-    let problem="";
-    try{transfer=Accounts.incoming(location.hash)}catch(err){problem=err.message}
-    showAccount();$("accountError").textContent=problem;
-  };
-  launch.showModal();
+    Locker.use(saved||Locker.guest());
+    if(location.hash.startsWith("#pilot=")){
+      try{
+        transfer=Accounts.incoming(location.hash);
+        const imported=await Accounts.readBackup(transfer);
+        if(!imported){showAccount();return}
+        Locker.use(Locker.mergeRecords(saved,imported));
+        history.replaceState(null,"",location.pathname+location.search);transfer=null;
+      }catch(err){
+        showAccount();$("accountError").textContent=err.message;return;
+      }
+    }
+    openArcade();
+  }
+  enterLobby();
 })();
 </script></body></html>
