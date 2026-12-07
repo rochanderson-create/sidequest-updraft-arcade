@@ -33,7 +33,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 @media(max-width:850px){.routelist{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){#lineup{grid-template-columns:repeat(5,minmax(0,1fr))}#lineup canvas{max-height:54px;object-fit:contain}.routelist button{white-space:normal}.lobby{top:36%}.crew-link{padding:9px;font-size:12px}.routes{padding:8px 3px}}
 @media(max-height:480px){#briefing{padding:12px 18px}#briefTitle{font-size:35px;margin:7px 0}#lineup{margin:8px 0}#lineup canvas{max-height:36px;object-fit:contain}}
-.item canvas{object-fit:contain}.gear-action+.gear-action{margin-top:5px}.gear-action[aria-pressed="true"]{border-color:#ee8856;color:#ffbc98}#pilotHandle{max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.routelist button:last-child{border-style:dashed}.routelist{grid-template-columns:repeat(9,minmax(0,1fr))}
+.item canvas{object-fit:contain}.gear-action+.gear-action{margin-top:5px}.gear-action[aria-pressed="true"]{border-color:#ee8856;color:#ffbc98}#pilotHandle{max-width:18ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.routelist button:last-child{border-style:dashed}.routelist{grid-template-columns:repeat(auto-fit,minmax(98px,1fr))}
 @media(max-width:950px){.routelist{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:530px){#pilotHandle{display:none}}
 @media(pointer:coarse){.in-run .touch button{min-width:0;min-height:46px;flex:1}.in-run .touch button[data-move=grab]{font:600 15px var(--mono)}}
@@ -87,7 +87,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <nav class="lobby-nav" role="tablist" aria-label="Arcade lobby"><button id="modeTab" role="tab" aria-controls="modePanel" aria-selected="true">Mode</button><button id="openLocker" role="tab" aria-controls="locker" aria-selected="false" tabindex="-1">Locker</button><button id="shopTab" role="tab" aria-controls="shop" aria-selected="false" tabindex="-1">Shop</button></nav>
 <section class="deck" id="modePanel" role="tabpanel" aria-labelledby="modeTab"><div class="strip"><div class="game-id"><i></i> UPDRAFT <b>/</b> ARCADE</div><span class="grille" aria-hidden="true"></span><span class="status"><i></i><span id="stateLabel">STANDBY</span></span></div>
 <div id="stage" tabindex="-1"><canvas id="world" aria-label="Steer with arrow keys and boost with Space. Press E near any part of a zipline to grab it. Boost to release."></canvas>
-<div class="lobby" id="lobby"><span class="routeid" id="routeId">01 / 08 • ROOFTOPS</span><h1 id="routeTitle">Night Relay</h1><button class="primary" id="play"><svg><use href="#play-icon"/></svg>Play</button><button class="crew-link" id="crewButton">Meet the crew</button></div>
+<div class="lobby" id="lobby"><span class="routeid" id="routeId">01 / 10 • ROOFTOPS</span><h1 id="routeTitle">Night Relay</h1><button class="primary" id="play"><svg><use href="#play-icon"/></svg>Play</button><button class="crew-link" id="crewButton">Meet the crew</button></div>
 <div id="pilotPlate" class="pilot-plate"><small>Equipped pilot</small><strong id="lobbyPilot"></strong><button id="previewToggle" type="button" aria-label="Pause course preview">Pause preview</button></div>
 <div class="hud" id="hud" hidden><span><small>ALT</small> <b id="alt">0</b> m</span><span id="pilotHandle"></span><span id="fuel">BOOST ●</span><span><span class="sr">Tokens earned </span>+<b id="earned">0</b> <i class="cell"></i></span><button class="square" id="pause" aria-label="Pause game"><svg><use href="#pause-icon"/></svg></button></div>
 <div id="message" hidden></div>
@@ -159,7 +159,9 @@ const ART = (() => {
     ["Gale Spire","WIND FARM","Expert","Follow the wind arrow. Gusts push you sideways as you climb.","#12182c","#304962","#93b2ad","#dae9c7","#50687b","#344c60","#233748",36,62,53],
     ["Signal Zero","SUMMIT","Master","Narrow moving pads, crosswinds, and crumbling ledges guard the summit.","#100f22","#38334f","#867790","#e3c0ed","#514966","#38334e","#272537",39,65,49],
     ["Cloud Regatta","BALLOON COURSE","Expert","Ride striped balloon updrafts for a second lift.","#172036","#4e526a","#cb9b88","#ffe3aa","#71728b","#515771","#343f54",39,65,48],
-    ["Prism Run","CRYSTAL CAVES","Master","Bright prism pads send you climbing. Dark pads only give a normal bounce.","#141527","#3c345a","#87789d","#efd2ff","#5d4e73","#413958","#2d2841",42,66,47]
+    ["Prism Run","CRYSTAL CAVES","Master","Bright prism pads send you climbing. Dark pads only give a normal bounce.","#141527","#3c345a","#87789d","#efd2ff","#5d4e73","#413958","#2d2841",42,66,47],
+    ["Frostline Pass","ALPINE RAILWAY","Expert","Cross the frozen ravine on the Glacier Express or take the switchback ledges.","#102238","#35556a","#99b9c5","#e1f4ed","#577987","#355564","#203a48",41,61,53],
+    ["Christmas Eve Relay","LANTERN VILLAGE","Festival","Take the parcel across the market roofs and ride the Star Lift to the treetop beacon.","#172439","#3f5264","#a48177","#ffe4a3","#637778","#415c5c","#293f45",37,49,65]
   ];
   function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))}
   function line(c,x,y,a,b,col){const steps=Math.max(Math.abs(a-x),Math.abs(b-y),1);for(let j=0;j<=steps;j++)rect(c,x+(a-x)*j/steps,y+(b-y)*j/steps,1,1,col)}
@@ -214,6 +216,7 @@ const ART = (() => {
   }
   function pilot(c,p,j,x,y,scale,face,fire,t){sprite(c,p,x,y,scale,face);pack(c,j,x-face*7*scale,y-5*scale,scale*.77,fire,t)}
   function disc(c,x,y,r,col){for(let d=-r;d<=r;d+=2){const span=Math.floor(Math.sqrt(r*r-d*d)/2)*2;rect(c,x-span,y+d,Math.max(1,span*2),2,col)}}
+  const stillSnow=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function scenery(c,w,h,id,v,t,pan=0){
     const m=maps[id],g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,m[4]);g.addColorStop(.57,m[5]);g.addColorStop(1,m[6]);c.fillStyle=g;c.fillRect(0,0,w,h);
     for(let i=0;i<w*.22;i++){c.globalAlpha=.4+.43*hash(i+9);rect(c,((hash(i+13)*w-pan*.045)%w+w)%w,(hash(i+7)*h*.75+v*.015)%(h*.8),i%29===0?2:1,1,"#f0d9ce")}c.globalAlpha=1;
@@ -238,7 +241,25 @@ const ART = (() => {
         for(let world=Math.floor(offset/3)*3;world<w+offset;world+=3){const x=world-offset,ridge=base-13+Math.sin(world*.019+l*1.8)*11+Math.cos(world*.039)*5;rect(c,x,ridge,3,Math.max(1,h-ridge),color);
           if(id===2&&world%15===0){const th=17+hash(world+l)*29;rect(c,x+2,ridge-th,3,th,color);for(let k=0;k<th*.82;k+=2){const wing=k*.21+(k%8)*.4;rect(c,x+3-wing,ridge-th+k,wing*2+1,2,color)}}
         }
-        if(l===1&&id!==2)for(let i=0;i<3;i++){
+        if((id===8||id===9)&&l>0){
+          const pitch=id===8?39:56;
+          for(let col=Math.floor(offset/pitch)-1;col*pitch-offset<w+12;col++){
+            const x=col*pitch-offset,y=base-11+Math.sin(col*1.7)*6;
+            if(id===9&&l===2&&col%3!==0){
+              rect(c,x-10,y-9,22,15,"#574952");
+              for(let row=0;row<8;row++){rect(c,x-row*2,y-17+row,4+row*4,1,row<4?"#cfdbd9":"#a9c4c3")}
+              rect(c,x-6,y-6,4,4,"#e6b46e");rect(c,x+5,y-6,3,4,"#ffdc9a");
+            }else{
+              const top=y-25-hash(col+57)*12;
+              rect(c,x,y-6,3,10,color);
+              for(let tier=0;tier<3;tier++)for(let row=0;row<6+tier;row++){
+                const half=1+row;rect(c,x-half,top+tier*6+row*2,half*2+1,2,row<2?"#b4cbcf":color);
+              }
+              if(id===9){rect(c,x,top-2,2,3,"#ffda82");rect(c,x-4,top+11,2,1,"#d78176");rect(c,x+5,top+19,2,1,"#f5c377")}
+            }
+          }
+        }
+        if(l===1&&id!==2&&id<8)for(let i=0;i<3;i++){
           const x=w*(.14+i*.38);
           if(id===1){disc(c,x,base-22,12,color);rect(c,x-12,base-22,25,20,color);line(c,x,base-23,x+14,base-40,m[8])}
           else{rect(c,x,base-51,2,50,color);for(let b=0;b<3;b++){const a=t*.4+b*2.094;line(c,x,base-52,x+Math.cos(a)*15,base-52+Math.sin(a)*15,m[8])}}
@@ -246,6 +267,14 @@ const ART = (() => {
       }
     }
   
+    if(id===8||id===9){
+      const time=stillSnow?0:t;
+      for(let i=0;i<Math.ceil(w/10);i++){
+        const far=i%3!==0,dx=hash(i+502)*w+time*(far?3:7)+Math.sin(time*.5+i)*3-pan*.10;
+        const dy=hash(i+727)*h+time*(far?9:17)+v*.15;
+        rect(c,((dx%w)+w)%w,((dy%h)+h)%h,far?1:2,1,far?"#a9bdc9":"#e8efea");
+      }
+    }
     if(id===6){for(let i=0;i<4;i++){const x=w*(.12+.24*i),y=h*(.30+.09*(i%3))+Math.sin(t*.65+i)*3;
       disc(c,x,y,7+i%3,i%2?"#b78a91":"#d1a081");rect(c,x-1,y-6,2,12,"#f6c9a1");line(c,x-4,y+5,x-2,y+11,m[8]);line(c,x+4,y+5,x+2,y+11,m[8]);rect(c,x-2,y+11,5,3,m[9]);}}
     if(id===7){for(let i=0;i<23;i++){const x=hash(i+8)*w,y=h*(.76+hash(i+77)*.22),n=8+hash(i+21)*28;
@@ -255,8 +284,15 @@ const ART = (() => {
     const col={spring:"#ff975d",move:"#a0d7d0",break:"#f69283",save:"#a7dba9",goal:"#ffe0a0",pad:"#bbafae"}[type];
     rect(c,x+3,y+3,w-6,6,"#1b1d29");rect(c,x,y+1,w,4,"#4c4853");rect(c,x+1,y,w-2,2,col);
     for(let i=5;i<w-3;i+=7)rect(c,x+i,y+3,type==="break"?4:2,1,col);
+    const bulbs=["#e5968b","#e6c481","#83bdaa","#97aed0"];
+    const count=Math.max(2,Math.floor(w/12)),span=w-10;
+    line(c,x+5,y+7,x+w/2,y+10,"#394c49");line(c,x+w/2,y+10,x+w-5,y+7,"#394c49");
+    for(let i=0;i<count;i++){
+      const u=(i+.5)/count,drop=3*(1-Math.abs(2*u-1));
+      rect(c,x+5+u*span,y+8+drop,2,2,bulbs[i%4]);
+    }
     if(type==="spring")for(let b=-1;b<=1;b++){const cx=x+w/2+b*7,up=flash>0?2:4;line(c,cx-2,y-1,cx,y-up,col);line(c,cx,y-up,cx+2,y-1,col)}
-    if(type==="goal"||type==="save"){const a=x+5;rect(c,a,y-16,1,16,col);rect(c,a+1,y-16,8,4,col)}
+    if(type==="goal"||type==="save"){const a=x+5;rect(c,a+2,y-12,4,3,"#467b65");rect(c,a+5,y-11,2,2,"#eb9389");rect(c,a,y-16,1,16,col);rect(c,a+1,y-16,8,4,col)}
   }
   function cell(c,x,y,t,value=1){
     y+=Math.sin(t*3+x)*1.4;
@@ -362,6 +398,8 @@ const Cargo = (() => {
     ART.line(c,x-7,y-3,x+6,y-14,"#54697a");
     ART.rect(c,x-8,y-15,16,1,"#586d7b");
     for(const dx of [-7,6])ART.rect(c,x+dx,y-3,1,1,"#82909a");
+    ART.rect(c,x-9,y-17,18,2,"#b9cdd4");ART.rect(c,x-8,y-18,8,2,"#edf3ed");
+    ART.rect(c,x+2,y-18,5,2,"#dae9e8");ART.rect(c,x-5,y-16,3,2,"#c5d9de");
     if(rare)ART.rect(c,x-1,y-12,3,2,"#9388a5");
   }
   const bundles=[
@@ -545,7 +583,13 @@ const Locker = (() => {
     p.bundles=Cargo.bundles.filter(b=>Array.isArray(raw.bundles)&&raw.bundles.includes(b.id)).map(b=>b.id);
     for(const slot of ["packCover","chuteCover"])if(p.bundles.includes(raw[slot]))p[slot]=raw[slot];
     p.redeemed=Object.keys(promos).filter(code=>Array.isArray(raw.redeemed)&&raw.redeemed.includes(code));
-    p.best=p.best.map((_,i)=>number(raw.best?.[i],Number.MAX_SAFE_INTEGER));
+    // Older profiles kept Endless immediately after the eight original courses.
+    const oldRoutes=Array.isArray(raw.best)&&raw.best.length===9;
+    if(oldRoutes&&raw.map===8)p.map=ART.maps.length;
+    p.best=p.best.map((_,i)=>{
+      if(oldRoutes&&i>=8)return i===ART.maps.length?number(raw.best[8],Number.MAX_SAFE_INTEGER):0;
+      return number(raw.best?.[i],Number.MAX_SAFE_INTEGER);
+    });
     // Before quests, only course records were saved. Each nonzero record proves at least one run.
     for(const [stat,goal] of Object.entries(eventGoals))p[stat]=number(raw[stat],goal);
     p.runs=Math.max(number(raw.runs,Number.MAX_SAFE_INTEGER),p.best.filter(Boolean).length);
@@ -1126,11 +1170,13 @@ const Effects = (() => {
       ["Obsidian Stair","^l^l^l ^vll<l b<ll^l ^rr^rs rr>rr> rDrr^r"],
       ["Refraction Hall",">rm>rr >r>Hrr >rb^rr ^l^l^l <lml<l l^r^rr"],
       ["Heart of the Prism","ll^lsl l^l^r*v lll^ll <ldbll ll^rr^ r^rm^r r^^r^r ^^^"]
-    ]
+    ],
+    [["Snow Shed","rr>r^l l^r>ms rrD>rr r>r^ll l<<l^"],["Viaduct","ll<lmb <hll<< ^r^r>r ssrr^l l^l^r"],["Glacier Express","r>m>rr >r>*Hrr >rmr^r l<lbll ^l^rr"],["Avalanche Fence","l^l^l^ vllbll ll<ls^ >rr^rr r^ms^l"],["Switchback Hut","rrm>rs >rr^ll l<l<ll ldllll ^r^r^r"],["Summit Signal","^^r^rV rr>rms rr^l^l l<<lll r^r^s^ r^^"]],
+    [["Parcel Depot","rr>srr >rHrr> r^ll^l l<lsl^ r^^rr"],["Lantern Market","l<l<ls lh<l<< l^r^rr >s>rrr ^l^l^r"],["Bell Foundry","rrs^^r Dr>rrr l^l^l^ ls<lll >rr^rr"],["Ribbon Bridge","l<ml<l <dllll ^r>rrs r>Hrr> ^r^ll^"],["Candle Lane","^l^l^v ll<lls l^^r>r r>rr>r l^ll^s"],["The Treetop Star","r>srr^ l^l^r^ rr^*Vrr >rr>rr l^ls^l r^^r^^"]]
   ];
   const specials=[
     ["Minute Hand","#ffc47b"],["Mirror Express","#a6e4ff"],["Sap Lift","#a2e498"],["Furnace Flywheel","#ff9174"],
-    ["Gust Line","#c9eeff"],["Live Wire","#e2b8ff"],["Pennant Dash","#ffc2d9"],["Spectrum Rail","#acc3ff"]
+    ["Gust Line","#c9eeff"],["Live Wire","#e2b8ff"],["Pennant Dash","#ffc2d9"],["Spectrum Rail","#acc3ff"],["Glacier Express","#b3efff"],["Star Lift","#ffd989"]
   ];
   function readChapter([name,score]){
     let count=0,special=false,heading=1;
@@ -1339,7 +1385,7 @@ const Effects = (() => {
   function select(i){
     map=i;Locker.select(i);const m=maps[i];
     $("routeTitle").textContent=m[0];
-    $("routeId").textContent=i===endless?"∞ / OPEN FREQUENCY":"0"+(i+1)+" / 08 • "+m[1];$("difficulty").textContent=m[2].toUpperCase();
+    $("routeId").textContent=i===endless?"∞ / OPEN FREQUENCY":String(i+1).padStart(2,"0")+" / "+endless+" • "+m[1];$("difficulty").textContent=m[2].toUpperCase();
     $("mechanic").textContent=i===endless?m[3]:m[3]+" "+(courses[i].length+1)+" main platforms. Featured ride · "+specials[i][0]+".";$("best").textContent=Locker.data.best[i]+" m";
     document.querySelectorAll("#routes button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
   }
@@ -1461,6 +1507,8 @@ const Effects = (() => {
         case 5:speed=Math.sin(u*8*Math.PI)>0?440:255;break;
         case 6:speed=430-135*u;break;
         case 7:speed=255+65*Math.floor(u*4);break;
+        case 8:speed=290+140*Math.sin(Math.PI*u);break;
+        case 9:speed=250+180*u;break;
       }
     }
     ride.u=Math.min(1,ride.u+dt*speed/distance);
@@ -1654,6 +1702,8 @@ const Effects = (() => {
         case 4:{const tail=Math.round(Math.sin(tick*5+j)*2);stroke(0,-4,0,6);stroke(0,-2,8,tail);stroke(0,1,8,tail+1);break}
         case 5:mark(-5,-2,10,5,"#483b58");for(let k=0;k<3;k++)mark(-4+k*3,-1,2,3,(Math.floor(tick*6)+j)%3===k?"#fff5ff":tint);break;
         case 6:for(let k=0;k<7;k++)mark(-3+k,-3,1,7-k,(j%2)?tint:"#ecd492");break;
+        case 8:stroke(-4,-2,0,2);stroke(0,2,4,-2);break;
+        case 9:stroke(-3,0,3,0);stroke(0,-4,0,4);mark(-1,-1,3,3,"#fff3c4");break;
         case 7:for(let k=-4;k<=4;k++)mark(-4+Math.abs(k),k,9-2*Math.abs(k),1,k<0?tint:"#826fbb");break;
       }
     }
