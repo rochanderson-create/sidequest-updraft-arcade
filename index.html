@@ -4,7 +4,11 @@
 [hidden],.defs{display:none!important}button svg{width:20px;height:20px;fill:currentColor;pointer-events:none}main{max-width:1450px;margin:auto;padding:0 clamp(12px,4.6vw,75px) 20px}
 header,.head-controls,.wallet,.lockerbtn,.strip,.status,.game-id,.actions,.primary,.radio,.transport,.tabs,.dialogtop,.route-stats,.routes,.hud,.gear-action{display:flex;align-items:center}
 header{justify-content:space-between;height:78px}.logo{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:-1.4px;font-size:23px;color:inherit;text-decoration:none}.word-dot{color:var(--accent);margin-left:-11px}
-.logomark{display:flex;align-items:center;gap:3px;transform:skewY(-18deg)}.logomark i{width:5px;background:var(--accent);height:14px}.logomark i:nth-child(2){height:20px}.logomark i:last-child{height:26px}
+.logomark{display:flex;align-items:center;gap:3px;transform:skewY(-18deg)}.logomark i{width:5px;background:var(--accent);height:14px}.logomark i:nth-child(2){height:20px}.logomark i:last-child{height:26px;position:relative}
+[data-holiday] .logo-hat{position:absolute;top:-8px;left:-3px;width:16px;height:11px;pointer-events:none;transform:skewY(18deg);transform-origin:3px 8px;
+  background:linear-gradient(#fff4df,#fff4df) 12px 6px/4px 3px no-repeat,linear-gradient(#d5dbd6,#d5dbd6) 13px 9px/2px 1px no-repeat}
+[data-holiday] .logo-hat::before{content:"";position:absolute;inset:0;background:#ce3d42;clip-path:polygon(0 73%,12% 73%,12% 55%,25% 55%,25% 36%,38% 36%,38% 18%,50% 18%,50% 9%,69% 9%,69% 18%,81% 18%,81% 27%,88% 27%,88% 55%,75% 55%,75% 36%,63% 36%,63% 55%,69% 55%,69% 73%)}
+[data-holiday] .logo-hat::after{content:"";position:absolute;left:0;top:8px;width:11px;height:3px;background:#fff4df;box-shadow:inset 0 -1px #cbd3ce;transform:rotate(-5deg)}
 .head-controls{gap:18px}.wallet{font:13px var(--mono);gap:7px}.wallet>span,.micro,.route-stats{color:var(--muted)}.cell{display:inline-block;background:#ffc18b;width:8px;height:8px;transform:rotate(45deg);box-shadow:inset -2px -2px #e17b44;vertical-align:1px}
 .lockerbtn,.secondary{border:1px solid #444448;border-radius:7px;padding:10px 15px;font-weight:600;font-size:14px;background:#252529}.lockerbtn{gap:8px}.lockerbtn:hover,.secondary:hover,.square:hover{background:#343438}
 .deck,.radio,.controls{border:1px solid var(--line);background:var(--panel)}.deck{border-radius:17px;padding:0 7px;box-shadow:inset 0 1px #ffffff09}
@@ -84,7 +88,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <symbol id="close-icon" viewBox="0 0 256 256"><path d="m56 56 144 144m0-144L56 200" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></symbol>
 </defs></svg>
 <main inert>
-<header><a class="logo" href="./" aria-label="Sidequest home"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span>SIDEQUEST<span class="word-dot">.</span></a><div class="head-controls"><span class="wallet" aria-label="Token balance"><i class="cell" aria-hidden="true"></i><b id="wallet">0</b><span>tokens</span></span><button id="playerMenu" class="secondary" aria-label="Player scores and account">Player</button></div></header>
+<header><a class="logo" href="./" aria-label="Sidequest home"><span class="logomark" aria-hidden="true"><i></i><i></i><i><span class="logo-hat"></span></i></span>SIDEQUEST<span class="word-dot">.</span></a><div class="head-controls"><span class="wallet" aria-label="Token balance"><i class="cell" aria-hidden="true"></i><b id="wallet">0</b><span>tokens</span></span><button id="playerMenu" class="secondary" aria-label="Player scores and account">Player</button></div></header>
 <nav class="lobby-nav" role="tablist" aria-label="Arcade lobby"><button id="modeTab" role="tab" aria-controls="modePanel" aria-selected="true">Mode</button><button id="openLocker" role="tab" aria-controls="locker" aria-selected="false" tabindex="-1">Locker</button><button id="shopTab" role="tab" aria-controls="shop" aria-selected="false" tabindex="-1">Shop</button></nav>
 <section class="deck" id="modePanel" role="tabpanel" aria-labelledby="modeTab"><div class="strip"><div class="game-id"><i></i> UPDRAFT <b>/</b> ARCADE</div><span class="grille" aria-hidden="true"></span><span class="status"><i></i><span id="stateLabel">STANDBY</span></span></div>
 <div id="stage" tabindex="-1"><canvas id="world" aria-label="Steer with arrow keys and boost with Space. Press E near any part of a zipline to grab it. Boost to release."></canvas>
@@ -114,6 +118,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <button type="button" id="discardTransfer" class="crew-link" hidden>Use another account</button></form></dialog>
 <dialog id="restore"><h2>Load this locker?</h2><p id="restoreInfo"></p><p>Loading this locker replaces the progress in your signed-in account.</p><div class="actions"><button class="primary" id="loadSave">Load save</button><button class="secondary" id="keepSave">Keep current</button></div></dialog>
 <p id="saveWarning" hidden role="alert"></p><div class="sr" role="status" id="announce"></div><script>"use strict";
+if(new Date().getMonth()===11)document.documentElement.dataset.holiday="christmas";
 const ART = (() => {
   const pilots=[
     {id:"fern",name:"Fern",desc:"Scarf, satchel, fox ears.",cost:0,colors:["#322935","#c65b38","#ff965a","#ffe6b5","#57665c","#94aa92"],shape:["  11       11   ","  121     121   ","  13311111331   ","  12333333321   ","  13333333331   ","  13311331131   ","   144334441    ","    4441444     ","     44444      ","  55122222221   ","  16133332221   ","  15533333211  4","  15532223321 44","   1122222114432","    12222211332 ","   15511155121  ","   1661 1661    ","  11111 11111   "]},
