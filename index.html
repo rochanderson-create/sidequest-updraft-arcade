@@ -86,7 +86,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <div id="pilotPlate" class="pilot-plate"><small>Equipped pilot</small><strong id="lobbyPilot"></strong><button id="previewToggle" type="button" aria-label="Pause course preview">Pause preview</button></div>
 <div class="hud" id="hud" hidden><span><small>ALT</small> <b id="alt">0</b> m</span><span id="pilotHandle"></span><span id="fuel">BOOST ●</span><span><span class="sr">Tokens earned </span>+<b id="earned">0</b> <i class="cell"></i></span><button class="square" id="pause" aria-label="Pause game"><svg><use href="#pause-icon"/></svg></button></div>
 <div id="message" hidden></div>
-<div class="cover" id="cover" hidden><div class="panel"><span class="routeid" id="summaryTag"></span><h2 id="summaryTitle"></h2><p id="summaryText"></p><div class="actions"><button id="again" class="primary"></button><button id="menu" class="secondary">Menu</button></div></div></div><div id="touch" class="touch" hidden><button data-move="left" aria-label="Steer left">←</button><button data-move="right" aria-label="Steer right">→</button><button data-move="grab" aria-label="Grab nearby zipline">Grab</button><button data-move="jet"><svg><use href="#bolt-icon"/></svg>Boost</button></div></div>
+<div class="cover" id="cover" hidden><div class="panel"><span class="routeid" id="summaryTag"></span><h2 id="summaryTitle"></h2><p id="summaryText"></p><div class="actions"><button id="again" class="primary"></button><button id="menu" class="secondary">Back to menu</button></div></div></div><div id="touch" class="touch" hidden><button data-move="left" aria-label="Steer left">←</button><button data-move="right" aria-label="Steer right">→</button><button data-move="grab" aria-label="Grab nearby zipline">Grab</button><button data-move="jet"><svg><use href="#bolt-icon"/></svg>Boost</button></div></div>
 <div class="routes"><div class="route-stats"><span id="difficulty"></span><span class="separator">/</span><span>BEST <strong id="best">0 m</strong></span></div><div class="routelist" id="routes" aria-label="Select course" role="group"></div></div></section>
 
 <section class="collection" id="locker" role="tabpanel" aria-labelledby="openLocker" hidden><div class="dialogtop"><h2>Your locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b> tokens</span></div>
@@ -105,7 +105,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <label for="pilotPass">Player password</label><input id="pilotPass" type="password" maxlength="128" required autocomplete="current-password">
 <label id="carryLabel" hidden><input type="checkbox" id="carrySave"> Start with this browser’s guest scores and locker</label>
 <p id="accountError" role="status"></p><div class="actions"><button id="authSubmit" class="primary">Sign in</button><button type="button" id="authMode" class="secondary">Create account</button></div>
-<button type="button" id="guestPlay" class="crew-link">Play as guest</button></form></dialog>
+<button type="button" id="guestPlay" class="crew-link">Back to menu</button></form></dialog>
 <dialog id="restore"><h2>Load this locker?</h2><p id="restoreInfo"></p><p>This replaces the save in this browser.</p><div class="actions"><button class="primary" id="loadSave">Load save</button><button class="secondary" id="keepSave">Keep current</button></div></dialog>
 <p id="saveWarning" hidden role="alert"></p><div class="sr" role="status" id="announce"></div><script>"use strict";
 const ART = (() => {
@@ -1761,7 +1761,6 @@ const Effects = (() => {
   function localStorageAvailable(){try{return Boolean(localStorage.getItem("sidequest.updraft.v2"))}catch{return false}}
   function showAccount(){
     document.querySelector("main").inert=true;nameInput.value=transfer?.id||"";passInput.value="";$("carrySave").checked=false;
-    $("guestPlay").textContent=Accounts.id?"Back to lobby":"Play as guest";
     accountMode(false);account.showModal();(transfer?passInput:nameInput).focus();
   }
   account.addEventListener("cancel",e=>{e.preventDefault();if(!busy)$("guestPlay").click()});
