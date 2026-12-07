@@ -45,8 +45,8 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 .pilot-plate{position:absolute;right:20px;bottom:16px;display:grid;justify-items:end;color:#fff;text-shadow:0 1px 4px #141115}.pilot-plate small{font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em}.pilot-plate strong{font-size:20px}.pilot-plate button{font:11px var(--mono);margin-top:5px;padding:5px 9px;border:1px solid #899396;border-radius:3px;background:#14191bc9;color:#fff}
 .collection{min-height:390px;background:#191c1e;border:1px solid var(--line);padding:clamp(16px,3vw,36px);border-radius:9px}.collection>.dialogtop h2,.shop-head h2{font-size:clamp(32px,4.4vw,66px);letter-spacing:-.065em;margin:0}.collection .merch{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}.collection .item{background:#24282a;border:1px solid #444a4a;padding:13px;border-radius:5px}.collection .item.equipped{border-color:#ee8856}.collection .item canvas{width:100%;height:92px;border-bottom:1px solid #414747;background:radial-gradient(ellipse at center,#353e42,transparent 74%);margin-bottom:7px}
 .shop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(110deg,#14292c,#23434c 70%,#222c3c);border-bottom:2px solid #97c6cf;padding:20px;border-radius:4px}.shop-head .routeid{color:#c6e8e7}.shop-head h2 span{color:#9cdcde}.shop-head canvas{width:min(39%,310px);height:auto}#shopShelf{margin-top:16px;container-type:inline-size}
-#shop .shelf-title{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:12px 0 0;color:#d7d1c8;font:600 13px var(--mono)}
-#shop .shelf-title::after{content:"";height:1px;flex:1;background:#46494c}
+.collection .shelf-title{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:12px 0 0;color:#d7d1c8;font:600 13px var(--mono)}
+.collection .shelf-title::after{content:"";height:1px;flex:1;background:#46494c}
 @media(max-width:650px){.lobby-nav{margin-bottom:6px;gap:2px}.lobby-nav button{padding:8px 16px}.lobby{width:58%;padding:0 0 5% 4%}.lobby #routeTitle{font-size:clamp(36px,8.5vw,53px);margin:9px 0 12px}.lobby .crew-link{margin:2px 0;padding:6px 8px}.pilot-plate{right:8px;bottom:9px}.collection .merch{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.collection .item{padding:8px}.shop-head{padding:12px}.shop-head canvas{width:38%}#modePanel #stage{height:clamp(300px,47svh,440px)}}
 @media(max-height:500px) and (orientation:landscape){#modePanel #stage{height:62svh;min-height:170px}.lobby #routeTitle{font-size:38px}.lobby{padding-bottom:14px}}
 .lobby{display:grid;grid-template-columns:max-content 1fr;justify-items:start;column-gap:8px}.lobby #routeTitle,.lobby .routeid{grid-column:1/-1}.lobby .crew-link{align-self:center}
@@ -561,8 +561,14 @@ const Accounts=(()=>{
 const Locker = (() => {
   const $=id=>document.getElementById(id), key="sidequest.updraft.v2";
   const number=(n,cap)=>Number.isSafeInteger(n)?Math.max(0,Math.min(cap,n)):0;
+  const timeQuests=[
+    {id:"soundcheck",name:"Soundcheck",minutes:15,tokens:2500},
+    {id:"firstset",name:"First Set",minutes:60,tokens:10000},
+    {id:"longplay",name:"Long Play",minutes:600,tokens:100000},
+    {id:"century",name:"Century Pilot",minutes:6000,tokens:2000000}
+  ];
   const eventGoals=Object.fromEntries(ART.pilots.filter(p=>p.quest&&!["runs","altitude"].includes(p.quest.stat)).map(p=>[p.quest.stat,p.quest.target]));
-  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,pilots:ART.pilots.filter(x=>!x.cost&&!x.quest).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",redeemed:[]});
+  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",redeemed:[]});
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
@@ -582,6 +588,8 @@ const Locker = (() => {
     }
     p.bundles=Cargo.bundles.filter(b=>Array.isArray(raw.bundles)&&raw.bundles.includes(b.id)).map(b=>b.id);
     for(const slot of ["packCover","chuteCover"])if(p.bundles.includes(raw[slot]))p[slot]=raw[slot];
+    p.playMs=number(raw.playMs,Number.MAX_SAFE_INTEGER);
+    p.timeClaims=timeQuests.filter(q=>Array.isArray(raw.timeClaims)&&raw.timeClaims.includes(q.id)&&p.playMs>=q.minutes*60000).map(q=>q.id);
     p.redeemed=Object.keys(promos).filter(code=>Array.isArray(raw.redeemed)&&raw.redeemed.includes(code));
     // Older profiles kept Endless immediately after the eight original courses.
     const oldRoutes=Array.isArray(raw.best)&&raw.best.length===9;
@@ -611,6 +619,10 @@ const Locker = (() => {
     p.best=p.best.map((n,i)=>Math.max(n,other.best[i]));
     // Backups can share the same runs. Keep the furthest verified progress.
     for(const stat of Object.keys(eventGoals))p[stat]=Math.max(p[stat],other[stat]);
+    p.playMs=Math.max(p.playMs,other.playMs);
+    for(const q of timeQuests){
+      if(other.timeClaims.includes(q.id)&&!p.timeClaims.includes(q.id)){p.timeClaims.push(q.id);p.cells+=q.tokens}
+    }
     p.runs=Math.max(p.runs,other.runs);p.altitude=Math.max(p.altitude,other.altitude);
     for(const pilot of ART.pilots){
       if(pilot.quest&&other.pilots.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
@@ -621,6 +633,7 @@ const Locker = (() => {
     if(profile[stat]>=eventGoals[stat])return;
     profile[stat]++;sync();
   }
+  function addPlayTime(ms){if(ms>0){profile.playMs+=ms;sync()}}
   function beginRun(){profile.runs++;sync()}
   function earn(n){profile.cells+=n;sync()}
   function record(i,m,gain=0){
@@ -704,6 +717,28 @@ const Locker = (() => {
       grid.append(card);
     }
   }
+  function drawTimeQuests(grid,feedback){
+    for(const q of timeQuests){
+      const card=document.createElement("article");card.className="item";
+      const title=document.createElement("h3");title.textContent=q.name;
+      const goal=q.minutes*60000,ready=profile.playMs>=goal,claimed=profile.timeClaims.includes(q.id);
+      const target=q.minutes<60?q.minutes+" min":q.minutes/60+" h";
+      const mins=Math.floor(Math.min(profile.playMs,goal)/60000);
+      const elapsed=mins>=60?Math.floor(mins/60)+" h "+mins%60+" min":mins+" min";
+      const reward=q.tokens.toLocaleString("en-US")+" tokens";
+      const desc=document.createElement("p");desc.textContent="Play "+target+" across your runs for "+reward+".";
+      const bar=document.createElement("progress");bar.max=goal;bar.value=Math.min(profile.playMs,goal);
+      bar.setAttribute("aria-label",q.name+" playtime");bar.style.width="100%";
+      const count=document.createElement("p");count.textContent=elapsed+" / "+target;
+      const button=document.createElement("button");button.className="gear-action";button.disabled=claimed||!ready;
+      button.textContent=claimed?"Claimed":ready?"Claim "+reward:"In progress";
+      button.onclick=()=>{
+        if(profile.playMs<goal||profile.timeClaims.includes(q.id))return;
+        profile.timeClaims.push(q.id);profile.cells+=q.tokens;sync();drawStore();feedback.textContent=q.name+" claimed. Added "+reward+".";
+      };
+      card.append(title,desc,bar,count,button);grid.append(card);
+    }
+  }
   function drawStore(){
     $("accountOwner").textContent=Accounts.id?"Signed in as "+Accounts.id:"Guest locker";
     $("saveHint").textContent=Accounts.id?"Open your save link on another device and enter your player password. If your account is already there, the higher score for each course is kept.":"Copy a guest save link to carry your locker and best heights to another device.";
@@ -728,6 +763,7 @@ const Locker = (() => {
       if(!shopping)return;
     }
     const quests=!shopping&&tab==="quests";
+    if(quests){shelfTitle("Playtime rewards");drawTimeQuests(grid,feedback);shelfTitle("Pilot rewards")}
     const catalog=wearables?Cargo.accessories:ART.pilots;
     const items=catalog.filter(item=>quests?item.quest:shopping?!item.quest:profile[wearables?"accessories":"pilots"].includes(item.id));
     if(!items.length){feedback.textContent="Land on blue crates to collect accessories. Choose one here to equip it.";return}
@@ -833,7 +869,7 @@ const Locker = (() => {
     try{const old=localStorage.getItem(key);if(old)return valid(JSON.parse(old))}catch{}return base();
   }
   function use(data){profile=valid(data);tab="pilots";pending=null;$("codeInput").value="";$("saveURL").value="";$("saveURL").hidden=true}
-  return {mount,navigate,beginRun,advance,mergeRecords,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
+  return {mount,navigate,addPlayTime,beginRun,advance,mergeRecords,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
 })();
 </script><script>"use strict";
 const Radio=(()=>{
@@ -1375,8 +1411,22 @@ const Effects = (() => {
     gauge.textContent=(gold?"ROCKET FUEL "+percent+"%":boosts?"PACK ×"+boosts:"BOOST "+cells)+(chute?" · CHUTE":"")+gust;
     $("fuel").setAttribute("aria-label",(gold?"Rocket fuel "+percent+" percent":boosts?boosts+" jetpack shots":charges+" air boosts")+(chute?", parachute ready":"")+(gust?" · wind "+(wind()>=0?"right":"left"):""));
   }
+  let playClock=null,pendingPlayMs=0;
+  function updatePlayClock(playing){
+    const now=Math.floor(performance.now());
+    if(playClock!==null){
+      const delta=now-playClock;
+      // Long gaps between frames can come from a suspended browser or sleeping device.
+      if(delta>=0&&delta<=2000)pendingPlayMs+=delta;
+    }
+    playClock=playing&&!document.hidden?now:null;
+    if(pendingPlayMs>=10000||(playClock===null&&pendingPlayMs>0)){
+      Locker.addPlayTime(pendingPlayMs);pendingPlayMs=0;
+    }
+  }
   function ui(){
     const play=mode==="play",idle=mode==="idle";
+    updatePlayClock(play);
     $("hud").hidden=!play;$("touch").hidden=!play;$("lobby").hidden=!idle;$("cover").hidden=play||idle;
     $("stateLabel").textContent={idle:"STANDBY",play:"IN RUN",paused:"PAUSED",lost:"RUN OVER",won:"SUMMIT"}[mode];
     $("pilotPlate").hidden=!idle;$("shopTab").disabled=!idle;$("playerMenu").disabled=!idle;$("openLocker").disabled=!idle;document.querySelectorAll("#routes button").forEach(b=>b.disabled=!idle);
@@ -1757,7 +1807,7 @@ const Effects = (() => {
   }
   function frame(t){
     const elapsed=last===null?0:Math.min((t-last)/1000,.065);last=t;
-    if(mode==="play"){bank+=elapsed;while(bank>=1/120&&mode==="play"){step(1/120);bank-=1/120}}
+    if(mode==="play"){updatePlayClock(true);bank+=elapsed;while(bank>=1/120&&mode==="play"){step(1/120);bank-=1/120}}
     if(mode==="play"||mode==="idle")clock+=elapsed;
     if(mode==="play"&&meters(peak)>=creditedPeak+10)record();
     if(!$("modePanel").hidden)draw(clock);requestAnimationFrame(frame);
@@ -1792,7 +1842,7 @@ const Effects = (() => {
   });
   window.addEventListener("keyup",e=>{keyState.delete(move[e.code]);boostInputs.delete(e.code)});
   window.addEventListener("blur",()=>{if(mode==="play")pause()});
-  window.addEventListener("pagehide",()=>{if(mode==="play")record()});
+  window.addEventListener("pagehide",()=>{if(mode==="play")pause()});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode==="play")pause()});
   document.querySelectorAll("[data-move]").forEach(b=>{
     b.onpointerdown=e=>{if(mode!=="play")return;e.preventDefault();b.setPointerCapture(e.pointerId);if(b.dataset.move==="jet")pressBoost(e.pointerId);else fingers.set(e.pointerId,b.dataset.move)};
