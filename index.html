@@ -37,14 +37,14 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 @media(max-width:950px){.routelist{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:530px){#pilotHandle{display:none}}
 @media(pointer:coarse){.in-run .touch button{min-width:0;min-height:46px;flex:1}.in-run .touch button[data-move=grab]{font:600 15px var(--mono)}}
-#scoreList{padding:0;list-style:none}#scoreList li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;font:13px var(--mono)}#playerMenu{font-size:12px;max-width:13ch;overflow:hidden;text-overflow:ellipsis}#account{width:min(410px,94vw);background:#1c1e20}#account label{display:block;font:13px var(--mono);margin:16px 0 6px}#account input:not([type=checkbox]){width:100%;border:1px solid #56585c;border-radius:5px;background:#121415;padding:12px;color:var(--ink);font:16px var(--mono)}#accountError,#saveWarning{color:#ffc5a8}#accountError{font-size:13px;min-height:1em}#guestPlay{margin-top:10px}#savePanel .dialogtop{justify-content:space-between;margin-top:12px}#saveWarning{position:fixed;z-index:25;bottom:2px;left:10px;max-width:90vw;padding:8px;background:#211b18;font:12px var(--mono)}
+#scoreList{padding:0;list-style:none}#scoreList li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;font:13px var(--mono)}#playerMenu{font-size:12px;max-width:13ch;overflow:hidden;text-overflow:ellipsis}#account{width:min(410px,94vw);background:#1c1e20}#account label{display:block;font:13px var(--mono);margin:16px 0 6px}#account input:not([type=checkbox]){width:100%;border:1px solid #56585c;border-radius:5px;background:#121415;padding:12px;color:var(--ink);font:16px var(--mono)}#accountError,#saveWarning{color:#ffc5a8}#accountError{font-size:13px;min-height:1em}#discardTransfer{margin-top:10px}#savePanel .dialogtop{justify-content:space-between;margin-top:12px}#saveWarning{position:fixed;z-index:25;bottom:2px;left:10px;max-width:90vw;padding:8px;background:#211b18;font:12px var(--mono)}
 .hud #fuel.gold-fuel{color:#ffe9ad;border-color:#a9813f;background:linear-gradient(to right,#f3c259 var(--remaining),#59462c var(--remaining)) bottom/100% 3px no-repeat,#211e17;padding-bottom:9px}
 .lobby-nav{display:flex;gap:6px;align-items:center;margin:0 0 13px;border-bottom:1px solid #34363a;padding-bottom:9px}.lobby-nav button{padding:9px 21px;border-radius:4px;font-weight:750;font-size:15px;color:#bfc2c4}.lobby-nav button[aria-selected=true]{color:#171a1c;background:#e2e7e3}.lobby-nav button:hover{box-shadow:inset 0 0 0 1px #838985}
 #modePanel{padding:0;overflow:hidden;border-radius:10px;background:#16191b}.strip{background:#1b1e20}#modePanel #stage{border:0;border-radius:0;height:clamp(340px,55svh,600px)}body.in-run #modePanel #stage{height:100%;height:100dvh}
 .lobby{inset:0 auto 0 0;top:0;transform:none;display:flex;flex-wrap:wrap;align-content:end;align-items:center;width:52%;max-width:none;padding:0 0 6% 5%;background:linear-gradient(90deg,#0d1219e8,#0d121985 58%,transparent)}.lobby .routeid,.lobby #routeTitle{width:100%}.lobby #routeTitle{font:850 clamp(46px,6.8vw,96px)/.92 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.08em;max-width:9ch;text-wrap:balance;margin:12px 0 22px}.lobby .primary{min-width:105px}.lobby .crew-link{margin-left:5px}.lobby .routeid{color:#ffbd91}
 .pilot-plate{position:absolute;right:20px;bottom:16px;display:grid;justify-items:end;color:#fff;text-shadow:0 1px 4px #141115}.pilot-plate small{font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em}.pilot-plate strong{font-size:20px}.pilot-plate button{font:11px var(--mono);margin-top:5px;padding:5px 9px;border:1px solid #899396;border-radius:3px;background:#14191bc9;color:#fff}
 .collection{min-height:390px;background:#191c1e;border:1px solid var(--line);padding:clamp(16px,3vw,36px);border-radius:9px}.collection>.dialogtop h2,.shop-head h2{font-size:clamp(32px,4.4vw,66px);letter-spacing:-.065em;margin:0}.collection .merch{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}.collection .item{background:#24282a;border:1px solid #444a4a;padding:13px;border-radius:5px}.collection .item.equipped{border-color:#ee8856}.collection .item canvas{width:100%;height:92px;border-bottom:1px solid #414747;background:radial-gradient(ellipse at center,#353e42,transparent 74%);margin-bottom:7px}
-.shop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(110deg,#14292c,#23434c 70%,#222c3c);border-bottom:2px solid #97c6cf;padding:20px;border-radius:4px}.shop-head .routeid{color:#c6e8e7}.shop-head h2 span{color:#9cdcde}.shop-head canvas{width:min(39%,310px);height:auto}.shop-filter{display:flex;gap:6px;margin:16px 0}.shop-filter button{border:1px solid #43494a;border-radius:4px;padding:8px 13px;font-size:13px}.shop-filter button[aria-pressed=true]{background:#e0e6e2;color:#182322}
+.shop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(110deg,#14292c,#23434c 70%,#222c3c);border-bottom:2px solid #97c6cf;padding:20px;border-radius:4px}.shop-head .routeid{color:#c6e8e7}.shop-head h2 span{color:#9cdcde}.shop-head canvas{width:min(39%,310px);height:auto}#shopShelf{margin-top:16px}
 @media(max-width:650px){.lobby-nav{margin-bottom:6px;gap:2px}.lobby-nav button{padding:8px 16px}.lobby{width:58%;padding:0 0 5% 4%}.lobby #routeTitle{font-size:clamp(36px,8.5vw,53px);margin:9px 0 12px}.lobby .crew-link{margin:2px 0;padding:6px 8px}.pilot-plate{right:8px;bottom:9px}.collection .merch{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.collection .item{padding:8px}.shop-head{padding:12px}.shop-head canvas{width:38%}#modePanel #stage{height:clamp(300px,47svh,440px)}}
 @media(max-height:500px) and (orientation:landscape){#modePanel #stage{height:62svh;min-height:170px}.lobby #routeTitle{font-size:38px}.lobby{padding-bottom:14px}}
 .lobby{display:grid;grid-template-columns:max-content 1fr;justify-items:start;column-gap:8px}.lobby #routeTitle,.lobby .routeid{grid-column:1/-1}.lobby .crew-link{align-self:center}
@@ -92,7 +92,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <section class="collection" id="locker" role="tabpanel" aria-labelledby="openLocker" hidden><div class="dialogtop"><h2>Your locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b> tokens</span></div>
 <nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="quests">Quests</button><button data-tab="accessories">Accessories</button><button data-tab="covers">Covers</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
 <div id="lockerShelf"><div id="merch" class="merch"></div></div><section id="codePanel" hidden><h3>Redeem tokens</h3><form id="redeemForm"><label for="codeInput">Token code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><div class="dialogtop"><strong id="accountOwner"></strong><button id="switchPilot" class="secondary">Switch player</button></div><h3>Personal bests</h3><ul id="scoreList"></ul><h3 id="saveTitle">Take your locker with you</h3><p id="saveHint">Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></section>
-<section id="shop" class="collection" role="tabpanel" aria-labelledby="shopTab" hidden><div class="shop-head"><div><span class="routeid">Winter collection</span><h2>Snow Patrol<span>.</span></h2></div><canvas id="winterCrew" width="210" height="64" aria-label="Tinsel, Clove, Drift and Rime Walker"></canvas></div><div class="shop-filter" aria-label="Shop collection"><button id="winterFilter" aria-pressed="true">Winter skins</button><button id="allFilter" aria-pressed="false">All pilots</button><button id="bundleFilter" aria-pressed="false">Bundles</button></div><div id="shopShelf"></div><p id="shopNote" class="note" role="status"></p></section>
+<section id="shop" class="collection" role="tabpanel" aria-labelledby="shopTab" hidden><div class="shop-head"><div><span class="routeid">Flight gear</span><h2>Shop<span>.</span></h2></div><canvas id="winterCrew" width="210" height="64" aria-label="Tinsel, Clove, Drift and Rime Walker"></canvas></div><div id="shopShelf"></div><p id="shopNote" class="note" role="status"></p></section>
 <section class="foot" id="lobbyFoot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>E</kbd> grab <kbd>SPACE</kbd> boost · hold for gold pack <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
 </main>
 <dialog id="briefing" aria-labelledby="briefTitle"><div class="signal-line"><span>UPDRAFT FM</span><span>23:48</span></div>
@@ -100,13 +100,13 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <div id="lineup" aria-label="Flight crew"></div><button id="enterArcade" class="primary">Enter arcade</button></dialog>
 <dialog id="account" aria-labelledby="accountTitle"><form id="accountForm">
 <div class="signal-line"><span>UPDRAFT FM</span><span>PLAYER PROFILES</span></div>
-<h2 id="accountTitle">Pilot sign-in</h2><p id="accountHint">Scores and lockers are saved in this browser. A save link carries your account to another device.</p>
+<h2 id="accountTitle">Pilot sign-in</h2><p id="accountHint">Sign in to play with your saved locker. New here? Choose Create account.</p>
 <label for="nickname">Username</label><input id="nickname" maxlength="16" minlength="2" required pattern="[A-Za-z0-9_]{2,16}" title="Use 2–16 letters, numbers or underscores." autocomplete="username" autocapitalize="none" spellcheck="false">
 <label for="pilotPass">Player password</label><input id="pilotPass" type="password" maxlength="128" required autocomplete="current-password">
 <label id="carryLabel" hidden><input type="checkbox" id="carrySave"> Start with this browser’s guest scores and locker</label>
 <p id="accountError" role="status"></p><div class="actions"><button id="authSubmit" class="primary">Sign in</button><button type="button" id="authMode" class="secondary">Create account</button></div>
-<button type="button" id="guestPlay" class="crew-link">Back to menu</button></form></dialog>
-<dialog id="restore"><h2>Load this locker?</h2><p id="restoreInfo"></p><p>This replaces the save in this browser.</p><div class="actions"><button class="primary" id="loadSave">Load save</button><button class="secondary" id="keepSave">Keep current</button></div></dialog>
+<button type="button" id="discardTransfer" class="crew-link" hidden>Use another account</button></form></dialog>
+<dialog id="restore"><h2>Load this locker?</h2><p id="restoreInfo"></p><p>Loading this locker replaces the progress in your signed-in account.</p><div class="actions"><button class="primary" id="loadSave">Load save</button><button class="secondary" id="keepSave">Keep current</button></div></dialog>
 <p id="saveWarning" hidden role="alert"></p><div class="sr" role="status" id="announce"></div><script>"use strict";
 const ART = (() => {
   const pilots=[
@@ -548,7 +548,7 @@ const Locker = (() => {
     return p;
   }
   const promos={UPDRAFT600:600, SKYHIGH900:900, GREG2800K:2800000, TOTALITY7M:7000000, UPDRAFT10M:10000000};
-  let profile=base(),tab="pilots",pending=null,storeOK=true,screen="mode",shopFilter="winter";
+  let profile=base(),tab="pilots",pending=null,storeOK=true,screen="mode";
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
   function sync(){if(Accounts.id)Accounts.save(profile);else try{localStorage.setItem(key,JSON.stringify(profile))}catch{storeOK=false}
     $("wallet").textContent=profile.cells;$("lockerBalance").textContent=profile.cells;}
@@ -665,10 +665,13 @@ const Locker = (() => {
       }));
     }
     if(codes||save)return;
-    if(shopping?shopFilter==="bundles":tab==="covers"){drawBundles(grid,feedback,shopping);return}
+    if(shopping||tab==="covers"){
+      drawBundles(grid,feedback,shopping);
+      if(!shopping)return;
+    }
     const quests=!shopping&&tab==="quests";
     const catalog=wearables?Cargo.accessories:ART.pilots;
-    const items=catalog.filter(item=>quests?item.quest:shopping?!item.quest&&(shopFilter!=="winter"||item.winter):profile[wearables?"accessories":"pilots"].includes(item.id));
+    const items=catalog.filter(item=>quests?item.quest:shopping?!item.quest:profile[wearables?"accessories":"pilots"].includes(item.id));
     if(!items.length){feedback.textContent="Land on blue crates to collect accessories. Choose one here to equip it.";return}
     for(const item of items){
       const slot=item.slot||"wear",owned=profile[wearables?"accessories":"pilots"].includes(item.id),active=(wearables?profile[slot]:profile.pilot)===item.id;
@@ -728,14 +731,6 @@ const Locker = (() => {
         if(next){e.preventDefault();$(tabIds[next]).click();$(tabIds[next]).focus()}
       };
     }
-    const filters={winterFilter:"winter",allFilter:"all",bundleFilter:"bundles"};
-    for(const [id,filter] of Object.entries(filters)){
-      $(id).onclick=()=>{
-        shopFilter=filter;
-        for(const key of Object.keys(filters))$(key).setAttribute("aria-pressed",String(filters[key]===filter));
-        $("shopNote").textContent="";drawStore();
-      };
-    }
     const poster=$("winterCrew").getContext("2d");
     ART.pilots.filter(p=>p.winter).forEach((p,i)=>ART.sprite(poster,p,27+i*51,53,2.35));
     $("playerMenu").onclick=()=>{tab="save";navigate("locker")};
@@ -746,7 +741,7 @@ const Locker = (() => {
       try{await navigator.clipboard.writeText(u.href);$("lockerNote").textContent="Save link copied."}catch{$("saveURL").hidden=false;$("saveURL").value=u.href;$("saveURL").select();$("lockerNote").textContent="Copy the selected link."}
     };
     const fragment=location.hash.slice(1);
-    if(!Accounts.id&&fragment.startsWith("locker=")){
+    if(fragment.startsWith("locker=")){
       try{if(fragment.length>6000)throw Error();pending=valid(JSON.parse(atob(fragment.slice(7).replace(/-/g,"+").replace(/_/g,"/"))));
         $("restoreInfo").textContent=pending.cells+" tokens · "+pending.pilots.length+" pilots · "+pending.jets.length+" jetpacks.";$("restore").showModal();
       }catch{$("announce").textContent="This save link could not be read."}
@@ -1753,6 +1748,7 @@ const Effects = (() => {
     $("accountTitle").textContent=transfer?"Open saved account":creating?"Create a pilot":"Pilot sign-in";
     $("authSubmit").textContent=transfer?"Open account":creating?"Create account":"Sign in";
     $("authMode").textContent=creating?"Back to sign-in":"Create account";
+    $("discardTransfer").hidden=!location.hash.startsWith("#pilot=");
     $("authMode").hidden=Boolean(transfer);nameInput.readOnly=Boolean(transfer);
     passInput.autocomplete=creating?"new-password":"current-password";
     passInput.minLength=creating?8:1;
@@ -1763,9 +1759,14 @@ const Effects = (() => {
     document.querySelector("main").inert=true;nameInput.value=transfer?.id||"";passInput.value="";$("carrySave").checked=false;
     accountMode(false);account.showModal();(transfer?passInput:nameInput).focus();
   }
-  account.addEventListener("cancel",e=>{e.preventDefault();if(!busy)$("guestPlay").click()});
+  account.addEventListener("cancel",e=>e.preventDefault());
   $("authMode").onclick=()=>{if(!busy){passInput.value="";accountMode(!creating);passInput.focus()}};
-  $("guestPlay").onclick=()=>{if(!busy){passInput.value="";transfer=null;if(location.hash.startsWith("#pilot="))history.replaceState(null,"",location.pathname+location.search);if(!Accounts.id)Locker.use(Locker.guest());account.close();openArcade()}};
+  $("discardTransfer").onclick=()=>{
+    if(busy)return;
+    transfer=null;history.replaceState(null,"",location.pathname+location.search);
+    if(Accounts.id){account.close();openArcade();return}
+    nameInput.value="";passInput.value="";accountMode(false);nameInput.focus();
+  };
   $("accountForm").onsubmit=async e=>{
     e.preventDefault();if(busy)return;busy=true;$("authSubmit").disabled=true;$("accountError").textContent="Opening your locker…";
     try{
@@ -1785,10 +1786,8 @@ const Effects = (() => {
   };
   async function enterLobby(){
     let saved=null;
-    if(!location.hash.startsWith("#locker=")){
-      try{saved=await Accounts.resume()}catch{/* Guest play also works with browser storage disabled. */}
-    }
-    Locker.use(saved||Locker.guest());
+    try{saved=await Accounts.resume()}catch{/* Ask for a fresh sign-in if the saved session cannot be opened. */}
+    if(saved)Locker.use(saved);
     if(location.hash.startsWith("#pilot=")){
       try{
         transfer=Accounts.incoming(location.hash);
@@ -1800,7 +1799,7 @@ const Effects = (() => {
         showAccount();$("accountError").textContent=err.message;return;
       }
     }
-    openArcade();
+    if(Accounts.id)openArcade();else showAccount();
   }
   enterLobby();
 })();
