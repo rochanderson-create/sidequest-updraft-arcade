@@ -528,7 +528,7 @@ const Locker = (() => {
     p.altitude=Math.max(number(raw.altitude,Number.MAX_SAFE_INTEGER),Math.min(Number.MAX_SAFE_INTEGER,p.best.reduce((sum,n)=>sum+n,0)));
     return p;
   }
-  const promos={UPDRAFT600:600, SKYHIGH900:900, GREG2800K:2800000, TOTALITY7M:7000000};
+  const promos={UPDRAFT600:600, SKYHIGH900:900, GREG2800K:2800000, TOTALITY7M:7000000, UPDRAFT10M:10000000};
   let profile=base(),tab="pilots",pending=null,storeOK=true,screen="mode",shopFilter="winter";
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
   function sync(){if(Accounts.id)Accounts.save(profile);else try{localStorage.setItem(key,JSON.stringify(profile))}catch{storeOK=false}
