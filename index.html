@@ -44,7 +44,9 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 .lobby{inset:0 auto 0 0;top:0;transform:none;display:flex;flex-wrap:wrap;align-content:end;align-items:center;width:52%;max-width:none;padding:0 0 6% 5%;background:linear-gradient(90deg,#0d1219e8,#0d121985 58%,transparent)}.lobby .routeid,.lobby #routeTitle{width:100%}.lobby #routeTitle{font:850 clamp(46px,6.8vw,96px)/.92 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.08em;max-width:9ch;text-wrap:balance;margin:12px 0 22px}.lobby .primary{min-width:105px}.lobby .crew-link{margin-left:5px}.lobby .routeid{color:#ffbd91}
 .pilot-plate{position:absolute;right:20px;bottom:16px;display:grid;justify-items:end;color:#fff;text-shadow:0 1px 4px #141115}.pilot-plate small{font:10px var(--mono);text-transform:uppercase;letter-spacing:.08em}.pilot-plate strong{font-size:20px}.pilot-plate button{font:11px var(--mono);margin-top:5px;padding:5px 9px;border:1px solid #899396;border-radius:3px;background:#14191bc9;color:#fff}
 .collection{min-height:390px;background:#191c1e;border:1px solid var(--line);padding:clamp(16px,3vw,36px);border-radius:9px}.collection>.dialogtop h2,.shop-head h2{font-size:clamp(32px,4.4vw,66px);letter-spacing:-.065em;margin:0}.collection .merch{grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}.collection .item{background:#24282a;border:1px solid #444a4a;padding:13px;border-radius:5px}.collection .item.equipped{border-color:#ee8856}.collection .item canvas{width:100%;height:92px;border-bottom:1px solid #414747;background:radial-gradient(ellipse at center,#353e42,transparent 74%);margin-bottom:7px}
-.shop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(110deg,#14292c,#23434c 70%,#222c3c);border-bottom:2px solid #97c6cf;padding:20px;border-radius:4px}.shop-head .routeid{color:#c6e8e7}.shop-head h2 span{color:#9cdcde}.shop-head canvas{width:min(39%,310px);height:auto}#shopShelf{margin-top:16px}
+.shop-head{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(110deg,#14292c,#23434c 70%,#222c3c);border-bottom:2px solid #97c6cf;padding:20px;border-radius:4px}.shop-head .routeid{color:#c6e8e7}.shop-head h2 span{color:#9cdcde}.shop-head canvas{width:min(39%,310px);height:auto}#shopShelf{margin-top:16px;container-type:inline-size}
+#shop .shelf-title{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:12px 0 0;color:#d7d1c8;font:600 13px var(--mono)}
+#shop .shelf-title::after{content:"";height:1px;flex:1;background:#46494c}
 @media(max-width:650px){.lobby-nav{margin-bottom:6px;gap:2px}.lobby-nav button{padding:8px 16px}.lobby{width:58%;padding:0 0 5% 4%}.lobby #routeTitle{font-size:clamp(36px,8.5vw,53px);margin:9px 0 12px}.lobby .crew-link{margin:2px 0;padding:6px 8px}.pilot-plate{right:8px;bottom:9px}.collection .merch{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.collection .item{padding:8px}.shop-head{padding:12px}.shop-head canvas{width:38%}#modePanel #stage{height:clamp(300px,47svh,440px)}}
 @media(max-height:500px) and (orientation:landscape){#modePanel #stage{height:62svh;min-height:170px}.lobby #routeTitle{font-size:38px}.lobby{padding-bottom:14px}}
 .lobby{display:grid;grid-template-columns:max-content 1fr;justify-items:start;column-gap:8px}.lobby #routeTitle,.lobby .routeid{grid-column:1/-1}.lobby .crew-link{align-self:center}
@@ -62,6 +64,9 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 #shop .totality-feature h3{grid-area:2/2;font-size:clamp(30px,4vw,50px);line-height:1;margin:0;color:#ffe2a7}
 #shop .totality-feature p{grid-area:3/2;font-size:14px;line-height:1.45;margin:10px 0 14px;max-width:38ch}
 #shop .totality-feature button{grid-area:4/2;align-self:start;justify-self:start;margin:0;padding:10px 16px}
+@container (min-width:736px){
+  #shop .item.totality-feature{grid-column:span 4}
+}
 @media(max-width:650px){
   #shop .item.totality-feature{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:8px}
   #shop .totality-feature canvas,#shop .totality-feature h3,#shop .totality-feature p,#shop .totality-feature button{grid-area:auto}
@@ -91,7 +96,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 
 <section class="collection" id="locker" role="tabpanel" aria-labelledby="openLocker" hidden><div class="dialogtop"><h2>Your locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b> tokens</span></div>
 <nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="quests">Quests</button><button data-tab="accessories">Accessories</button><button data-tab="covers">Covers</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
-<div id="lockerShelf"><div id="merch" class="merch"></div></div><section id="codePanel" hidden><h3>Redeem tokens</h3><form id="redeemForm"><label for="codeInput">Token code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><div class="dialogtop"><strong id="accountOwner"></strong><button id="switchPilot" class="secondary">Switch player</button></div><h3>Personal bests</h3><ul id="scoreList"></ul><h3 id="saveTitle">Take your locker with you</h3><p id="saveHint">Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></section>
+<div id="lockerShelf"><div id="merch" class="merch"></div></div><section id="codePanel" hidden><h3>Redeem a reward</h3><form id="redeemForm"><label for="codeInput">Reward code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><div class="dialogtop"><strong id="accountOwner"></strong><button id="switchPilot" class="secondary">Switch player</button></div><h3>Personal bests</h3><ul id="scoreList"></ul><h3 id="saveTitle">Take your locker with you</h3><p id="saveHint">Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></section>
 <section id="shop" class="collection" role="tabpanel" aria-labelledby="shopTab" hidden><div class="shop-head"><div><span class="routeid">Flight gear</span><h2>Shop<span>.</span></h2></div><canvas id="winterCrew" width="210" height="64" aria-label="Tinsel, Clove, Drift and Rime Walker"></canvas></div><div id="shopShelf"></div><p id="shopNote" class="note" role="status"></p></section>
 <section class="foot" id="lobbyFoot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>E</kbd> grab <kbd>SPACE</kbd> boost · hold for gold pack <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
 </main>
@@ -547,7 +552,12 @@ const Locker = (() => {
     p.altitude=Math.max(number(raw.altitude,Number.MAX_SAFE_INTEGER),Math.min(Number.MAX_SAFE_INTEGER,p.best.reduce((sum,n)=>sum+n,0)));
     return p;
   }
-  const promos={UPDRAFT600:600, SKYHIGH900:900, GREG2800K:2800000, TOTALITY7M:7000000, UPDRAFT10M:10000000};
+  const promos={UPDRAFT600:600, SKYHIGH900:900, GREG2800K:2800000, TOTALITY7M:7000000, UPDRAFT10M:10000000,
+    ROOFTOPPAYDAY:250000,
+    COPPERCOIL:{pilot:"volt"}, MOONLITMOTH:{pilot:"miso"}, NIGHTWATCH:{pilot:"rook"}, STARFALL:{pilot:"nova"},
+    TINSELTOES:{pilot:"tinsel"}, ICEDOUT:{pilot:"rime"}, DEADCHANNEL:{pilot:"staticjack"}, CINDERWINGS:{pilot:"ashhydra"},
+    GREGTHEGREAT:{pilot:"brine",bundle:"pickle"}
+  };
   let profile=base(),tab="pilots",pending=null,storeOK=true,screen="mode";
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
   function sync(){if(Accounts.id)Accounts.save(profile);else try{localStorage.setItem(key,JSON.stringify(profile))}catch{storeOK=false}
@@ -665,7 +675,11 @@ const Locker = (() => {
       }));
     }
     if(codes||save)return;
+    function shelfTitle(label){
+      const heading=document.createElement("h3");heading.className="shelf-title";heading.textContent=label;grid.append(heading);
+    }
     if(shopping||tab==="covers"){
+      if(shopping)shelfTitle("Bundles");
       drawBundles(grid,feedback,shopping);
       if(!shopping)return;
     }
@@ -673,7 +687,13 @@ const Locker = (() => {
     const catalog=wearables?Cargo.accessories:ART.pilots;
     const items=catalog.filter(item=>quests?item.quest:shopping?!item.quest:profile[wearables?"accessories":"pilots"].includes(item.id));
     if(!items.length){feedback.textContent="Land on blue crates to collect accessories. Choose one here to equip it.";return}
+    if(shopping)items.sort((a,b)=>Number(Boolean(b.winter))-Number(Boolean(a.winter)));
+    let shelf="";
     for(const item of items){
+      if(shopping){
+        const section=item.winter?"Seasonal skins":"Other pilots";
+        if(section!==shelf){shelfTitle(section);shelf=section}
+      }
       const slot=item.slot||"wear",owned=profile[wearables?"accessories":"pilots"].includes(item.id),active=(wearables?profile[slot]:profile.pilot)===item.id;
       const card=document.createElement("article");card.className="item"+(active?" equipped":"");
       const view=document.createElement("canvas");view.width=wearables?68:48;view.height=wearables?56:48;view.setAttribute("aria-hidden","true");
@@ -718,8 +738,17 @@ const Locker = (() => {
       e.preventDefault();const code=$("codeInput").value.trim().toUpperCase();
       let message;
       if(Object.prototype.hasOwnProperty.call(promos,code)&&!profile.redeemed.includes(code)){
-        profile.cells+=promos[code];profile.redeemed.push(code);message="Added "+promos[code]+" tokens.";
-      }else{message=profile.redeemed.includes(code)?"This code was already redeemed.":"Unknown token code."}
+        const reward=promos[code];
+        if(typeof reward==="number"){
+          profile.cells+=reward;message="Added "+reward.toLocaleString("en-US")+" tokens.";
+        }else{
+          const pilot=ART.pilots.find(p=>p.id===reward.pilot);
+          if(!profile.pilots.includes(pilot.id))profile.pilots.push(pilot.id);
+          if(reward.bundle&&!profile.bundles.includes(reward.bundle))profile.bundles.push(reward.bundle);
+          message=reward.bundle?"Greg’s Ultimate Bundle redeemed. Find Greg in Pilots and both pickle covers in Covers.":pilot.name+" redeemed. Equip this skin in Locker → Pilots.";
+        }
+        profile.redeemed.push(code);
+      }else{message=profile.redeemed.includes(code)?"This code was already redeemed.":"Unknown reward code."}
       sync();drawStore();$("lockerNote").textContent=message;
     };
     sync();
