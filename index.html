@@ -52,6 +52,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 .lobby{display:grid;grid-template-columns:max-content 1fr;justify-items:start;column-gap:8px}.lobby #routeTitle,.lobby .routeid{grid-column:1/-1}.lobby .crew-link{align-self:center}
 @media(max-width:540px){.lobby .crew-link{grid-column:1/-1}.shop-head .routeid{font-size:10px}}
 
+#shop .totality-feature + .item{grid-column-start:1}
 #shop .item.totality-feature{
   grid-column:1/-1;display:grid;grid-template-columns:minmax(0,3fr) minmax(205px,2fr);
   grid-template-rows:1fr auto auto 1fr;column-gap:clamp(16px,3vw,40px);align-items:center;
@@ -405,6 +406,7 @@ const Cargo = (() => {
   const bundles=[
     {id:"totality",name:"Totality",pilot:"orrery",companion:"moonlet",cost:ART.pilots.find(p=>p.id==="orrery").cost,desc:"Orrery pilot, Pocket Eclipse companion, binary-star jetpack cover and eclipse parachute cover.",colors:["#38304c","#8068af","#80e9dc","#ffdb91"],badge:["..4444..",".421124.","42333324","44211334","33311244","42333324",".421124.","..4444.."],canopyBadge:["..4444..",".441114.","44111114","41111114","41111114","34111143",".344443.","..3333.."]},
     {id:"cookie",name:"Cookie Crumb",cost:1500,desc:"Golden biscuit shells dotted with dark chocolate chunks.",colors:["#825035","#e1a657","#53362e","#f9ce85"],badge:["..2222..",".224222.","22223322","23223322","23322242","22232222",".223322.","..2222.."]},
+    {id:"bread",name:"Bread Basket",cost:2000,desc:"A crusty scored loaf for your jetpack and a gingham picnic parachute.",colors:["#844936","#cd8851","#ffe3a2","#ad5252"],badge:["..2222..",".223322.","22232222","22332222","22223222","22233222",".222221.","..1111.."],canopyBadge:["44334433","44334433","33223322","33223322","44334433","44334433","33223322","33223322"]},
     {id:"gingerbread",name:"Gingerbread Man",cost:2400,desc:"An iced gingerbread pilot with a cherry button.",colors:["#984e34","#cf8751","#ffedc9","#b93938"],badge:["..2222..","..2332..","...22...","22222222","3.2422.3","..2322..","..2..2..",".33..33."]},
     {id:"knit",name:"Cable Knit",cost:3200,desc:"Cranberry wool with a cream snowflake and a ribbed cuff.",colors:["#813449","#bd4e5a","#fff0cf","#5b827f"],badge:["42233224","23233232","22333322","33322333","22333322","23233232","42233224","43434343"]},
     {id:"pickle",name:"Greg’s Pickle Bundle",cost:4000,desc:"A brass-lidded brine jar for your jetpack and a pickle-slice parachute.",colors:["#344e2a","#83ae49","#d6ef96","#d8a551"],badge:[".444444.",".414144.","12222221","13221121","13213221","13212221","12222221",".111111."],canopyBadge:["..1111..",".122221.","12323321","12233221","12322321","12233221",".122221.","..1111.."]}
