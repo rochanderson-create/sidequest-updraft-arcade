@@ -78,6 +78,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
   #shop .totality-feature canvas{height:146px}
   #shop .totality-feature p{margin:0}
 }
+#timeSummary{display:flex;flex-wrap:wrap;gap:12px 30px;padding:12px 0;border-bottom:1px solid var(--line)}#timeSummary[hidden]{display:none}#timeSummary dt{color:#b5b5b6;font-size:12px}#timeSummary dd{margin:4px 0;font:16px var(--mono);font-variant-numeric:tabular-nums}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -101,7 +102,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 
 <section class="collection" id="locker" role="tabpanel" aria-labelledby="openLocker" hidden><div class="dialogtop"><h2>Your locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b> tokens</span></div>
 <nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="quests">Quests</button><button data-tab="accessories">Accessories</button><button data-tab="covers">Covers</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
-<div id="lockerShelf"><div id="merch" class="merch"></div></div><section id="codePanel" hidden><h3>Redeem a reward</h3><form id="redeemForm"><label for="codeInput">Reward code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><div class="dialogtop"><strong id="accountOwner"></strong><button id="switchPilot" class="secondary">Switch player</button></div><h3>Personal bests</h3><ul id="scoreList"></ul><h3 id="saveTitle">Take your locker with you</h3><p id="saveHint">Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></section>
+<dl id="timeSummary" hidden><div><dt>Total game time</dt><dd id="totalTime"></dd></div><div><dt>Time in runs</dt><dd id="runTime"></dd></div></dl><div id="lockerShelf"><div id="merch" class="merch"></div></div><section id="codePanel" hidden><h3>Redeem a reward</h3><form id="redeemForm"><label for="codeInput">Reward code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><div class="dialogtop"><strong id="accountOwner"></strong><button id="switchPilot" class="secondary">Switch player</button></div><h3>Personal bests</h3><ul id="scoreList"></ul><h3 id="saveTitle">Take your locker with you</h3><p id="saveHint">Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></section>
 <section id="shop" class="collection" role="tabpanel" aria-labelledby="shopTab" hidden><div class="shop-head"><div><span class="routeid">Flight gear</span><h2>Shop<span>.</span></h2></div><canvas id="winterCrew" width="210" height="64" aria-label="Tinsel, Clove, Drift and Rime Walker"></canvas></div><div id="shopShelf"></div><p id="shopNote" class="note" role="status"></p></section>
 <section class="foot" id="lobbyFoot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>E</kbd> grab <kbd>SPACE</kbd> boost · hold for gold pack <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
 </main>
@@ -575,7 +576,7 @@ const Locker = (() => {
     {id:"century",name:"Century Pilot",minutes:6000,tokens:2000000}
   ];
   const eventGoals=Object.fromEntries(ART.pilots.filter(p=>p.quest&&!["runs","altitude"].includes(p.quest.stat)).map(p=>[p.quest.stat,p.quest.target]));
-  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",redeemed:[]});
+  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",redeemed:[]});
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
@@ -596,7 +597,8 @@ const Locker = (() => {
     p.bundles=Cargo.bundles.filter(b=>Array.isArray(raw.bundles)&&raw.bundles.includes(b.id)).map(b=>b.id);
     for(const slot of ["packCover","chuteCover"])if(p.bundles.includes(raw[slot]))p[slot]=raw[slot];
     p.playMs=number(raw.playMs,Number.MAX_SAFE_INTEGER);
-    p.timeClaims=timeQuests.filter(q=>Array.isArray(raw.timeClaims)&&raw.timeClaims.includes(q.id)&&p.playMs>=q.minutes*60000).map(q=>q.id);
+    p.totalMs=Math.max(p.playMs,number(raw.totalMs,Number.MAX_SAFE_INTEGER));
+    p.timeClaims=timeQuests.filter(q=>Array.isArray(raw.timeClaims)&&raw.timeClaims.includes(q.id)&&p.totalMs>=q.minutes*60000).map(q=>q.id);
     p.redeemed=Object.keys(promos).filter(code=>Array.isArray(raw.redeemed)&&raw.redeemed.includes(code));
     // Older profiles kept Endless immediately after the eight original courses.
     const oldRoutes=Array.isArray(raw.best)&&raw.best.length===9;
@@ -626,7 +628,7 @@ const Locker = (() => {
     p.best=p.best.map((n,i)=>Math.max(n,other.best[i]));
     // Backups can share the same runs. Keep the furthest verified progress.
     for(const stat of Object.keys(eventGoals))p[stat]=Math.max(p[stat],other[stat]);
-    p.playMs=Math.max(p.playMs,other.playMs);
+    p.playMs=Math.max(p.playMs,other.playMs);p.totalMs=Math.max(p.totalMs,other.totalMs);
     for(const q of timeQuests){
       if(other.timeClaims.includes(q.id)&&!p.timeClaims.includes(q.id)){p.timeClaims.push(q.id);p.cells+=q.tokens}
     }
@@ -640,7 +642,17 @@ const Locker = (() => {
     if(profile[stat]>=eventGoals[stat])return;
     profile[stat]++;sync();
   }
-  function addPlayTime(ms){if(ms>0){profile.playMs+=ms;sync()}}
+  let timeViews=[];
+  function timeText(ms){
+    const seconds=Math.floor(ms/1000),hours=Math.floor(seconds/3600);
+    return hours+"h "+String(Math.floor(seconds/60)%60).padStart(2,"0")+"m "+String(seconds%60).padStart(2,"0")+"s";
+  }
+  function addPlayTime(ms,runMs,flush){
+    const before=Math.floor(profile.totalMs/1000);
+    profile.totalMs+=ms;profile.playMs+=runMs;
+    if(screen==="locker"&&before!==Math.floor(profile.totalMs/1000))for(const render of timeViews)render();
+    if(flush)sync();
+  }
   function beginRun(){profile.runs++;sync()}
   function earn(n){profile.cells+=n;sync()}
   function record(i,m,gain=0){
@@ -728,19 +740,22 @@ const Locker = (() => {
     for(const q of timeQuests){
       const card=document.createElement("article");card.className="item";
       const title=document.createElement("h3");title.textContent=q.name;
-      const goal=q.minutes*60000,ready=profile.playMs>=goal,claimed=profile.timeClaims.includes(q.id);
+      const goal=q.minutes*60000;
       const target=q.minutes<60?q.minutes+" min":q.minutes/60+" h";
-      const mins=Math.floor(Math.min(profile.playMs,goal)/60000);
-      const elapsed=mins>=60?Math.floor(mins/60)+" h "+mins%60+" min":mins+" min";
       const reward=q.tokens.toLocaleString("en-US")+" tokens";
-      const desc=document.createElement("p");desc.textContent="Play "+target+" across your runs for "+reward+".";
-      const bar=document.createElement("progress");bar.max=goal;bar.value=Math.min(profile.playMs,goal);
+      const desc=document.createElement("p");desc.textContent="Log "+target+" of total game time for "+reward+".";
+      const bar=document.createElement("progress");bar.max=goal;
       bar.setAttribute("aria-label",q.name+" playtime");bar.style.width="100%";
-      const count=document.createElement("p");count.textContent=elapsed+" / "+target;
-      const button=document.createElement("button");button.className="gear-action";button.disabled=claimed||!ready;
-      button.textContent=claimed?"Claimed":ready?"Claim "+reward:"In progress";
+      const count=document.createElement("p");
+      const button=document.createElement("button");button.className="gear-action";
+      const render=()=>{
+        const value=Math.min(profile.totalMs,goal),ready=value===goal,claimed=profile.timeClaims.includes(q.id);
+        bar.value=value;count.textContent=timeText(value)+" / "+target;
+        button.disabled=claimed||!ready;button.textContent=claimed?"Claimed":ready?"Claim "+reward:"In progress";
+      };
+      timeViews.push(render);render();
       button.onclick=()=>{
-        if(profile.playMs<goal||profile.timeClaims.includes(q.id))return;
+        if(profile.totalMs<goal||profile.timeClaims.includes(q.id))return;
         profile.timeClaims.push(q.id);profile.cells+=q.tokens;sync();drawStore();feedback.textContent=q.name+" claimed. Added "+reward+".";
       };
       card.append(title,desc,bar,count,button);grid.append(card);
@@ -754,6 +769,13 @@ const Locker = (() => {
     $(shopping?"shopShelf":"lockerShelf").append(grid);
     grid.replaceChildren();grid.hidden=save||codes;$("savePanel").hidden=!save;$("codePanel").hidden=!codes;
     document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
+    timeViews=[];
+    const showTime=save||(!shopping&&tab==="quests");
+    $("timeSummary").hidden=!showTime;
+    if(showTime){
+      const render=()=>{$("totalTime").textContent=timeText(profile.totalMs);$("runTime").textContent=timeText(profile.playMs)};
+      timeViews.push(render);render();
+    }
     if(save){
       $("scoreList").replaceChildren(...profile.best.map((height,i)=>{
         const row=document.createElement("li"),name=document.createElement("span"),score=document.createElement("b");
@@ -1418,18 +1440,17 @@ const Effects = (() => {
     gauge.textContent=(gold?"ROCKET FUEL "+percent+"%":boosts?"PACK ×"+boosts:"BOOST "+cells)+(chute?" · CHUTE":"")+gust;
     $("fuel").setAttribute("aria-label",(gold?"Rocket fuel "+percent+" percent":boosts?boosts+" jetpack shots":charges+" air boosts")+(chute?", parachute ready":"")+(gust?" · wind "+(wind()>=0?"right":"left"):""));
   }
-  let playClock=null,pendingPlayMs=0;
-  function updatePlayClock(playing){
+  let clockOpen=false,playClock=null,wasRunning=false,unsavedTime=0;
+  function updatePlayClock(playing,stop=false){
     const now=Math.floor(performance.now());
-    if(playClock!==null){
-      const delta=now-playClock;
-      // Long gaps between frames can come from a suspended browser or sleeping device.
-      if(delta>=0&&delta<=2000)pendingPlayMs+=delta;
-    }
-    playClock=playing&&!document.hidden?now:null;
-    if(pendingPlayMs>=10000||(playClock===null&&pendingPlayMs>0)){
-      Locker.addPlayTime(pendingPlayMs);pendingPlayMs=0;
-    }
+    const active=clockOpen&&!stop&&!document.hidden&&document.hasFocus();
+    const delta=playClock===null?0:Math.max(0,now-playClock);
+    const ms=delta<=2000?delta:0;
+    unsavedTime+=ms;
+    const flush=unsavedTime>0&&(!active||unsavedTime>=10000||wasRunning&&!playing);
+    if(ms||flush)Locker.addPlayTime(ms,wasRunning?ms:0,flush);
+    if(flush)unsavedTime=0;
+    playClock=active?now:null;wasRunning=active&&playing;
   }
   function ui(){
     const play=mode==="play",idle=mode==="idle";
@@ -1814,7 +1835,8 @@ const Effects = (() => {
   }
   function frame(t){
     const elapsed=last===null?0:Math.min((t-last)/1000,.065);last=t;
-    if(mode==="play"){updatePlayClock(true);bank+=elapsed;while(bank>=1/120&&mode==="play"){step(1/120);bank-=1/120}}
+    updatePlayClock(mode==="play");
+    if(mode==="play"){bank+=elapsed;while(bank>=1/120&&mode==="play"){step(1/120);bank-=1/120}}
     if(mode==="play"||mode==="idle")clock+=elapsed;
     if(mode==="play"&&meters(peak)>=creditedPeak+10)record();
     if(!$("modePanel").hidden)draw(clock);requestAnimationFrame(frame);
@@ -1848,9 +1870,9 @@ const Effects = (() => {
     }
   });
   window.addEventListener("keyup",e=>{keyState.delete(move[e.code]);boostInputs.delete(e.code)});
-  window.addEventListener("blur",()=>{if(mode==="play")pause()});
-  window.addEventListener("pagehide",()=>{if(mode==="play")pause()});
-  document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode==="play")pause()});
+  window.addEventListener("blur",()=>{if(mode==="play")pause();updatePlayClock(false,true)});
+  window.addEventListener("pagehide",()=>{if(mode==="play")pause();updatePlayClock(false,true)});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode==="play")pause();updatePlayClock(mode==="play")});
   document.querySelectorAll("[data-move]").forEach(b=>{
     b.onpointerdown=e=>{if(mode!=="play")return;e.preventDefault();b.setPointerCapture(e.pointerId);if(b.dataset.move==="jet")pressBoost(e.pointerId);else fingers.set(e.pointerId,b.dataset.move)};
     for(const ev of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(ev,e=>{fingers.delete(e.pointerId);boostInputs.delete(e.pointerId)});
@@ -1869,6 +1891,7 @@ const Effects = (() => {
   $("crewButton").onclick=()=>briefing.showModal();
   let mounted=false;
   function openArcade(){
+    clockOpen=true;
     $("playerMenu").textContent=Accounts.id||"Guest";
     $("switchPilot").textContent=Accounts.id?"Switch player / sign out":"Sign in";
     document.querySelector("main").inert=false;
@@ -1916,8 +1939,9 @@ const Effects = (() => {
   };
   $("switchPilot").onclick=async()=>{
     $("switchPilot").disabled=true;
+    clockOpen=false;updatePlayClock(false,true);
     try{await Accounts.leave();Locker.use(Locker.guest());Locker.navigate("mode");showAccount()}
-    catch(err){$("lockerNote").textContent=err.message||"Could not sign out. Please try again."}
+    catch(err){clockOpen=true;$("lockerNote").textContent=err.message||"Could not sign out. Please try again."}
     finally{$("switchPilot").disabled=false}
   };
   async function enterLobby(){
