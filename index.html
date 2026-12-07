@@ -150,7 +150,8 @@ const ART = (() => {
     {"id":"bullion","name":"Bullion","desc":"A clockwork beetle with gold wing cases.","quest":{"stat":"goldFinds","target":5,"unit":"gold jetpacks","task":"Find the gold Auric Drive in 5 rare crates."},"colors":["#302837","#735152","#c69847","#fff0a4","#488f96","#98dfd0"],"shape":["    3     3","    13   31","     13331","    1343431","   123333321","  13443134431","  13343134331","  12333133321","  12233133221","   123313321","    1221221","   1561 1651","   111   111"]},
     {"id":"pennant","name":"Pennant","desc":"A mountain goat with curled horns and a summit flag.","quest":{"stat":"summits","target":8,"unit":"summits","task":"Reach a course summit 8 times."},"colors":["#33313a","#826852","#d2b792","#fff3d1","#bd494d","#ed8c69"],"shape":["  3223    3223"," 321 1    1 123","  231344443132","    13433431","    13411431","     144441   5","      3443    155","    1556651   1555","   133555331  1","    1333331   1","    1331331","    1221221","    111 111"]},
     {"id":"beacon","name":"Beacon","desc":"A walking lighthouse with a brass lens and a striped coat.","quest":{"stat":"checkpoints","target":60,"unit":"checkpoints","task":"Activate 60 checkpoints."},"colors":["#263544","#3f5863","#d35e52","#ffe8a5","#899f9d","#c8d9cb"],"shape":["       4","      131","    1333331","   111111111","    1244421","    1444441","    1244421","   111111111","    1666661","    1333331","   166666661","   133333331","   155555551","    121 121","   1221 1221"]},
-    {"id":"orrery","name":"Orrery","desc":"A walking brass planetarium. Three moons orbit a violet eclipse inside its glass helmet.","cost":7000000,"bundle":"totality","colors":["#262438","#584a78","#a88ae3","#ffe0a2","#c1894d","#83e9df"],"shape":["       4","     15551","    1533351","   153666351","  15322112351","  15321112351","  15332122351","   153333351","    1555551","   155444551","  15223332251"," 1522354532251"," 1652326232561"," 1512233322151","  1 1555551 1","   1221 1221","   1351 1531","  15551 15551"]}
+    {"id":"orrery","name":"Orrery","desc":"A walking brass planetarium. Three moons orbit a violet eclipse inside its glass helmet.","cost":7000000,"bundle":"totality","colors":["#262438","#584a78","#a88ae3","#ffe0a2","#c1894d","#83e9df"],"shape":["       4","     15551","    1533351","   153666351","  15322112351","  15321112351","  15332122351","   153333351","    1555551","   155444551","  15223332251"," 1522354532251"," 1652326232561"," 1512233322151","  1 1555551 1","   1221 1221","   1351 1531","  15551 15551"]},
+    {"id":"goldknight","name":"Golden Knight","desc":"Polished gold plate, a crimson plume, and a sunburst on a kite shield.","quest":{"stat":"totalMs","target":900000000,"task":"Log 250 hours of total game time."},"colors":["#302737","#936033","#edb749","#fff0a5","#943543","#e86a57"],"shape":["       155651","      156651","      1551","     123321","    12344331","   1234443331","   1221111311","    13323331","    12323231","  11223333211"," 1551234431231","152331233124431","152443233123431","152343122122231"," 1223213331331","  123122221111","   11 13  131","     123  321","    1331  1331","    1111  1111"]}
   ];
   const jets=[
     {id:"pulse",name:"Pulse",desc:"One strong shot per landing.",cost:0,power:465,charges:1,body:"#879b95",fire:"#ff9560",type:0},
@@ -329,7 +330,7 @@ const Cargo = (() => {
     {id:"drone",name:"Pip drone",slot:"companion",desc:"A hovering camera buddy. Flies alongside any wearable."},
     {id:"kite",name:"Pocket ray",slot:"companion",desc:"A tiny sky ray on a ribbon. Pair it with any wearable."}
   ];
-  const palettes={rivets:["#f29162","#ffe6ae"],lumen:["#cb7adb","#ffe6a8"],shuttle:["#999ed0","#f5d582"],thistle:["#add183","#fff4cf"],pogo:["#94c970","#feefa0"],bullion:["#c69847","#fff0a4"],pennant:["#d2b792","#fff3d1"],beacon:["#d35e52","#ffe8a5"],orrery:["#a88ae3","#ffe0a2"],turnstile:["#586677","#ffc969"],cirrus:["#829fc0","#7ae2d8"],brine:["#56883c","#d6ea80"],tinsel:["#61a376","#ffc752"],clove:["#d84e51","#fff0ca"],drift:["#5985ac","#dcfaff"],rime:["#89b6dd","#ffc583"],ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
+  const palettes={goldknight:["#edb749","#fff0a5"],rivets:["#f29162","#ffe6ae"],lumen:["#cb7adb","#ffe6a8"],shuttle:["#999ed0","#f5d582"],thistle:["#add183","#fff4cf"],pogo:["#94c970","#feefa0"],bullion:["#c69847","#fff0a4"],pennant:["#d2b792","#fff3d1"],beacon:["#d35e52","#ffe8a5"],orrery:["#a88ae3","#ffe0a2"],turnstile:["#586677","#ffc969"],cirrus:["#829fc0","#7ae2d8"],brine:["#56883c","#d6ea80"],tinsel:["#61a376","#ffc752"],clove:["#d84e51","#fff0ca"],drift:["#5985ac","#dcfaff"],rime:["#89b6dd","#ffc583"],ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
   const patterns={
     moonlet:[".......555..","....11114...","...133344...","..13322341..","523322244455",".4444443221.","..12233321..","...122221...","....1111...."],
     backpack:["....11111....","...1222221...","..133333331..",".13344444331.",".12331113321.","1223333333221","1231111111321","1232555521321",".13212221231.",".12222222221.","..111111111.."],
@@ -575,7 +576,7 @@ const Locker = (() => {
     {id:"longplay",name:"Long Play",minutes:600,tokens:100000},
     {id:"century",name:"Century Pilot",minutes:6000,tokens:2000000}
   ];
-  const eventGoals=Object.fromEntries(ART.pilots.filter(p=>p.quest&&!["runs","altitude"].includes(p.quest.stat)).map(p=>[p.quest.stat,p.quest.target]));
+  const eventGoals=Object.fromEntries(ART.pilots.filter(p=>p.quest&&!["runs","altitude","totalMs"].includes(p.quest.stat)).map(p=>[p.quest.stat,p.quest.target]));
   const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",redeemed:[]});
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
@@ -814,12 +815,18 @@ const Locker = (() => {
       const button=document.createElement("button");button.className="gear-action";
       if(quests){
         const {stat,target,unit,task}=item.quest;
-        const current=Math.min(profile[stat],target),ready=current===target;
-        const meter=document.createElement("progress");meter.max=target;meter.value=current;
+        const meter=document.createElement("progress");meter.max=target;
         meter.setAttribute("aria-label",item.name+" quest progress");meter.style.width="100%";
-        const count=document.createElement("p");count.textContent=current.toLocaleString("en-US")+" / "+target.toLocaleString("en-US")+" "+unit;
+        const count=document.createElement("p");
         desc.textContent=task+" "+item.desc;
-        button.textContent=owned?"Claimed":ready?"Claim "+item.name:"In progress";button.disabled=owned||!ready;
+        const renderProgress=()=>{
+          const current=Math.min(profile[stat],target),ready=current===target;
+          meter.value=current;
+          count.textContent=stat==="totalMs"?timeText(current)+" / "+target/3600000+" h":current.toLocaleString("en-US")+" / "+target.toLocaleString("en-US")+" "+unit;
+          button.textContent=owned?"Claimed":ready?"Claim "+item.name:"In progress";button.disabled=owned||!ready;
+        };
+        if(stat==="totalMs")timeViews.push(renderProgress);
+        renderProgress();
         button.onclick=()=>{
           if(profile[stat]<target||profile.pilots.includes(item.id))return;
           profile.pilots.push(item.id);sync();drawStore();feedback.textContent=item.name+" claimed. Equip this skin in Pilots.";
