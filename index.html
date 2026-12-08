@@ -634,7 +634,7 @@ const Locker = (() => {
     {id:"century",name:"Century Pilot",minutes:6000,tokens:2000000}
   ];
   const eventGoals=Object.fromEntries(ART.pilots.filter(p=>p.quest&&!["runs","altitude","totalMs"].includes(p.quest.stat)).map(p=>[p.quest.stat,p.quest.target]));
-  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest&&!x.holidayGift).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",goldPilotStyle:"karat",goldCoverStyle:"karat",redeemed:[],december2026:[],smallGiftDays:[]});
+  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest&&!x.holidayGift).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",goldPilotStyle:"karat",goldCoverStyle:"karat",redeemed:[],december2026:[],smallGiftDays:[],risingGiftDays:[]});
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
@@ -661,6 +661,7 @@ const Locker = (() => {
     p.timeClaims=timeQuests.filter(q=>Array.isArray(raw.timeClaims)&&raw.timeClaims.includes(q.id)&&p.totalMs>=q.minutes*60000).map(q=>q.id);
     p.december2026=Array.isArray(raw.december2026)?[...new Set(raw.december2026.filter(day=>Number.isInteger(day)&&day>=1&&day<=31))]:[];
     p.smallGiftDays=p.december2026.filter(day=>Array.isArray(raw.smallGiftDays)&&raw.smallGiftDays.includes(day));
+    p.risingGiftDays=p.december2026.filter(day=>day>=8&&Array.isArray(raw.risingGiftDays)&&raw.risingGiftDays.includes(day));
     p.redeemed=Object.keys(promos).filter(code=>Array.isArray(raw.redeemed)&&raw.redeemed.includes(code));
     // Older profiles kept Endless immediately after the eight original courses.
     const oldRoutes=Array.isArray(raw.best)&&raw.best.length===9;
@@ -685,11 +686,22 @@ const Locker = (() => {
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
   function sync(){if(Accounts.id)Accounts.save(profile);else try{localStorage.setItem(key,JSON.stringify(profile))}catch{storeOK=false}
     $("wallet").textContent=profile.cells;$("lockerBalance").textContent=profile.cells;}
-  function depositGift(p,day,small=true){
+  // One amount per UTC date, starting December 8 and ending December 31.
+  const risingGifts=[
+    200, 300, 450, 650, 900, 1200, 1600, 2200,
+    3000, 4100, 5600, 7500, 10000, 13500, 18000, 24000,
+    32000, 50000, 65000, 85000, 115000, 160000, 250000, 500000
+  ];
+  function depositGift(p,day,schedule=day>=8?"rising":"small"){
     if(p.december2026.includes(day))return;
-    // Existing backups can contain gifts paid before the December reward adjustment.
-    const tokens=small?(day===31?1000:25*day):(day===31?250000:250*day*day+750);
-    if(small)p.smallGiftDays.push(day);
+    let tokens;
+    if(schedule==="rising"){
+      tokens=risingGifts[day-8];p.risingGiftDays.push(day);
+    }else if(schedule==="small"){
+      tokens=day===31?1000:25*day;p.smallGiftDays.push(day);
+    }else{
+      tokens=day===31?250000:250*day*day+750;
+    }
     p.december2026.push(day);p.cells+=tokens;
     if(day===12&&!p.accessories.includes("parcelcap"))p.accessories.push("parcelcap");
     if(day===25&&!p.pilots.includes("noelpost"))p.pilots.push("noelpost");
@@ -740,6 +752,12 @@ const Locker = (() => {
     };
     dialog.showModal();button.focus();
   }
+  function copyGifts(target,source){
+    for(const day of source.december2026){
+      const schedule=source.risingGiftDays.includes(day)?"rising":source.smallGiftDays.includes(day)?"small":"original";
+      depositGift(target,day,schedule);
+    }
+  }
   function mergeRecords(local,imported){
     const p=valid(local),other=valid(imported);
     p.best=p.best.map((n,i)=>Math.max(n,other.best[i]));
@@ -749,7 +767,7 @@ const Locker = (() => {
     for(const q of timeQuests){
       if(other.timeClaims.includes(q.id)&&!p.timeClaims.includes(q.id)){p.timeClaims.push(q.id);p.cells+=q.tokens}
     }
-    for(const day of other.december2026)depositGift(p,day,other.smallGiftDays.includes(day));
+    copyGifts(p,other);
     p.runs=Math.max(p.runs,other.runs);p.altitude=Math.max(p.altitude,other.altitude);
     for(const pilot of ART.pilots){
       if(pilot.quest&&other.pilots.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
@@ -1111,7 +1129,7 @@ const Locker = (() => {
       }catch{$("announce").textContent="This save link could not be read."}
       history.replaceState(null,"",location.pathname+location.search);
     }
-    $("loadSave").onclick=()=>{if(pending){for(const day of profile.december2026)depositGift(pending,day,profile.smallGiftDays.includes(day));profile=pending;sync();onRestore()}pending=null;$("restore").close()};
+    $("loadSave").onclick=()=>{if(pending){copyGifts(pending,profile);profile=pending;sync();onRestore()}pending=null;$("restore").close()};
     $("restore").addEventListener("close",()=>creatorGift());
     $("keepSave").onclick=()=>{pending=null;$("restore").close()};
   }
