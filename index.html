@@ -111,6 +111,11 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 .style-options button{background:#191d1f;border:1px solid #50514b;color:#e8e3d7;border-radius:4px;padding:4px 2px;font:600 11px/1.3 var(--mono)}
 .style-options button[aria-pressed=true]{border-color:#e6bf68;color:#ffde91}
 .collection .item .style-options canvas{display:block;width:100%;height:42px;object-fit:contain;background:none;border:0;margin:0}
+.brand{position:relative}.brand #hatButton{display:none}
+[data-holiday] .brand #hatButton{display:block;position:absolute;left:5px;top:50%;transform:translateY(-100%);width:33px;height:30px;border-radius:6px}
+#hatDialog{width:min(340px,90vw);padding:24px;text-align:center;background:#212923;border:1px solid #6e8167;color:#fff2dc;border-radius:10px}
+#hatDialog h2{font-size:28px;letter-spacing:-.04em;margin:0}#hatDialog p{min-height:1.4em}#hatDialog .primary{margin:auto}
+#launchLine{position:absolute;top:66px;right:14px;z-index:2;color:#e0f8ec;background:#173b38;border:1px solid #71ac9b;border-radius:6px;min-height:38px;padding:6px 12px;font:600 12px var(--mono)}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -121,14 +126,14 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <symbol id="close-icon" viewBox="0 0 256 256"><path d="m56 56 144 144m0-144L56 200" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round"/></symbol>
 </defs></svg>
 <main inert>
-<header><a class="logo" href="./" aria-label="Sidequest home"><span class="logomark" aria-hidden="true"><i></i><i></i><i><span class="logo-hat"></span></i></span>SIDEQUEST<span class="word-dot">.</span></a><div class="head-controls"><span class="wallet" aria-label="Token balance"><i class="cell" aria-hidden="true"></i><b id="wallet">0</b><span>tokens</span></span><button id="playerMenu" class="secondary" aria-label="Player scores and account">Player</button></div></header>
+<header><div class="brand"><a class="logo" href="./" aria-label="Sidequest home"><span class="logomark" aria-hidden="true"><i></i><i></i><i><span class="logo-hat"></span></i></span>SIDEQUEST<span class="word-dot">.</span></a><button type="button" id="hatButton" aria-label="Santa hat" aria-haspopup="dialog"></button></div><div class="head-controls"><span class="wallet" aria-label="Token balance"><i class="cell" aria-hidden="true"></i><b id="wallet">0</b><span>tokens</span></span><button id="playerMenu" class="secondary" aria-label="Player scores and account">Player</button></div></header>
 <nav class="lobby-nav" role="tablist" aria-label="Arcade lobby"><button id="modeTab" role="tab" aria-controls="modePanel" aria-selected="true">Mode</button><button id="openLocker" role="tab" aria-controls="locker" aria-selected="false" tabindex="-1">Locker</button><button id="shopTab" role="tab" aria-controls="shop" aria-selected="false" tabindex="-1">Shop</button></nav>
 <section class="deck" id="modePanel" role="tabpanel" aria-labelledby="modeTab"><div class="strip"><div class="game-id"><i></i> UPDRAFT <b>/</b> ARCADE</div><span class="grille" aria-hidden="true"></span><span class="status"><i></i><span id="stateLabel">STANDBY</span></span></div>
 <div id="stage" tabindex="-1"><canvas id="world" aria-label="Steer with arrow keys and boost with Space. Press E near any part of a zipline to grab it. Boost to release."></canvas>
 <div class="lobby" id="lobby"><span class="routeid" id="routeId">01 / 10 • ROOFTOPS</span><h1 id="routeTitle">Night Relay</h1><button class="primary" id="play"><svg><use href="#play-icon"/></svg>Play</button><button class="crew-link" id="crewButton">Meet the crew</button></div>
 <div id="pilotPlate" class="pilot-plate"><small>Equipped pilot</small><strong id="lobbyPilot"></strong><button id="previewToggle" type="button" aria-label="Pause course preview">Pause preview</button></div>
 <div class="hud" id="hud" hidden><span><small>ALT</small> <b id="alt">0</b> m</span><span id="pilotHandle"></span><span id="fuel">BOOST ●</span><span><span class="sr">Tokens earned </span>+<b id="earned">0</b> <i class="cell"></i></span><button class="square" id="pause" aria-label="Pause game"><svg><use href="#pause-icon"/></svg></button></div>
-<div id="message" hidden></div>
+<button type="button" id="launchLine" hidden aria-keyshortcuts="Q">Launch zipline (Q)</button><div id="message" hidden></div>
 <div class="cover" id="cover" hidden><div class="panel"><span class="routeid" id="summaryTag"></span><h2 id="summaryTitle"></h2><p id="summaryText"></p><div class="actions"><button id="again" class="primary"></button><button id="menu" class="secondary">Back to menu</button></div></div></div><div id="touch" class="touch" hidden><button data-move="left" aria-label="Steer left">←</button><button data-move="right" aria-label="Steer right">→</button><button data-move="grab" aria-label="Grab nearby zipline">Grab</button><button data-move="jet"><svg><use href="#bolt-icon"/></svg>Boost</button></div></div>
 <div class="routes"><div class="route-stats"><span id="difficulty"></span><span class="separator">/</span><span>BEST <strong id="best">0 m</strong></span></div><div class="routelist" id="routes" aria-label="Select course" role="group"></div></div></section>
 
@@ -149,13 +154,19 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <label id="carryLabel" hidden><input type="checkbox" id="carrySave"> Start with this browser’s guest scores and locker</label>
 <p id="accountError" role="status"></p><div class="actions"><button id="authSubmit" class="primary">Sign in</button><button type="button" id="authMode" class="secondary">Create account</button></div>
 <button type="button" id="discardTransfer" class="crew-link" hidden>Use another account</button></form></dialog>
+<dialog id="hatDialog" aria-labelledby="hatTitle"><h2 id="hatTitle">Claim super secret reward</h2><p id="hatText" role="status"></p><button type="button" class="primary" id="hatAction">Claim reward</button></dialog>
 <dialog id="creatorGift" aria-labelledby="giftTitle" aria-describedby="giftReward">
 <small id="giftDate"></small><h2 id="giftTitle">Gift from the creator</h2><small class="gift-signature">(ROCH ANDERSON)</small>
 <div id="giftScene" aria-hidden="true"><div id="giftParcel"><i id="giftLid"></i></div><canvas id="giftArt" width="68" height="56" hidden></canvas></div>
 <p id="giftReward" role="status"></p><button type="button" class="primary" id="giftAction">Claim gift</button></dialog>
 <dialog id="restore"><h2>Load this locker?</h2><p id="restoreInfo"></p><p>Loading this locker replaces the progress in your signed-in account.</p><div class="actions"><button class="primary" id="loadSave">Load save</button><button class="secondary" id="keepSave">Keep current</button></div></dialog>
 <p id="saveWarning" hidden role="alert"></p><div class="sr" role="status" id="announce"></div><script>"use strict";
-if(new Date().getMonth()===11)document.documentElement.dataset.holiday="christmas";
+function updateHolidayHat(){
+  const now=new Date(),root=document.documentElement;
+  if(now.getUTCMonth()===11)root.dataset.holiday="christmas";else delete root.dataset.holiday;
+}
+updateHolidayHat();
+document.addEventListener("visibilitychange",updateHolidayHat);
 const ART = (() => {
   const pilots=[
     {id:"fern",name:"Fern",desc:"Scarf, satchel, fox ears.",cost:0,colors:["#322935","#c65b38","#ff965a","#ffe6b5","#57665c","#94aa92"],shape:["  11       11   ","  121     121   ","  13311111331   ","  12333333321   ","  13333333331   ","  13311331131   ","   144334441    ","    4441444     ","     44444      ","  55122222221   ","  16133332221   ","  15533333211  4","  15532223321 44","   1122222114432","    12222211332 ","   15511155121  ","   1661 1661    ","  11111 11111   "]},
@@ -648,7 +659,7 @@ const Locker = (() => {
     {id:"century",name:"Century Pilot",minutes:6000,tokens:2000000}
   ];
   const eventGoals=Object.fromEntries(ART.pilots.filter(p=>p.quest&&!["runs","altitude","totalMs"].includes(p.quest.stat)).map(p=>[p.quest.stat,p.quest.target]));
-  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest&&!x.holidayGift).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",goldPilotStyle:"karat",goldCoverStyle:"karat",redeemed:[],december2026:[],smallGiftDays:[],risingGiftDays:[]});
+  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest&&!x.holidayGift).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",goldPilotStyle:"karat",goldCoverStyle:"karat",redeemed:[],december2026:[],smallGiftDays:[],risingGiftDays:[],hatClaims:[],hatSpent:[]});
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
@@ -676,6 +687,8 @@ const Locker = (() => {
     p.december2026=Array.isArray(raw.december2026)?[...new Set(raw.december2026.filter(day=>Number.isInteger(day)&&day>=1&&day<=31))]:[];
     p.smallGiftDays=p.december2026.filter(day=>Array.isArray(raw.smallGiftDays)&&raw.smallGiftDays.includes(day));
     p.risingGiftDays=p.december2026.filter(day=>day>=8&&Array.isArray(raw.risingGiftDays)&&raw.risingGiftDays.includes(day));
+    p.hatClaims=Array.isArray(raw.hatClaims)?[...new Set(raw.hatClaims.filter(d=>typeof d==="string"&&/^\d{4}-12-(0[1-9]|[12]\d|3[01])$/.test(d)))]:[];
+    p.hatSpent=p.hatClaims.filter(d=>Array.isArray(raw.hatSpent)&&raw.hatSpent.includes(d));
     p.redeemed=Object.keys(promos).filter(code=>Array.isArray(raw.redeemed)&&raw.redeemed.includes(code));
     // Older profiles kept Endless immediately after the eight original courses.
     const oldRoutes=Array.isArray(raw.best)&&raw.best.length===9;
@@ -769,7 +782,40 @@ const Locker = (() => {
     };
     dialog.showModal();button.focus();
   }
+  const hatPerks=["purple","luck","triple"];
+  const perkText={purple:"Every token pickup in your next match is purple and worth 5 tokens.",luck:"In your next match, half of ordinary loot crates upgrade to rare crates.",triple:"Every token you earn in your next match pays triple."};
+  function hatPerk(stamp){return hatPerks[(Number(stamp.slice(-2))+1)%3]}
+  function showHat(){
+    const now=new Date();updateHolidayHat();
+    const dialog=$("hatDialog"),action=$("hatAction"),message=$("hatText");
+    if(now.getUTCMonth()!==11){if(dialog.open)dialog.close();return}
+    const stamp=now.toISOString().slice(0,10);
+    const claimed=profile.hatClaims.includes(stamp);
+    $("hatTitle").textContent=claimed?"Super secret reward":"Claim super secret reward";
+    message.textContent=claimed?(profile.hatSpent.includes(stamp)?"You used today’s reward. Check the hat again tomorrow.":perkText[hatPerk(stamp)]):"You found today’s hidden gift.";
+    action.textContent=claimed?"Done":"Claim reward";
+    action.onclick=()=>{
+      if(claimed){dialog.close();return}
+      if(new Date().toISOString().slice(0,10)===stamp&&!profile.hatClaims.includes(stamp)){
+        profile.hatClaims.push(stamp);sync();
+      }
+      showHat();
+    };
+    if(!dialog.open)dialog.showModal();
+  }
+  function takeHatPerks(){
+    const active=new Set();
+    for(const stamp of profile.hatClaims){
+      const perk=hatPerk(stamp);
+      if(profile.hatSpent.includes(stamp)||active.has(perk))continue;
+      profile.hatSpent.push(stamp);active.add(perk);
+    }
+    if(active.size)sync();
+    return active;
+  }
   function copyGifts(target,source){
+    target.hatClaims=[...new Set([...target.hatClaims,...source.hatClaims])];
+    target.hatSpent=[...new Set([...target.hatSpent,...source.hatSpent])];
     for(const day of source.december2026){
       const schedule=source.risingGiftDays.includes(day)?"rising":source.smallGiftDays.includes(day)?"small":"original";
       depositGift(target,day,schedule);
@@ -1105,6 +1151,7 @@ const Locker = (() => {
     }
   }
   function mount(onRestore){
+    $("hatButton").onclick=showHat;
     $("redeemForm").onsubmit=e=>{
       e.preventDefault();const code=$("codeInput").value.trim().toUpperCase();
       let message;
@@ -1160,7 +1207,7 @@ const Locker = (() => {
     try{const old=localStorage.getItem(key);if(old)return valid(JSON.parse(old))}catch{}return base();
   }
   function use(data){profile=valid(data);tab="pilots";pending=null;$("codeInput").value="";$("saveURL").value="";$("saveURL").hidden=true}
-  return {mount,navigate,creatorGift,addPlayTime,beginRun,advance,mergeRecords,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
+  return {mount,navigate,creatorGift,takeHatPerks,addPlayTime,beginRun,advance,mergeRecords,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
 })();
 </script><script>"use strict";
 const Radio=(()=>{
@@ -1531,17 +1578,16 @@ const Effects = (() => {
   let cameraX=0,ride=null,grabAfter=0,footing=null,strideTime=0;
   let detours=[],surfaces=[],flags=[],cables=[],endlessSteps=[],endlessIndex=0;
   let boxes=[],chute=false,rescue=null,boosts=0,packItem=null,usedRibbons=new Set();
-  let bootJumps=0,pickleReady=false;
-  const springBoots={id:"springboots"},emergencyPickle={id:"emergencypickle"};
-  function paintBoots(cx,cy,scale,dir){
+  let lineShots=0,pickleReady=false,matchPerks=new Set();
+  const zipLauncher={id:"ziplauncher"},emergencyPickle={id:"emergencypickle"};
+  function paintLauncher(cx,cy,scale,dir){
     c.save();c.translate(cx,cy);c.scale(dir*scale,scale);
-    for(const dx of [-5,2]){
-      ART.rect(c,dx,-3,4,2,"#dd8b43");ART.rect(c,dx+1,-1,2,1,"#d7f5ee");
-      ART.rect(c,dx,0,2,1,"#83bfb8");ART.rect(c,dx+1,1,2,1,"#d7f5ee");
-      ART.rect(c,dx,2,5,1,"#495c6e");
-    }
-    c.restore();
+    ART.rect(c,3,-10,8,4,"#486b68");ART.rect(c,4,-11,4,5,"#a7ddd1");
+    ART.rect(c,5,-10,2,3,"#365659");ART.rect(c,9,-12,4,2,"#e3c47d");
+    ART.rect(c,11,-13,2,1,"#f1dfb5");c.restore();
   }
+  const tokenValue=cell=>matchPerks.has("purple")?5:cell.value;
+  const rareBox=box=>box.rare||(matchPerks.has("luck")&&variation(box.pad.i,73)<.5);
   function paintPickle(cx,cy,scale){
     c.save();c.translate(cx,cy);c.scale(scale,scale);
     ART.rect(c,-3,-4,5,8,"#426539");ART.rect(c,-2,-5,3,10,"#6b943e");
@@ -1562,7 +1608,7 @@ const Effects = (() => {
     Cargo.accessory(c,Locker.data.companion,p,cx,cy,scale,direction,time);
     Cargo.accessory(c,Locker.data.wear,p,cx,cy,scale,direction,time);
     if(inRun&&packItem)Cargo.pack(c,packItem,cx-direction*7*scale,cy-5*scale,scale*.85,packItem===goldPack?mode==="play"&&wantsBurn()&&!ride&&!rescue:fx>0,time,Locker.data.packCover,Locker.data.goldCoverStyle);
-    if(inRun&&bootJumps)paintBoots(cx,cy,scale,direction);
+    if(inRun&&lineShots)paintLauncher(cx,cy,scale,direction);
     if(inRun&&(pickleReady||rescue?.pickle))paintPickle(cx+direction*7*scale,cy-6*scale,scale*.8);
     if(inRun&&ride){
       const grip=cy-15,sleeve=p.colors[1],glove=p.colors[3];
@@ -1576,7 +1622,7 @@ const Effects = (() => {
     const roll=variation(pad.i,19);
     if(roll<.125)return goldPack;
     if(roll<.145)return emergencyPickle;
-    if(roll<.345)return springBoots;
+    if(roll<.345)return zipLauncher;
     return ART.jets[1+Math.floor(variation(pad.i,6)*3)];
   }
   function openBox(box){
@@ -1587,11 +1633,11 @@ const Effects = (() => {
         width:i%3+3,color:i%2?"#637d90":"#425b70"});
     }
     z=box.pad.z+16;vz=390;charges=1;
-    if(box.rare){Effects.play("rare");
+    if(rareBox(box)){Effects.play("rare");
       const variant=crateDrop(box.pad);
-      if(variant===springBoots){bootJumps=3;say("Spring Boots · next 3 landings launch higher");hud();return}
+      if(variant===zipLauncher){lineShots=3;say("Portable Zipline Launcher · press Q or tap Launch");hud();return}
       if(variant===emergencyPickle){
-        if(pickleReady){earn(40);say("Spare pickle · +40 tokens")}
+        if(pickleReady){say("Spare pickle · +"+earn(40)+" tokens")}
         else{pickleReady=true;say("Greg’s Emergency Pickle · fall rescue ready")}
         hud();return;
       }
@@ -1605,7 +1651,7 @@ const Effects = (() => {
     if(variation(box.pad.i,7)<.38&&!chute){chute=true;say("Rescue chute packed");return}
     const found=Locker.discover();
     if(found)say(found.name+" · added to Locker");
-    else if(!chute){chute=true;say("Rescue chute packed")}else{earn(40);say("Crate · +40 tokens")}
+    else if(!chute){chute=true;say("Rescue chute packed")}else{say("Crate · +"+earn(40)+" tokens")}
   }
   function beginRescue(pickle=false){
     if(pickle){pickleReady=false;Effects.play("spring");spark(x,z,"#c4e26e",18)}
@@ -1726,13 +1772,15 @@ const Effects = (() => {
   function hud(){
     const cells=charges?"●".repeat(charges):"○",gust=map>=4?(wind()>=0?"  ›":"  ‹"):"";
     const gold=packItem===goldPack,percent=gold?fuelPercent():-1;
-    const key=[meters(peak),earnings,cells,gust,boosts,chute,percent,bootJumps,pickleReady].join("|");if(key===lastHud)return;lastHud=key;
+    const key=[meters(peak),earnings,cells,gust,boosts,chute,percent,lineShots,pickleReady,mode].join("|");if(key===lastHud)return;lastHud=key;
     $("alt").textContent=meters(peak);$("earned").textContent=earnings;
+    $("launchLine").hidden=mode!=="play"||lineShots===0;
+    $("launchLine").textContent="Launch zipline (Q) ×"+lineShots;
     const gauge=$("fuel");
     gauge.classList.toggle("gold-fuel",gold);
     if(gold)gauge.style.setProperty("--remaining",percent+"%");
-    gauge.textContent=(gold?"ROCKET FUEL "+percent+"%":boosts?"PACK ×"+boosts:"BOOST "+cells)+(chute?" · CHUTE":"")+(bootJumps?" · BOOTS ×"+bootJumps:"")+(pickleReady?" · PICKLE":"")+gust;
-    $("fuel").setAttribute("aria-label",(gold?"Rocket fuel "+percent+" percent":boosts?boosts+" jetpack shots":charges+" air boosts")+(chute?", parachute ready":"")+(bootJumps?", "+bootJumps+" spring jumps":"")+(pickleReady?", emergency pickle ready":"")+(gust?" · wind "+(wind()>=0?"right":"left"):""));
+    gauge.textContent=(gold?"ROCKET FUEL "+percent+"%":boosts?"PACK ×"+boosts:"BOOST "+cells)+(chute?" · CHUTE":"")+(pickleReady?" · PICKLE":"")+gust;
+    $("fuel").setAttribute("aria-label",(gold?"Rocket fuel "+percent+" percent":boosts?boosts+" jetpack shots":charges+" air boosts")+(chute?", parachute ready":"")+(pickleReady?", emergency pickle ready":"")+(gust?" · wind "+(wind()>=0?"right":"left"):""));
   }
   let clockOpen=false,playClock=null,wasRunning=false,unsavedTime=0;
   function updatePlayClock(playing,stop=false){
@@ -1752,6 +1800,7 @@ const Effects = (() => {
     $("hud").hidden=!play;$("touch").hidden=!play;$("lobby").hidden=!idle;$("cover").hidden=play||idle;
     $("stateLabel").textContent={idle:"STANDBY",play:"IN RUN",paused:"PAUSED",lost:"RUN OVER",won:"SUMMIT"}[mode];
     $("pilotPlate").hidden=!idle;$("shopTab").disabled=!idle;$("playerMenu").disabled=!idle;$("openLocker").disabled=!idle;document.querySelectorAll("#routes button").forEach(b=>b.disabled=!idle);
+    $("launchLine").hidden=!play||lineShots===0;
     if(!play){boostInputs.clear();tapBurn=0;fingers.clear();keyState.clear();$("message").hidden=true}
   }
   function select(i){
@@ -1767,7 +1816,7 @@ const Effects = (() => {
     Locker.record(map,height,Math.max(0,height-creditedPeak));
     creditedPeak=Math.max(creditedPeak,height);$("best").textContent=Locker.data.best[map]+" m";
   }
-  function earn(n){earnings+=n;Locker.earn(n)}
+  function earn(n){const amount=matchPerks.has("triple")?3*n:n;earnings+=amount;Locker.earn(amount);return amount}
   const stage=$("stage");
   const fullElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
   function expand(){
@@ -1787,13 +1836,15 @@ const Effects = (() => {
     previewMap=-1;
     expand();
     Effects.unlock();
-    bootJumps=0;pickleReady=false;chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
+    matchPerks=Locker.takeHatPerks();lineShots=0;pickleReady=false;chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
     if(!retry){cam=0;build();checkpoint=0;peak=0;creditedPeak=0;earnings=0;savedFlags.clear();runTime=0;Locker.beginRun()}
     for(const pad of surfaces){pad.hit=0;pad.broken=false}
     const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
     keyState.clear();fingers.clear();particles.length=0;bank=0;mode="play";ui();hud();$("stage").focus({preventScroll:true});Radio.gameStart();
     $("pilotHandle").textContent=Locker.data.nickname;
-    say(retry?(p.chapter||"Checkpoint")+" · restart":map===endless?"Endless · climb for distance":p.chapter+" · Summit "+meters(goal)+" m");
+    const perkNames={purple:"Purple tokens",luck:"Lucky crates",triple:"Triple tokens"};
+    if(matchPerks.size)say([...matchPerks].map(perk=>perkNames[perk]).join(" + ")+" active");
+    else say(retry?(p.chapter||"Checkpoint")+" · restart":map===endless?"Endless · climb for distance":p.chapter+" · Summit "+meters(goal)+" m");
   }
   function overlay(state,title,details,action){
     mode=state;ui();$("summaryTag").textContent=Locker.data.nickname+" / "+maps[map][0];$("summaryTitle").textContent=title;
@@ -1840,16 +1891,11 @@ const Effects = (() => {
     const spring=p.kind==="spring"||(map===7&&!p.branch&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0);vz=spring?545:390;
     if(spring){Locker.advance("springs");Effects.play("spring");fx=.48;chain=(p.i>lastSpring&&lastSpring>=0&&p.i-lastSpring<=6)?chain+1:1;lastSpring=p.i;say(chain>1?"Spring chain ×"+chain:"Spring boost")}
     if(map===endless&&p.kind==="save"){
-      if(!p.claimed){p.claimed=true;Locker.advance("checkpoints");earn(30);say("Relay "+(p.i/12)+" · +30 tokens")}
+      if(!p.claimed){p.claimed=true;Locker.advance("checkpoints");say("Relay "+(p.i/12)+" · +"+earn(30)+" tokens")}
     }else if(p.kind==="save"&&p.i>checkpoint){
-      checkpoint=p.i;if(!savedFlags.has(p.i)){savedFlags.add(p.i);Locker.advance("checkpoints");earn(30)}say((p.chapter||"Checkpoint")+" · +30 tokens");
+      checkpoint=p.i;if(!savedFlags.has(p.i)){savedFlags.add(p.i);Locker.advance("checkpoints");say((p.chapter||"Checkpoint")+" · +"+earn(30)+" tokens")}
     }
-    const boots=!spring&&p.kind!=="break"&&bootJumps>0;
-    if(boots){
-      bootJumps--;vz=565;footing=null;Effects.play("spring");spark(x,z,"#b5efe0",12);
-      say("Spring Boots · "+bootJumps+" jumps left");hud();
-    }
-    if(!spring&&!boots&&p.kind!=="break"&&(keyState.has("left")||keyState.has("right")||[...fingers.values()].some(v=>v==="left"||v==="right"))){
+    if(!spring&&p.kind!=="break"&&(keyState.has("left")||keyState.has("right")||[...fingers.values()].some(v=>v==="left"||v==="right"))){
       footing={pad:p,time:.15};vz=0;
     }
     spark(x,z,spring?"#ffad72":"#9eb0b3",spring?12:5);
@@ -1857,6 +1903,21 @@ const Effects = (() => {
   const handleX=p=>p.x-p.heading*21;
   const endX=p=>p.cableType==="V"?handleX(p):p.zipTo.x;
   const cableHeight=(p,u)=>p.z+42+(p.zipTo.z-p.z)*u;
+  function launchLine(){
+    if(mode!=="play"||!lineShots||ride||rescue)return;
+    let target=null,best=-Infinity;
+    for(const pad of surfaces){
+      const rise=pad.z-z,dx=pad.x-x;
+      if(pad.broken||pad.kind==="break"||pad.kind==="move"||rise<18||rise>190||Math.hypot(dx,rise)>245)continue;
+      const score=rise-.35*Math.abs(dx)+(dx*face>=0?35:0);
+      if(score>best){target=pad;best=score}
+    }
+    if(!target){say("No higher anchor in range");return}
+    const heading=Math.sign(target.x-x)||face;
+    const pad={x:x+heading*21,z:z-22,heading,zipTo:target,cableType:"D",portable:true};
+    ride={pad,u:0};lineShots--;footing=null;vx=0;vz=0;Effects.play("lift");
+    say("Zipline attached · Boost to jump off");hud();
+  }
   function catchCable(anywhere){
     let closest=14,candidate=null;
     for(const p of cables){
@@ -1872,7 +1933,7 @@ const Effects = (() => {
   }
   function slide(dt){
     const p=ride.pad,to=p.zipTo,startX=handleX(p),distance=Math.hypot(endX(p)-startX,to.z-p.z);
-    let speed=285;
+    let speed=p.portable?400:285;
     if(p.special&&map!==endless){
       const u=ride.u;
       switch(map){
@@ -1933,7 +1994,7 @@ const Effects = (() => {
     if(mode!=="play")return;
     for(const cell of cells){
       const cx=pos(cell.pad);if(!cell.got&&Math.abs(x-cx)<15&&Math.abs(z+9-cell.z)<18){
-        cell.got=true;if(cell.value===5)Locker.advance("violets");Effects.play("cell");charges=1;earn(cell.value);spark(cx,cell.z,cell.value===5?"#ce9df4":"#ffc487",9);say(cell.value===5?"+5 tokens":"+1 token")
+        const value=tokenValue(cell);cell.got=true;if(value===5)Locker.advance("violets");Effects.play("cell");charges=1;const amount=earn(value);spark(cx,cell.z,value===5?"#ce9df4":"#ffc487",9);say("+"+amount+(amount===1?" token":" tokens"))
       }
     }
     peak=Math.max(peak,z);followHeight(dt);
@@ -1980,9 +2041,9 @@ const Effects = (() => {
     }
     const cratesByPad=new Map(demoCrates.map(q=>[q.pad,q]));
     demoTokens=cells.filter(q=>demoLoose.includes(q.pad)&&!cratesByPad.has(q.pad)).map(q=>({...q,at:Infinity}));
-    let pack=null,shots=0,demoBoots=0,demoPickle=false;
+    let pack=null,shots=0,demoLines=0,demoPickle=false;
     function segment(ax,az,bx,bz,kind,dir,seconds,height=0){
-      demo.push({ax,az,bx,bz,kind,dir,seconds,height,pack,boots:demoBoots>0,pickle:demoPickle,start:duration});duration+=seconds;
+      demo.push({ax,az,bx,bz,kind,dir,seconds,height,pack,launcher:demoLines>0,pickle:demoPickle,start:duration});duration+=seconds;
     }
     for(let i=first;i<last;i++){
       const a=pads[i],b=pads[i+1],dir=Math.sign(b.x-a.x)||a.heading||1;
@@ -1994,17 +2055,18 @@ const Effects = (() => {
         continue;
       }
       const crate=cratesByPad.get(b),top=b.z+(crate?16:0);
-      const spring=a.kind==="spring"||demoBoots>0;
+      const spring=a.kind==="spring";
+      const portable=demoLines>0&&!pack&&b.z>a.z&&Math.hypot(b.x-a.x,b.z-a.z)<245;
       const seconds=pack ? .60 : spring ? .53 : .40;
       const height=pack ? 84 : spring ? 69 : 38;
-      segment(a.x,a.z,b.x,top,pack?"boost":"jump",dir,seconds,height);
+      segment(a.x,a.z,b.x,top,portable?"portable":pack?"boost":"jump",dir,seconds,portable?0:height);
       if(pack&&--shots===0)pack=null;
-      if(demoBoots&&a.kind!=="spring")demoBoots--;
+      if(portable)demoLines--;
       if(crate){
         crate.at=duration;
         if(crate.rare){
           const drop=crateDrop(b);
-          if(drop===springBoots)demoBoots=3;
+          if(drop===zipLauncher)demoLines=3;
           else if(drop===emergencyPickle)demoPickle=true;
           else{pack=drop;shots=pack===goldPack?6:pack.id==="twin"?5:3}
         }
@@ -2055,7 +2117,8 @@ const Effects = (() => {
     ART.sprite(c,pilot,cx,cy,scale,leg.dir,anim,pose);
     Cargo.accessory(c,Locker.data.companion,pilot,cx,cy,scale,leg.dir,anim);
     Cargo.accessory(c,Locker.data.wear,pilot,cx,cy,scale,leg.dir,anim);
-    if(leg.boots)paintBoots(cx,cy,scale,leg.dir);
+    if(leg.kind==="portable"){c.strokeStyle="#acd7c6";c.beginPath();c.moveTo(left+leg.ax,floor-leg.az-18);c.lineTo(left+leg.bx,floor-leg.bz-18);c.stroke()}
+    if(leg.launcher)paintLauncher(cx,cy,scale,leg.dir);
     if(leg.pickle)paintPickle(cx+leg.dir*7*scale,cy-6*scale,scale*.8);
     if(leg.pack){
       const [body,fire]=Cargo.palette(pilot);
@@ -2126,11 +2189,12 @@ const Effects = (() => {
     const origin=w/2-viewX;
     ART.scenery(c,w,h,map===endless?Math.floor(Math.max(0,cam)/2500)%endless:map,viewHeight,t,viewX);
     for(const p of cables)drawCable(p,origin);
+    if(ride?.pad.portable)drawCable(ride.pad,origin);
     for(const p of surfaces){const y=sy(p.z);if(p.broken||y< -20||y>h+5)continue;ART.pad(c,origin+pos(p)-p.width/2,y,p.width,map===7&&!p.branch&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0?"spring":p.kind,p.hit);
       if(p.branch){ART.rect(c,origin+p.x-6,y+2,12,2,"#75d9c9")}
       if(map===6&&p.i%5===3&&!usedRibbons.has(p.i)){const cx=origin+pos(p);for(let i=-1;i<=1;i++){const lift=(runTime*12)%8;ART.line(c,cx+i*9-3,y-28-lift,cx+i*9,y-32-lift,"#a2dccc");ART.line(c,cx+i*9,y-32-lift,cx+i*9+3,y-28-lift,"#a2dccc")}}}
-    for(const b of boxes){const y=sy(b.pad.z);if(!b.open&&y>=0&&y<h+20)Cargo.crate(c,origin+pos(b.pad),y,b.rare)}
-    cells.forEach(q=>{const y=sy(q.z);if(!q.got&&y>0&&y<h)ART.cell(c,origin+pos(q.pad),y,t,q.value)});
+    for(const b of boxes){const y=sy(b.pad.z);if(!b.open&&y>=0&&y<h+20)Cargo.crate(c,origin+pos(b.pad),y,rareBox(b))}
+    cells.forEach(q=>{const y=sy(q.z);if(!q.got&&y>0&&y<h)ART.cell(c,origin+pos(q.pad),y,t,tokenValue(q))});
     particles.forEach(q=>{c.globalAlpha=clamp(q.life*3,0,1);ART.rect(c,origin+q.x,sy(q.z),q.width||2,2,q.color)});c.globalAlpha=1;
     if(map>=4){
       const flow=wind();c.globalAlpha=.42;
@@ -2161,6 +2225,7 @@ const Effects = (() => {
     start();
     if(document.hidden)pause();
   }
+  $("launchLine").onclick=launchLine;
   $("play").onclick=launchCourse;
   $("pause").onclick=pause;
   $("again").onclick=()=>{if(mode==="paused")pause();else if(mode==="won"){select(Math.min(endless-1,map+1));launchCourse()}else if(checkpoint>0)start(true);else launchCourse()};
@@ -2170,6 +2235,7 @@ const Effects = (() => {
     if(mode!=="play"&&mode!=="paused")return;
     if(e.code==="Escape"||e.code==="KeyP"){e.preventDefault();if(!e.repeat)pause();return}
     if(mode!=="play")return;
+    if(e.code==="KeyQ"){e.preventDefault();if(!e.repeat)launchLine();return}
     if(move[e.code]){e.preventDefault();keyState.add(move[e.code]);return}
     const focused=e.target.closest("button");
     const boostKey=["Space","ArrowUp","KeyW"].includes(e.code)||(e.code==="Enter"&&focused?.dataset.move==="jet");
