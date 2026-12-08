@@ -83,6 +83,9 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 .collection .pilot-stat strong{display:block;margin:12px 0 8px;font:650 clamp(16px,2vw,23px)/1.2 var(--mono);font-variant-numeric:tabular-nums}
 .collection .skill-rank{background:#2f2a23;border-top-color:#e3b775}.collection .skill-rank h3{color:#f5cf96}
 #timeSummary{display:flex;flex-wrap:wrap;gap:12px 30px;padding:12px 0;border-bottom:1px solid var(--line)}#timeSummary[hidden]{display:none}#timeSummary dt{color:#b5b5b6;font-size:12px}#timeSummary dd{margin:4px 0;font:16px var(--mono);font-variant-numeric:tabular-nums}
+#creatorGift{text-align:center;width:min(360px,92vw);border:1px solid #587464;background:#1a2521;color:#faf2dc;padding:24px;border-radius:8px}
+#creatorGift h2{font-size:32px;margin:8px 0 1px;letter-spacing:-.055em}#creatorGift small{display:block;font:12px var(--mono);color:#e4c78c}#creatorGift .gift-signature{font-size:10px;letter-spacing:.1em;color:#bacbbd}
+#giftArt{display:block;width:136px;height:112px;margin:14px auto 0;image-rendering:pixelated}#giftReward{font-weight:700;margin:6px 0 16px}#creatorGift .primary{margin:auto}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -121,6 +124,10 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <label id="carryLabel" hidden><input type="checkbox" id="carrySave"> Start with this browser’s guest scores and locker</label>
 <p id="accountError" role="status"></p><div class="actions"><button id="authSubmit" class="primary">Sign in</button><button type="button" id="authMode" class="secondary">Create account</button></div>
 <button type="button" id="discardTransfer" class="crew-link" hidden>Use another account</button></form></dialog>
+<dialog id="creatorGift" aria-labelledby="giftTitle" aria-describedby="giftReward">
+<small id="giftDate"></small><h2 id="giftTitle">Gift from the creator</h2><small class="gift-signature">(ROCH ANDERSON)</small>
+<canvas id="giftArt" width="68" height="56" aria-hidden="true"></canvas><p id="giftReward"></p>
+<form method="dialog"><button class="primary">Back to lobby</button></form></dialog>
 <dialog id="restore"><h2>Load this locker?</h2><p id="restoreInfo"></p><p>Loading this locker replaces the progress in your signed-in account.</p><div class="actions"><button class="primary" id="loadSave">Load save</button><button class="secondary" id="keepSave">Keep current</button></div></dialog>
 <p id="saveWarning" hidden role="alert"></p><div class="sr" role="status" id="announce"></div><script>"use strict";
 if(new Date().getMonth()===11)document.documentElement.dataset.holiday="christmas";
@@ -155,7 +162,8 @@ const ART = (() => {
     {"id":"pennant","name":"Pennant","desc":"A mountain goat with curled horns and a summit flag.","quest":{"stat":"summits","target":8,"unit":"summits","task":"Reach a course summit 8 times."},"colors":["#33313a","#826852","#d2b792","#fff3d1","#bd494d","#ed8c69"],"shape":["  3223    3223"," 321 1    1 123","  231344443132","    13433431","    13411431","     144441   5","      3443    155","    1556651   1555","   133555331  1","    1333331   1","    1331331","    1221221","    111 111"]},
     {"id":"beacon","name":"Beacon","desc":"A walking lighthouse with a brass lens and a striped coat.","quest":{"stat":"checkpoints","target":60,"unit":"checkpoints","task":"Activate 60 checkpoints."},"colors":["#263544","#3f5863","#d35e52","#ffe8a5","#899f9d","#c8d9cb"],"shape":["       4","      131","    1333331","   111111111","    1244421","    1444441","    1244421","   111111111","    1666661","    1333331","   166666661","   133333331","   155555551","    121 121","   1221 1221"]},
     {"id":"orrery","name":"Orrery","desc":"A walking brass planetarium. Three moons orbit a violet eclipse inside its glass helmet.","cost":7000000,"bundle":"totality","colors":["#262438","#584a78","#a88ae3","#ffe0a2","#c1894d","#83e9df"],"shape":["       4","     15551","    1533351","   153666351","  15322112351","  15321112351","  15332122351","   153333351","    1555551","   155444551","  15223332251"," 1522354532251"," 1652326232561"," 1512233322151","  1 1555551 1","   1221 1221","   1351 1531","  15551 15551"]},
-    {"id":"goldknight","name":"Golden Knight","desc":"Polished gold plate, a crimson plume, and a sunburst on a kite shield.","quest":{"stat":"totalMs","target":900000000,"task":"Log 250 hours of total game time."},"colors":["#302737","#936033","#edb749","#fff0a5","#943543","#e86a57"],"shape":["       155651","      156651","      1551","     123321","    12344331","   1234443331","   1221111311","    13323331","    12323231","  11223333211"," 1551234431231","152331233124431","152443233123431","152343122122231"," 1223213331331","  123122221111","   11 13  131","     123  321","    1331  1331","    1111  1111"]}
+    {"id":"goldknight","name":"Golden Knight","desc":"Polished gold plate, a crimson plume, and a sunburst on a kite shield.","quest":{"stat":"totalMs","target":900000000,"task":"Log 250 hours of total game time."},"colors":["#302737","#936033","#edb749","#fff0a5","#943543","#e86a57"],"shape":["       155651","      156651","      1551","     123321","    12344331","   1234443331","   1221111311","    13323331","    12323231","  11223333211"," 1551234431231","152331233124431","152443233123431","152343122122231"," 1223213331331","  123122221111","   11 13  131","     123  321","    1331  1331","    1111  1111"]},
+    {"id":"noelpost","name":"Noel Express","desc":"A snowy owl postman with a holly-red coat, brass goggles and a striped parcel.","holidayGift":true,"colors":["#2c2936","#9b3945","#db6053","#fff1d4","#dcad5f","#567362"],"shape":["   41       14","   14411111441","    444444441","   14555455541","   15414541451","   14444544441","    144454441","     1444441","   1123333211","  144322523441","  144323352441","   11222255221","    12332355551","    13332544451","    12222554551","     14411441","    1551 1551"]}
   ];
   const jets=[
     {id:"pulse",name:"Pulse",desc:"One strong shot per landing.",cost:0,power:465,charges:1,body:"#879b95",fire:"#ff9560",type:0},
@@ -321,6 +329,7 @@ const ART = (() => {
 </script><script>"use strict";
 const Cargo = (() => {
   const accessories=[
+    {id:"parcelcap",name:"Parcel Post Cap",holidayGift:true,desc:"A scarlet stocking cap with a snowy brim and a brass jingle bell."},
     {id:"moonlet",name:"Pocket Eclipse",slot:"companion",bundle:"totality",desc:"A tiny ringed moon with a comet tail."},
     {id:"backpack",name:"Relay rucksack",desc:"Canvas roll-top with a brass clasp and a stitched front pocket."},
     {id:"goggles",name:"Flight goggles",desc:"Twin glass lenses in your pilot’s colours."},
@@ -334,8 +343,9 @@ const Cargo = (() => {
     {id:"drone",name:"Pip drone",slot:"companion",desc:"A hovering camera buddy. Flies alongside any wearable."},
     {id:"kite",name:"Pocket ray",slot:"companion",desc:"A tiny sky ray on a ribbon. Pair it with any wearable."}
   ];
-  const palettes={goldknight:["#edb749","#fff0a5"],rivets:["#f29162","#ffe6ae"],lumen:["#cb7adb","#ffe6a8"],shuttle:["#999ed0","#f5d582"],thistle:["#add183","#fff4cf"],pogo:["#94c970","#feefa0"],bullion:["#c69847","#fff0a4"],pennant:["#d2b792","#fff3d1"],beacon:["#d35e52","#ffe8a5"],orrery:["#a88ae3","#ffe0a2"],turnstile:["#586677","#ffc969"],cirrus:["#829fc0","#7ae2d8"],brine:["#56883c","#d6ea80"],tinsel:["#61a376","#ffc752"],clove:["#d84e51","#fff0ca"],drift:["#5985ac","#dcfaff"],rime:["#89b6dd","#ffc583"],ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
+  const palettes={noelpost:["#d66155","#f1d59b"],goldknight:["#edb749","#fff0a5"],rivets:["#f29162","#ffe6ae"],lumen:["#cb7adb","#ffe6a8"],shuttle:["#999ed0","#f5d582"],thistle:["#add183","#fff4cf"],pogo:["#94c970","#feefa0"],bullion:["#c69847","#fff0a4"],pennant:["#d2b792","#fff3d1"],beacon:["#d35e52","#ffe8a5"],orrery:["#a88ae3","#ffe0a2"],turnstile:["#586677","#ffc969"],cirrus:["#829fc0","#7ae2d8"],brine:["#56883c","#d6ea80"],tinsel:["#61a376","#ffc752"],clove:["#d84e51","#fff0ca"],drift:["#5985ac","#dcfaff"],rime:["#89b6dd","#ffc583"],ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
   const patterns={
+    parcelcap:["......3333.....","....33333333...","...3333333333..","..3333333..33..",".33333333...44.","5555555555..44.",".555555555....."],
     moonlet:[".......555..","....11114...","...133344...","..13322341..","523322244455",".4444443221.","..12233321..","...122221...","....1111...."],
     backpack:["....11111....","...1222221...","..133333331..",".13344444331.",".12331113321.","1223333333221","1231111111321","1232555521321",".13212221231.",".12222222221.","..111111111.."],
     goggles:["..11111.11111..",".1222221222221.","123444212344421","123454222345421",".1244421244421.","..12221.12221..","...111...111..."],
@@ -350,7 +360,7 @@ const Cargo = (() => {
     kite:[".....4.....","....343....","...34443...","..3445443..",".334444433.","12223332221","...12221...","....131....",".....31....","......23..."]
   };
   function pixels(c,id,p,x,y,scale){
-    const rows=patterns[id],[a,b]=id==="moonlet"?palettes.orrery:palette(p),ink=["","#232834","#525466",a,b,"#fff5d8"];
+    const rows=patterns[id],[a,b]=id==="parcelcap"?["#be4148","#efc067"]:id==="moonlet"?palettes.orrery:palette(p),ink=["","#232834","#525466",a,b,"#fff5d8"];
     c.save();c.translate(x,y);c.scale(scale,scale);
     rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]!==".")ART.rect(c,i,j,1,1,ink[Number(row[i])])});
     c.restore();
@@ -393,6 +403,7 @@ const Cargo = (() => {
     if(id==="backpack"){pixels(c,id,p,-12,-12,.82);box(-6,-10,3,2,b)}
     if(id==="goggles")pixels(c,id,p,-7,-n+3,.95);
     if(id==="scarf"){box(-5,-8,11,3,a);box(-10,-9,7,2,b);box(-15,-11+Math.round(Math.sin(t*7)) ,6,2,a)}
+    if(id==="parcelcap")pixels(c,id,p,-6,-n-4,1);
     if(id==="crown"){box(-5,-n,10,3,a);for(const i of [-5,-1,3])box(i,-n-3,2,4,b)}
     if(id==="phones")pixels(c,id,p,-7,-n-1,1);
     if(id==="star"){box(2,-9,2,6,b);box(0,-7,6,2,b);box(2,-7,2,2,"#fff2bb")}
@@ -569,7 +580,7 @@ const Accounts=(()=>{
     const row=await seal(active,JSON.stringify(profile));return "pilot="+btoa(JSON.stringify(row));
   }
   async function leave(){await tail;if(active)await remember(null);active=null;failed=false;warn("")}
-  return {enter,save,backup,leave,incoming,resume,readBackup,get id(){return active?.id||""}};
+  return {enter,save,backup,leave,incoming,resume,readBackup,async saved(){await tail;return !failed},get id(){return active?.id||""}};
 })();
 const Locker = (() => {
   const $=id=>document.getElementById(id), key="sidequest.updraft.v2";
@@ -581,13 +592,13 @@ const Locker = (() => {
     {id:"century",name:"Century Pilot",minutes:6000,tokens:2000000}
   ];
   const eventGoals=Object.fromEntries(ART.pilots.filter(p=>p.quest&&!["runs","altitude","totalMs"].includes(p.quest.stat)).map(p=>[p.quest.stat,p.quest.target]));
-  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",redeemed:[]});
+  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest&&!x.holidayGift).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",redeemed:[],december2026:[]});
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
     const p=base();p.cells=number(raw.cells,Number.MAX_SAFE_INTEGER);p.map=number(raw.map,ART.maps.length);p.nickname=nickname(raw.nickname);
     for(const group of ["pilots","jets"]){
-      p[group]=ART[group].filter(x=>(!x.cost&&!x.quest)||(Array.isArray(raw[group])&&raw[group].includes(x.id))).map(x=>x.id);
+      p[group]=ART[group].filter(x=>(!x.cost&&!x.quest&&!x.holidayGift)||(Array.isArray(raw[group])&&raw[group].includes(x.id))).map(x=>x.id);
     }
     if(p.pilots.includes(raw.pilot))p.pilot=raw.pilot;if(p.jets.includes(raw.jet))p.jet=raw.jet;
     p.accessories=Cargo.accessories.filter(a=>Array.isArray(raw.accessories)&&raw.accessories.includes(a.id)).map(a=>a.id);
@@ -597,13 +608,14 @@ const Locker = (() => {
     }
     // Older saves may have paid for a pilot before redeeming its voucher.
     for(const pilot of ART.pilots){
-      if(!pilot.quest&&Array.isArray(raw.tickets)&&raw.tickets.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
+      if(!pilot.quest&&!pilot.holidayGift&&Array.isArray(raw.tickets)&&raw.tickets.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
     }
     p.bundles=Cargo.bundles.filter(b=>Array.isArray(raw.bundles)&&raw.bundles.includes(b.id)).map(b=>b.id);
     for(const slot of ["packCover","chuteCover"])if(p.bundles.includes(raw[slot]))p[slot]=raw[slot];
     p.playMs=number(raw.playMs,Number.MAX_SAFE_INTEGER);
     p.totalMs=Math.max(p.playMs,number(raw.totalMs,Number.MAX_SAFE_INTEGER));
     p.timeClaims=timeQuests.filter(q=>Array.isArray(raw.timeClaims)&&raw.timeClaims.includes(q.id)&&p.totalMs>=q.minutes*60000).map(q=>q.id);
+    p.december2026=Array.isArray(raw.december2026)?[...new Set(raw.december2026.filter(day=>Number.isInteger(day)&&day>=1&&day<=31))]:[];
     p.redeemed=Object.keys(promos).filter(code=>Array.isArray(raw.redeemed)&&raw.redeemed.includes(code));
     // Older profiles kept Endless immediately after the eight original courses.
     const oldRoutes=Array.isArray(raw.best)&&raw.best.length===9;
@@ -628,6 +640,36 @@ const Locker = (() => {
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
   function sync(){if(Accounts.id)Accounts.save(profile);else try{localStorage.setItem(key,JSON.stringify(profile))}catch{storeOK=false}
     $("wallet").textContent=profile.cells;$("lockerBalance").textContent=profile.cells;}
+  function depositGift(p,day){
+    if(p.december2026.includes(day))return;
+    const tokens=day===31?250000:250*day*day+750;
+    p.december2026.push(day);p.cells+=tokens;
+    if(day===12&&!p.accessories.includes("parcelcap"))p.accessories.push("parcelcap");
+    if(day===25&&!p.pilots.includes("noelpost"))p.pilots.push("noelpost");
+    return tokens;
+  }
+  async function creatorGift(now=new Date()){
+    if(!Accounts.id||now.getUTCFullYear()!==2026||now.getUTCMonth()!==11||document.hidden||$("restore").open||$("creatorGift").open)return;
+    const day=now.getUTCDate(),recipient=profile;
+    if(profile.december2026.some(previous=>previous>=day))return;
+    const tokens=depositGift(profile,day);
+    sync();
+    if(!await Accounts.saved()||profile!==recipient||!Accounts.id)return;
+    const dialog=$("creatorGift");
+    const reward=tokens.toLocaleString("en-US")+" tokens";
+    $("giftDate").textContent="December "+day;
+    $("giftReward").textContent=day===12?"Parcel Post Cap + "+reward:day===25?"Noel Express + "+reward:reward;
+    const canvas=$("giftArt"),c=canvas.getContext("2d");c.clearRect(0,0,canvas.width,canvas.height);
+    if(day===12)Cargo.icon(c,"parcelcap",choice("pilots"));
+    else if(day===25)ART.sprite(c,ART.pilots.find(p=>p.id==="noelpost"),34,50,2.4);
+    else{
+      c.save();c.translate(12,15);c.scale(2,2);
+      ART.rect(c,1,4,20,13,"#a93844");ART.rect(c,0,2,22,4,"#d65750");ART.rect(c,9,2,4,15,"#f6ce73");
+      ART.line(c,9,2,5,-2,"#ffe19a");ART.line(c,5,-2,4,1,"#ffe19a");ART.line(c,4,1,9,2,"#ffe19a");
+      ART.line(c,12,2,16,-2,"#ffe19a");ART.line(c,16,-2,18,0,"#ffe19a");ART.line(c,18,0,12,2,"#ffe19a");c.restore();
+    }
+    if(!dialog.open)dialog.showModal();
+  }
   function mergeRecords(local,imported){
     const p=valid(local),other=valid(imported);
     p.best=p.best.map((n,i)=>Math.max(n,other.best[i]));
@@ -637,6 +679,7 @@ const Locker = (() => {
     for(const q of timeQuests){
       if(other.timeClaims.includes(q.id)&&!p.timeClaims.includes(q.id)){p.timeClaims.push(q.id);p.cells+=q.tokens}
     }
+    for(const day of other.december2026)depositGift(p,day);
     p.runs=Math.max(p.runs,other.runs);p.altitude=Math.max(p.altitude,other.altitude);
     for(const pilot of ART.pilots){
       if(pilot.quest&&other.pilots.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
@@ -828,7 +871,7 @@ const Locker = (() => {
     const quests=!shopping&&tab==="quests";
     if(quests){shelfTitle("Playtime rewards");drawPilotStats(grid);drawTimeQuests(grid,feedback);shelfTitle("Pilot rewards")}
     const catalog=wearables?Cargo.accessories:ART.pilots;
-    const items=catalog.filter(item=>quests?item.quest:shopping?!item.quest:profile[wearables?"accessories":"pilots"].includes(item.id));
+    const items=catalog.filter(item=>quests?item.quest:shopping?!item.quest&&!item.holidayGift:profile[wearables?"accessories":"pilots"].includes(item.id));
     if(!items.length){feedback.textContent="Land on blue crates to collect accessories. Choose one here to equip it.";return}
     if(shopping)items.sort((a,b)=>Number(Boolean(b.winter))-Number(Boolean(a.winter)));
     let shelf="";
@@ -925,11 +968,12 @@ const Locker = (() => {
       }catch{$("announce").textContent="This save link could not be read."}
       history.replaceState(null,"",location.pathname+location.search);
     }
-    $("loadSave").onclick=()=>{if(pending){profile=pending;sync();onRestore()}pending=null;$("restore").close()};
+    $("loadSave").onclick=()=>{if(pending){for(const day of profile.december2026)depositGift(pending,day);profile=pending;sync();onRestore()}pending=null;$("restore").close()};
+    $("restore").addEventListener("close",()=>creatorGift());
     $("keepSave").onclick=()=>{pending=null;$("restore").close()};
   }
   function discover(){
-    const unseen=Cargo.accessories.filter(a=>!a.bundle&&!profile.accessories.includes(a.id));
+    const unseen=Cargo.accessories.filter(a=>!a.bundle&&!a.holidayGift&&!profile.accessories.includes(a.id));
     if(!unseen.length)return null;
     const found=unseen[Math.floor(Math.random()*unseen.length)];profile.accessories.push(found.id);
     sync();return found;
@@ -938,7 +982,7 @@ const Locker = (() => {
     try{const old=localStorage.getItem(key);if(old)return valid(JSON.parse(old))}catch{}return base();
   }
   function use(data){profile=valid(data);tab="pilots";pending=null;$("codeInput").value="";$("saveURL").value="";$("saveURL").hidden=true}
-  return {mount,navigate,addPlayTime,beginRun,advance,mergeRecords,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
+  return {mount,navigate,creatorGift,addPlayTime,beginRun,advance,mergeRecords,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
 })();
 </script><script>"use strict";
 const Radio=(()=>{
@@ -1911,6 +1955,7 @@ const Effects = (() => {
   });
   window.addEventListener("keyup",e=>{keyState.delete(move[e.code]);boostInputs.delete(e.code)});
   window.addEventListener("blur",()=>{if(mode==="play")pause();updatePlayClock(false,true)});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&clockOpen&&mode==="idle")Locker.creatorGift()});
   window.addEventListener("pagehide",()=>{if(mode==="play")pause();updatePlayClock(false,true)});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode==="play")pause();updatePlayClock(mode==="play")});
   document.querySelectorAll("[data-move]").forEach(b=>{
@@ -1938,7 +1983,7 @@ const Effects = (() => {
     if(!mounted){
       Locker.mount(()=>select(Locker.data.map));Radio.mount();Effects.mount();new ResizeObserver(size).observe(canvas);requestAnimationFrame(frame);mounted=true;
     }
-    Locker.navigate("mode");select(Locker.data.map);ui();size();
+    Locker.navigate("mode");select(Locker.data.map);ui();size();Locker.creatorGift();
   }
   const account=$("account"),nameInput=$("nickname"),passInput=$("pilotPass");
   let creating=false,transfer=null,busy=false;
