@@ -98,6 +98,19 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 @keyframes giftUnwrap{0%{transform:none}65%{opacity:1}100%{transform:translate(9px,-33px) rotate(16deg);opacity:0}}
 @keyframes giftStars{from{opacity:0;transform:scale(.4)}45%{opacity:1}to{opacity:0;transform:translateY(-15px) scale(1.6)}}
 @media(prefers-reduced-motion:reduce){#giftScene.opening #giftParcel,#giftScene.opening #giftLid,#giftScene.opening::before{animation:none}}
+
+.collection .item.limited,.collection .item.styled{position:relative;padding-top:38px}
+.shop-deadline{position:absolute;left:9px;top:6px;display:grid;grid-template-columns:12px auto;align-items:center;gap:1px 4px;color:#ffdf98;font:600 10px/1.2 var(--mono);white-space:nowrap}
+.shop-deadline time{grid-column:2;color:#d2c4aa;font-size:9px}
+.shop-clock{width:12px;height:12px;border:1.5px solid currentColor;border-radius:50%;position:relative;box-sizing:border-box}
+.shop-clock::before{content:"";position:absolute;top:1px;left:4px;width:3px;height:4px;border-left:1px solid;border-bottom:1px solid}
+.item .style-toggle{position:absolute;right:6px;top:3px;display:grid;place-items:center;width:32px;height:32px;color:#ffe5a0;border-radius:5px;background:transparent}
+.item .style-toggle:hover,.item .style-toggle[aria-expanded=true]{background:#464039}
+.style-icon{width:15px;height:11px;transform:rotate(-13deg);border:1.5px solid currentColor;border-radius:2px;box-shadow:2px 3px #25292b,3px 4px currentColor;background:linear-gradient(90deg,transparent 48%,currentColor 50%)}
+.style-options{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}
+.style-options button{background:#191d1f;border:1px solid #50514b;color:#e8e3d7;border-radius:4px;padding:4px 2px;font:600 11px/1.3 var(--mono)}
+.style-options button[aria-pressed=true]{border-color:#e6bf68;color:#ffde91}
+.collection .item .style-options canvas{display:block;width:100%;height:42px;object-fit:contain;background:none;border:0;margin:0}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -159,9 +172,9 @@ const ART = (() => {
     {"id":"staticjack","name":"Channel Zero","desc":"A pirate broadcast in a cracked TV suit, trailing scan lines.","cost":70000,"colors":["#252237","#594170","#876d9f","#6dffee","#ff69ba","#f5eedf"],"shape":["    5     4","     3   3","  122333333221"," 12311111111321"," 13444444444321"," 13555115555321"," 13446114644321"," 13344444433321","  122223323221","    15  41","  522333333224"," 55 13444431 44","    12233221","     24  52","    444  555"]},
     {"id":"umbra","name":"Event Horizon","desc":"A black sun in a ceremonial shell, with three orbiting moons.","cost":100000,"colors":["#201b33","#554175","#9776cd","#ffcb73","#fff0c5","#b8a3fa"],"shape":["     4  4  4","     34 4 43","    123454321","   12411111421","   34111111143","  1341111111431","   34111111143","   12411111421","    123444321","   63326662336","  6322333332236"," 632134555431236","  11 1234321 11","    123333321","   12321 12321","   6611   1166"]},
     {"id":"tinsel","name":"Tinsel","desc":"A pine-tree courier wrapped in coloured bulbs.","cost":1200,"colors":["#163738","#256350","#61a376","#ffc752","#e86b62","#f2e7bb"],"shape":["       4","      444","       4","      131","     13331","    1325231","     13331","   123343321","  13323623331","    1313131","  13355333321"," 1333433233331","122333325333221","     16661","     32 23","    221 122"],"winter":true},
-    {"id":"clove","name":"Clove","desc":"A gingerbread skater with icing cuffs and peppermint wheels.","cost":2400,"colors":["#492f34","#a35735","#dc925b","#fff0ca","#d84e51","#67b4a6"],"shape":["      555","    1555554","    4444444","   123333321","   134334431","   131331131","   133443331","    1233331","  441555555144"," 43213344331334","  112335533211","    13344331","    12333321","    141 141","   1661 1661","   55    55"],"winter":true},
-    {"id":"drift","name":"Drift","desc":"An arctic hare in glacier goggles and a blue parka.","cost":1800,"colors":["#263648","#5985ac","#9bc9d3","#eff7ed","#ffa562","#637998"],"shape":["   44    44","   464  464","   14411441","   14444441","  1223333321","  1341131431","   14454441","    144441","   13355331","  4323333234","  4123223214","    1333321","   12233221","    144 441","   4441 1444"],"winter":true},
-    {"id":"rime","name":"Rime Walker","desc":"An ice golem with a lantern glowing behind its ribs.","cost":6000,"colors":["#24334c","#506696","#89b6dd","#dcfaff","#ffc583","#ab91d8"],"shape":["    4    4","   434  434","  1333443331","   13444431","   13133131","    133331","  4432222344"," 433134431334"," 321345543123"," 431345543134","  4123443214","    123321","    131131","   143  341","  4441  1444"],"winter":true},
+    {"id":"clove","leaves":12,"name":"Clove","desc":"A gingerbread skater with icing cuffs and peppermint wheels.","cost":2400,"colors":["#492f34","#a35735","#dc925b","#fff0ca","#d84e51","#67b4a6"],"shape":["      555","    1555554","    4444444","   123333321","   134334431","   131331131","   133443331","    1233331","  441555555144"," 43213344331334","  112335533211","    13344331","    12333321","    141 141","   1661 1661","   55    55"],"winter":true},
+    {"id":"drift","leaves":10,"name":"Drift","desc":"An arctic hare in glacier goggles and a blue parka.","cost":1800,"colors":["#263648","#5985ac","#9bc9d3","#eff7ed","#ffa562","#637998"],"shape":["   44    44","   464  464","   14411441","   14444441","  1223333321","  1341131431","   14454441","    144441","   13355331","  4323333234","  4123223214","    1333321","   12233221","    144 441","   4441 1444"],"winter":true},
+    {"id":"rime","leaves":15,"name":"Rime Walker","desc":"An ice golem with a lantern glowing behind its ribs.","cost":6000,"colors":["#24334c","#506696","#89b6dd","#dcfaff","#ffc583","#ab91d8"],"shape":["    4    4","   434  434","  1333443331","   13444431","   13133131","    133331","  4432222344"," 433134431334"," 321345543123"," 431345543134","  4123443214","    123321","    131131","   143  341","  4441  1444"],"winter":true},
     {"id":"brine","name":"Greg","desc":"A barrel-aged pickle with a brass jar-lid belt and brine dripping off his boots.","cost":100000,"colors":["#213723","#487338","#83b649","#c8e982","#bf873c","#f3cb70"],"shape":["        1111","      1123321","     123434321","     134332231","    1233333321","   12341341321","   13441341321","   12333333221","  12333111321","  13243233321","  1233324321","  1232233321","  1555665551","  1525665251","   12233321","    122321","    12  21","   155  551","   111  111"]},
     {"id":"turnstile","name":"Turnstile","desc":"A station pigeon in a conductor’s cap, with a punched ticket tucked under one wing.","colors":["#282639","#536379","#88a0ab","#fbc067","#6cc4ad","#cc5553"],"quest":{"stat":"runs","target":1000,"unit":"games","task":"Play 1,000 games."},"shape":["     1111111","   1166666611","   1666466661","  1111111111111","    12333331","   123333143144","   122333113441","    12555531","   123255521","  12233222211","  122322642241","  122321224441","   12221624441","    122222111","     111111","      41 41","     444 444"]},
     {"id":"cirrus","name":"Cirrus","desc":"A high-altitude explorer with a sunrise visor and a white pressure suit.","colors":["#222843","#51608b","#a9ccda","#fbeacb","#fb9875","#67e2d6"],"quest":{"stat":"altitude","target":1000000,"unit":"m","task":"Reach 1,000,000 m of total altitude."},"shape":["        616","        161","     1133311","    133444331","   13322222231","   13265555521","   13266544421","   13322222231","    133444331","   21133331112","  2332444423321","  2362366623631","  1332344423331","   11122221111","     133331","    13311331","    12211221","   12221 2221","   11111 1111"]},
@@ -177,6 +190,14 @@ const ART = (() => {
     {"id":"goldknight","name":"Golden Knight","desc":"Polished gold plate, a crimson plume, and a sunburst on a kite shield.","quest":{"stat":"totalMs","target":900000000,"task":"Log 250 hours of total game time."},"colors":["#302737","#936033","#edb749","#fff0a5","#943543","#e86a57"],"shape":["       155651","      156651","      1551","     123321","    12344331","   1234443331","   1221111311","    13323331","    12323231","  11223333211"," 1551234431231","152331233124431","152443233123431","152343122122231"," 1223213331331","  123122221111","   11 13  131","     123  321","    1331  1331","    1111  1111"]},
     {"id":"noelpost","name":"Noel Express","desc":"A snowy owl postman with a holly-red coat, brass goggles and a striped parcel.","holidayGift":true,"colors":["#2c2936","#9b3945","#db6053","#fff1d4","#dcad5f","#567362"],"shape":["   41       14","   14411111441","    444444441","   14555455541","   15414541451","   14444544441","    144454441","     1444441","   1123333211","  144322523441","  144323352441","   11222255221","    12332355551","    13332544451","    12222554551","     14411441","    1551 1551"]}
   ];
+  const greg=pilots.find(p=>p.id==="brine");
+  const goldGreg={id:"goldgreg",name:"Greg’s Golden Pickle",cost:10000000,leaves:24,winter:true,
+    desc:"Greg wears his finest gold rind and a crown hammered from a jar lid. Both styles included.",
+    colors:["#50321b","#ad731c","#e8ae34","#fff09a","#955725","#ffe9ac"],
+    shape:["     4  4  4","     6334336","     1666661",...greg.shape.slice(2)]};
+  goldGreg.blackLabel={...goldGreg,colors:["#211e2a","#41363b","#7e644b","#ffd971","#c3913e","#f9db88"],
+    shape:["       666","      12221","     6666666",...greg.shape.slice(2,5),"   16611611661","   12211211221",...greg.shape.slice(7)]};
+  pilots.push(goldGreg);
   const jets=[
     {id:"pulse",name:"Pulse",desc:"One strong shot per landing.",cost:0,power:465,charges:1,body:"#879b95",fire:"#ff9560",type:0},
     {id:"twin",name:"Twin Fin",desc:"Two shorter shots per landing.",cost:18,power:360,charges:2,body:"#a7afd2",fire:"#9ddfff",type:1},
@@ -207,6 +228,7 @@ const ART = (() => {
         const angle=phase*Math.PI*2,dx=Math.cos(angle)*11,dy=Math.sin(angle)*4;
         rect(c,dx-1,-n+6+dy,3,2,item.colors[3+i]);rect(c,dx,-n+5+dy,1,1,"#fff4dc");
       }
+      if(item.id==="goldgreg"){const x=-8+i*7,y=-n+6-phase*7;rect(c,x,y,3,1,item.colors[5]);rect(c,x+1,y-1,1,3,item.colors[3])}
       if(item.id==="brine")rect(c,-7+i*5,-n+2-phase*5,1,2,item.colors[3]);
       if(item.id==="ashhydra")rect(c,-5+i*6+phase*3,-n+2-phase*4,2,1,item.colors[3+i%2]);
       if(item.id==="reeforgan"){const y=-n+4-phase*5;rect(c,-4+i*4,y,2,2,item.colors[5]);rect(c,-4+i*4,y,1,1,"#344453")}
@@ -381,7 +403,7 @@ const Cargo = (() => {
     const rows=patterns[id],scale=Math.min(3.5,44/rows[0].length);
     pixels(c,id,p,(68-rows[0].length*scale)/2,(56-rows.length*scale)/2,scale);
   }
-  function palette(p){return palettes[p.id]||palettes.fern}
+  function palette(p){return p.id==="goldgreg"?[p.colors[2],p.colors[5]]:palettes[p.id]||palettes.fern}
   function accessory(c,id,p,x,y,s=1,face=1,t=0){
     if(!id)return;
     const [a,b]=palette(p);c.save();c.translate(Math.round(x),Math.round(y));c.scale(s*face,s);
@@ -445,17 +467,25 @@ const Cargo = (() => {
     {id:"knit",name:"Cable Knit",cost:3200,desc:"Cranberry wool with a cream snowflake and a ribbed cuff.",colors:["#813449","#bd4e5a","#fff0cf","#5b827f"],badge:["42233224","23233232","22333322","33322333","22333322","23233232","42233224","43434343"]},
     {id:"pickle",name:"Greg’s Pickle Bundle",cost:4000,desc:"A brass-lidded brine jar for your jetpack and a pickle-slice parachute.",colors:["#344e2a","#83ae49","#d6ef96","#d8a551"],badge:[".444444.",".414144.","12222221","13221121","13213221","13212221","12222221",".111111."],canopyBadge:["..1111..",".122221.","12323321","12233221","12322321","12233221",".122221.","..1111.."]}
   ];
+  const pickle=bundles.find(bundle=>bundle.id==="pickle");
+  const goldCovers={...pickle,id:"goldcovers",name:"Greg’s Golden Covers",cost:500000,leaves:24,
+    desc:"A gold brine tank and a gilded pickle-slice parachute. Both styles included.",
+    colors:["#664122","#d8a22d","#fff0a0","#f5d477"]};
+  goldCovers.blackLabel={...goldCovers,colors:["#25222b","#4b4244","#ffd97b","#bd8e44"],
+    badge:[".444444.",".414144.","12222221","13333331","13244231","13333331","12222221",".144441."],
+    canopyBadge:["..4444..",".412214.","41233214","42344324","42344324","41233214",".412214.","..4444.."]};
+  bundles.unshift(goldCovers);
   function coverBadge(c,b,x,y,rows=b.badge){
     rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]!==".")ART.rect(c,x+i,y+j,1,1,b.colors[Number(row[i])-1])});
   }
-  function pack(c,jet,x,y,scale,lit,time,id){
+  function pack(c,jet,x,y,scale,lit,time,id,style){
     ART.pack(c,jet,x,y,scale,lit,time);
-    const cover=bundles.find(b=>b.id===id);if(!cover)return;
+    const base=bundles.find(b=>b.id===id),cover=style==="black"&&base?.blackLabel?base.blackLabel:base;if(!cover)return;
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
     coverBadge(c,cover,-4,-9);c.restore();
   }
-  function canopy(c,x,y,p,id){
-    const cover=bundles.find(b=>b.id===id);
+  function canopy(c,x,y,p,id,style){
+    const base=bundles.find(b=>b.id===id),cover=style==="black"&&base?.blackLabel?base.blackLabel:base;
     if(cover){
       const [edge,cloth,stitch,trim]=cover.colors;
       for(let i=-15;i<=15;i++){
@@ -604,7 +634,7 @@ const Locker = (() => {
     {id:"century",name:"Century Pilot",minutes:6000,tokens:2000000}
   ];
   const eventGoals=Object.fromEntries(ART.pilots.filter(p=>p.quest&&!["runs","altitude","totalMs"].includes(p.quest.stat)).map(p=>[p.quest.stat,p.quest.target]));
-  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest&&!x.holidayGift).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",redeemed:[],december2026:[],smallGiftDays:[]});
+  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.cost&&!x.quest&&!x.holidayGift).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",goldPilotStyle:"karat",goldCoverStyle:"karat",redeemed:[],december2026:[],smallGiftDays:[]});
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
@@ -624,6 +654,8 @@ const Locker = (() => {
     }
     p.bundles=Cargo.bundles.filter(b=>Array.isArray(raw.bundles)&&raw.bundles.includes(b.id)).map(b=>b.id);
     for(const slot of ["packCover","chuteCover"])if(p.bundles.includes(raw[slot]))p[slot]=raw[slot];
+    if(p.pilots.includes("goldgreg")&&raw.goldPilotStyle==="black")p.goldPilotStyle="black";
+    if(p.bundles.includes("goldcovers")&&raw.goldCoverStyle==="black")p.goldCoverStyle="black";
     p.playMs=number(raw.playMs,Number.MAX_SAFE_INTEGER);
     p.totalMs=Math.max(p.playMs,number(raw.totalMs,Number.MAX_SAFE_INTEGER));
     p.timeClaims=timeQuests.filter(q=>Array.isArray(raw.timeClaims)&&raw.timeClaims.includes(q.id)&&p.totalMs>=q.minutes*60000).map(q=>q.id);
@@ -745,7 +777,64 @@ const Locker = (() => {
     if(gain===0&&m<=profile.best[i])return;
     profile.best[i]=Math.max(profile.best[i],m);profile.altitude+=gain;sync();
   }
-  function choice(group){return ART[group].find(x=>x.id===profile[group==="pilots"?"pilot":"jet"])}
+  function choice(group){
+    const item=ART[group].find(x=>x.id===profile[group==="pilots"?"pilot":"jet"]);
+    return item?.blackLabel&&profile.goldPilotStyle==="black"?item.blackLabel:item;
+  }
+  const deadline=item=>Date.UTC(2026,11,item.leaves);
+  const available=item=>!item.leaves||Date.now()<deadline(item);
+  function checkSale(item,feedback){
+    if(available(item))return true;
+    drawStore();feedback.textContent=item.name+" has left the shop.";return false;
+  }
+  function addDeadline(card,item){
+    if(!item.leaves)return;
+    card.classList.add("limited");
+    const badge=document.createElement("span"),clock=document.createElement("i");
+    badge.className="shop-deadline";clock.className="shop-clock";clock.setAttribute("aria-hidden","true");
+    badge.title="Leaves December "+item.leaves+" at 00:00 UTC";
+    const date=document.createElement("time");date.dateTime=new Date(deadline(item)).toISOString();date.textContent=item.leaves+" Dec";
+    badge.append(clock,"Leaving soon",date);card.append(badge);
+  }
+  function addStyles(card,item,isCover,owned,paint){
+    const key=isCover?"goldCoverStyle":"goldPilotStyle";
+    let selected=owned?profile[key]:"karat";
+    const options=document.createElement("div"),buttons=[];
+    options.className="style-options";options.setAttribute("role","group");options.setAttribute("aria-label",item.name+" styles");
+    for(const [id,label] of [["karat","24 Karat"],["black","Black Label"]]){
+      const button=document.createElement("button"),sample=document.createElement("canvas");
+      sample.width=isCover?90:48;sample.height=48;sample.setAttribute("aria-hidden","true");
+      paint(sample,id);button.append(sample,label);button.setAttribute("aria-pressed",String(id===selected));
+      button.onclick=()=>{
+        selected=id;
+        for(const [value,b] of buttons)b.setAttribute("aria-pressed",String(value===id));
+        paint(null,id);
+        if(owned){profile[key]=id;sync()}
+      };
+      buttons.push([id,button]);options.append(button);
+    }
+    if(!isCover){
+      card.classList.add("styled");options.hidden=true;
+      const toggle=document.createElement("button"),icon=document.createElement("i");
+      toggle.className="style-toggle";icon.className="style-icon";icon.setAttribute("aria-hidden","true");
+      toggle.title="Styles";toggle.setAttribute("aria-label","Styles for "+item.name);toggle.setAttribute("aria-expanded","false");toggle.append(icon);
+      toggle.onclick=()=>{options.hidden=!options.hidden;toggle.setAttribute("aria-expanded",String(!options.hidden))};
+      card.append(toggle);
+    }
+    card.append(options);paint(null,selected);
+    return ()=>selected;
+  }
+  let shopTimer;
+  function refreshRotation(){
+    clearTimeout(shopTimer);
+    if(screen!=="shop")return;
+    const now=Date.now(),upcoming=[...ART.pilots,...Cargo.bundles].filter(item=>item.leaves).map(deadline).filter(end=>end>now);
+    if(upcoming.length)shopTimer=setTimeout(()=>{if(screen==="shop")drawStore()},Math.min(86400000,Math.min(...upcoming)-now));
+    const canvas=$("winterCrew"),ctx=canvas.getContext("2d"),crew=ART.pilots.filter(p=>p.winter&&available(p));
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    crew.forEach((p,i)=>ART.sprite(ctx,p,(i+.5)*canvas.width/crew.length,53,2.1));
+    canvas.setAttribute("aria-label",crew.map(p=>p.name).join(", "));
+  }
   const tabIds={mode:"modeTab",locker:"openLocker",shop:"shopTab"};
   function navigate(next){
     screen=next;
@@ -758,13 +847,15 @@ const Locker = (() => {
     if(screen!=="mode")drawStore();
     $("lobbyPilot").textContent=choice("pilots").name;
   }
-  function buyBundle(bundle,feedback,equipPilot=false){
+  function buyBundle(bundle,feedback,equipPilot=false,style="karat"){
+    if(!checkSale(bundle,feedback))return;
     if(profile.bundles.includes(bundle.id))return;
     if(profile.cells<bundle.cost){
       feedback.textContent="Earn "+(bundle.cost-profile.cells).toLocaleString("en-US")+" more tokens for "+bundle.name+".";
       return;
     }
     profile.cells-=bundle.cost;profile.bundles.push(bundle.id);
+    if(bundle.blackLabel)profile.goldCoverStyle=style;
     if(bundle.pilot&&!profile.pilots.includes(bundle.pilot))profile.pilots.push(bundle.pilot);
     if(bundle.companion&&!profile.accessories.includes(bundle.companion))profile.accessories.push(bundle.companion);
     if(equipPilot)profile.pilot=bundle.pilot;
@@ -772,13 +863,14 @@ const Locker = (() => {
   }
   function drawBundles(grid,feedback,shopping){
     const pilot=choice("pilots");
-    const items=Cargo.bundles.filter(bundle=>shopping||profile.bundles.includes(bundle.id));
+    const items=Cargo.bundles.filter(bundle=>shopping?available(bundle):profile.bundles.includes(bundle.id));
     if(!items.length)feedback.textContent="Find matching jetpack and parachute covers in Shop → Bundles.";
     for(const bundle of items){
       const featured=shopping&&bundle.id==="totality";
       const card=document.createElement("article");card.className=featured?"item totality-feature":"item";
       const view=document.createElement("canvas");view.width=featured?224:bundle.pilot?145:90;view.height=featured?86:48;view.setAttribute("aria-hidden","true");
       const c=view.getContext("2d");
+      if(shopping)addDeadline(card,bundle);
       if(featured){
         for(let i=0;i<42;i++){
           const x=Math.floor(ART.hash(i+35)*view.width),y=Math.floor(ART.hash(i+271)*view.height);
@@ -799,12 +891,17 @@ const Locker = (() => {
       const title=document.createElement("h3");title.textContent=bundle.name;
       const desc=document.createElement("p");desc.textContent=bundle.pilot?bundle.desc:bundle.desc+" Includes both gear covers.";
       card.append(view,title,desc);
+      const coverStyle=bundle.blackLabel&&addStyles(card,bundle,true,profile.bundles.includes(bundle.id),(sample,style)=>{
+        const target=sample||view,ctx=target.getContext("2d");ctx.clearRect(0,0,target.width,target.height);
+        Cargo.pack(ctx,ART.jets[1],18,31,1.6,false,0,bundle.id,style);
+        Cargo.canopy(ctx,61,52,pilot,bundle.id,style);
+      });
       if(shopping){
         const button=document.createElement("button");button.className="gear-action";
         button.disabled=profile.bundles.includes(bundle.id);
         button.textContent=button.disabled?"Owned":"Buy · "+bundle.cost.toLocaleString("en-US")+" tokens";
         button.setAttribute("aria-label",bundle.name+" — "+button.textContent);
-        button.onclick=()=>buyBundle(bundle,feedback);
+        button.onclick=()=>buyBundle(bundle,feedback,false,coverStyle?coverStyle():"karat");
         card.append(button);
       }else{
         for(const [slot,label] of [["packCover","jetpack"],["chuteCover","parachute"]]){
@@ -878,6 +975,7 @@ const Locker = (() => {
     }
   }
   function drawStore(){
+    refreshRotation();
     $("accountOwner").textContent=Accounts.id?"Signed in as "+Accounts.id:"Guest locker";
     $("saveHint").textContent=Accounts.id?"Open your save link on another device and enter your player password. If your account is already there, the higher score for each course is kept.":"Copy a guest save link to carry your locker and best heights to another device.";
     const grid=$("merch"),shopping=screen==="shop",save=!shopping&&tab==="save",codes=!shopping&&tab==="codes",wearables=!shopping&&tab==="accessories";
@@ -909,7 +1007,7 @@ const Locker = (() => {
     const quests=!shopping&&tab==="quests";
     if(quests){shelfTitle("Playtime rewards");drawPilotStats(grid);drawTimeQuests(grid,feedback);shelfTitle("Pilot rewards")}
     const catalog=wearables?Cargo.accessories:ART.pilots;
-    const items=catalog.filter(item=>quests?item.quest:shopping?!item.quest&&!item.holidayGift:profile[wearables?"accessories":"pilots"].includes(item.id));
+    const items=catalog.filter(item=>quests?item.quest:shopping?!item.quest&&!item.holidayGift&&available(item):profile[wearables?"accessories":"pilots"].includes(item.id));
     if(!items.length){feedback.textContent="Land on blue crates to collect accessories. Choose one here to equip it.";return}
     if(shopping)items.sort((a,b)=>Number(Boolean(b.winter))-Number(Boolean(a.winter)));
     let shelf="";
@@ -920,6 +1018,7 @@ const Locker = (() => {
       }
       const slot=item.slot||"wear",owned=profile[wearables?"accessories":"pilots"].includes(item.id),active=(wearables?profile[slot]:profile.pilot)===item.id;
       const card=document.createElement("article");card.className="item"+(active?" equipped":"");
+      if(shopping)addDeadline(card,item);
       const view=document.createElement("canvas");view.width=wearables?68:48;view.height=wearables?56:48;view.setAttribute("aria-hidden","true");
       const ctx=view.getContext("2d");
       const pilot=wearables?choice("pilots"):item;
@@ -947,20 +1046,27 @@ const Locker = (() => {
         };
         card.append(view,h,desc,meter,count,button);grid.append(card);continue;
       }
+      card.append(view,h,desc);
+      const pilotStyle=item.blackLabel&&addStyles(card,item,false,owned,(sample,style)=>{
+        const target=sample||view,c=target.getContext("2d");c.clearRect(0,0,target.width,target.height);
+        ART.sprite(c,style==="black"?item.blackLabel:item,24,40,1.65);
+      });
       button.textContent=active?(wearables?"Remove":"Equipped"):owned?"Equip":wearables?"Find in crates": "Buy · "+item.cost.toLocaleString("en-US")+" tokens";
       button.disabled=(active&&!wearables)||(wearables&&!owned);
       button.setAttribute("aria-label",item.name+" — "+button.textContent);
       button.onclick=()=>{
         if(!owned&&!wearables){
+          if(!checkSale(item,feedback)||profile.pilots.includes(item.id))return;
           if(item.bundle){buyBundle(Cargo.bundles.find(b=>b.id===item.bundle),feedback,true);return}
           if(profile.cells<item.cost){feedback.textContent="Earn "+(item.cost-profile.cells).toLocaleString("en-US")+" more tokens for "+item.name+".";return}
           profile.cells-=item.cost;
           profile.pilots.push(item.id);
+          if(pilotStyle)profile.goldPilotStyle=pilotStyle();
         }
         if(wearables)profile[slot]=active?"":item.id;else profile.pilot=item.id;
         sync();drawStore();feedback.textContent=item.name+(active?" removed.":" equipped.");
       };
-      card.append(view,h,desc,button);grid.append(card);
+      card.append(button);grid.append(card);
     }
   }
   function mount(onRestore){
@@ -990,8 +1096,7 @@ const Locker = (() => {
         if(next){e.preventDefault();$(tabIds[next]).click();$(tabIds[next]).focus()}
       };
     }
-    const poster=$("winterCrew").getContext("2d");
-    ART.pilots.filter(p=>p.winter).forEach((p,i)=>ART.sprite(poster,p,27+i*51,53,2.35));
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&screen==="shop")drawStore()});
     $("playerMenu").onclick=()=>{tab="save";navigate("locker")};
     document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$("lockerNote").textContent="";$("saveURL").hidden=true;drawStore()});
     $("export").onclick=async()=>{
@@ -1403,7 +1508,7 @@ const Effects = (() => {
     ART.sprite(c,p,cx,cy,scale,direction,reduce?0:time,pose,strideTime);
     Cargo.accessory(c,Locker.data.companion,p,cx,cy,scale,direction,time);
     Cargo.accessory(c,Locker.data.wear,p,cx,cy,scale,direction,time);
-    if(inRun&&packItem)Cargo.pack(c,packItem,cx-direction*7*scale,cy-5*scale,scale*.85,packItem===goldPack?mode==="play"&&wantsBurn()&&!ride&&!rescue:fx>0,time,Locker.data.packCover);
+    if(inRun&&packItem)Cargo.pack(c,packItem,cx-direction*7*scale,cy-5*scale,scale*.85,packItem===goldPack?mode==="play"&&wantsBurn()&&!ride&&!rescue:fx>0,time,Locker.data.packCover,Locker.data.goldCoverStyle);
     if(inRun&&ride){
       const grip=cy-15,sleeve=p.colors[1],glove=p.colors[3];
       for(const side of [-1,1]){
@@ -1878,7 +1983,7 @@ const Effects = (() => {
       // The pack pops out beside the broken crate, then snaps onto the pilot's back.
       const packX=cx-leg.dir*scale*(7+(1-ease)*9);
       const packY=cy+scale*(4-9*ease)-(taking?Math.sin(u*Math.PI)*12:0);
-      Cargo.pack(c,jet,packX,packY,scale*.85,leg.kind==="boost"&&u<.65,anim,Locker.data.packCover);
+      Cargo.pack(c,jet,packX,packY,scale*.85,leg.kind==="boost"&&u<.65,anim,Locker.data.packCover,Locker.data.goldCoverStyle);
     }
     if(leg.kind==="ride"){
       ART.rect(c,cx-3,cy-21,6,4,"#ffad63");
@@ -1951,7 +2056,7 @@ const Effects = (() => {
       for(let i=0;i<7;i++){const flight=((ART.hash(i+3)*w+flow*t*.4)%w+w)%w;ART.rect(c,flight,i*h/8+12,Math.max(2,Math.abs(flow)*.2),1,"#c4d9df")}c.globalAlpha=1;
     }
     paintPilot(origin+x,sy(z),pilotScale,face,t,true);
-    if(rescue)Cargo.canopy(c,origin+x,sy(z),Locker.choice("pilots"),Locker.data.chuteCover);
+    if(rescue)Cargo.canopy(c,origin+x,sy(z),Locker.choice("pilots"),Locker.data.chuteCover,Locker.data.goldCoverStyle);
     if(map===endless)return;
     const n=clamp(peak/goal,0,1);ART.rect(c,w-8,h*.26,1,h*.46,"#857982");ART.rect(c,w-9,h*.26+h*.46*(1-n),3,Math.max(2,h*.46*n),"#ff915b");
   }
