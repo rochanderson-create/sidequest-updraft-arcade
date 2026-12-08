@@ -188,8 +188,22 @@ const ART = (() => {
     {"id":"beacon","name":"Beacon","desc":"A walking lighthouse with a brass lens and a striped coat.","quest":{"stat":"checkpoints","target":60,"unit":"checkpoints","task":"Activate 60 checkpoints."},"colors":["#263544","#3f5863","#d35e52","#ffe8a5","#899f9d","#c8d9cb"],"shape":["       4","      131","    1333331","   111111111","    1244421","    1444441","    1244421","   111111111","    1666661","    1333331","   166666661","   133333331","   155555551","    121 121","   1221 1221"]},
     {"id":"orrery","name":"Orrery","desc":"A walking brass planetarium. Three moons orbit a violet eclipse inside its glass helmet.","cost":7000000,"bundle":"totality","colors":["#262438","#584a78","#a88ae3","#ffe0a2","#c1894d","#83e9df"],"shape":["       4","     15551","    1533351","   153666351","  15322112351","  15321112351","  15332122351","   153333351","    1555551","   155444551","  15223332251"," 1522354532251"," 1652326232561"," 1512233322151","  1 1555551 1","   1221 1221","   1351 1531","  15551 15551"]},
     {"id":"goldknight","name":"Golden Knight","desc":"Polished gold plate, a crimson plume, and a sunburst on a kite shield.","quest":{"stat":"totalMs","target":900000000,"task":"Log 250 hours of total game time."},"colors":["#302737","#936033","#edb749","#fff0a5","#943543","#e86a57"],"shape":["       155651","      156651","      1551","     123321","    12344331","   1234443331","   1221111311","    13323331","    12323231","  11223333211"," 1551234431231","152331233124431","152443233123431","152343122122231"," 1223213331331","  123122221111","   11 13  131","     123  321","    1331  1331","    1111  1111"]},
-    {"id":"noelpost","name":"Noel Express","desc":"A snowy owl postman with a holly-red coat, brass goggles and a striped parcel.","holidayGift":true,"colors":["#2c2936","#9b3945","#db6053","#fff1d4","#dcad5f","#567362"],"shape":["   41       14","   14411111441","    444444441","   14555455541","   15414541451","   14444544441","    144454441","     1444441","   1123333211","  144322523441","  144323352441","   11222255221","    12332355551","    13332544451","    12222554551","     14411441","    1551 1551"]}
+    {"id":"noelpost","giftDay":25,"name":"Noel Express","desc":"A snowy owl postman with a holly-red coat, brass goggles and a striped parcel.","holidayGift":true,"colors":["#2c2936","#9b3945","#db6053","#fff1d4","#dcad5f","#567362"],"shape":["   41       14","   14411111441","    444444441","   14555455541","   15414541451","   14444544441","    144454441","     1444441","   1123333211","  144322523441","  144323352441","   11222255221","    12332355551","    13332544451","    12222554551","     14411441","    1551 1551"]}
   ];
+  pilots.push(
+    {id:"emberwick",name:"Emberwick",holidayGift:true,giftDay:11,
+     desc:"A little lantern keeper with a live ember under a copper hood.",
+     colors:["#322833","#a95441","#f4a74d","#fff4a1","#547b76","#b5d3be"],
+     shape:["       11","      1221","     133321","    12222221","    16444461","    16311361","    16433461","    12222221","   1255555521","  125615516521","   11 6556 11","      1551","     122221","     16  61","    122  221"]},
+    {id:"ribbonray",name:"Ribbon Ray",holidayGift:true,giftDay:18,
+     desc:"A paper glider folded into a manta ray, trailing two long ribbons.",
+     colors:["#272943","#4b618c","#87a5d2","#e1f3ed","#e67172","#ffcc8d"],
+     shape:["       44"," 4    4334    4"," 34  133331  43"," 23313344331332","  233411114332","   2334334332","    12233221","    15566551","   1511331151","  151 1221 151","  51   21   15","  6    12    6","      1231","     1321","     41"]},
+    {id:"bellhop",name:"Midnight Bellhop",holidayGift:true,giftDay:31,
+     desc:"A clockwork bell in a midnight-blue uniform, polished for the final chime.",
+     colors:["#202334","#414765","#808eb4","#f7ecb4","#d69e51","#fa7061"],
+     shape:["       44","      4554","     122221","    12333321","    14555541","    14311341","     145541","   1122222211","  153326623351","  141325523141","  11 125521 11","    12233221","   1555555551","      1441","     122221","     12  21","    155  551"]}
+  );
   const greg=pilots.find(p=>p.id==="brine");
   const goldGreg={id:"goldgreg",name:"Greg’s Golden Pickle",cost:10000000,leaves:24,winter:true,
     desc:"Greg wears his finest gold rind and a crown hammered from a jar lid. Both styles included.",
@@ -680,7 +694,7 @@ const Locker = (() => {
     ROOFTOPPAYDAY:250000,
     COPPERCOIL:{pilot:"volt"}, MOONLITMOTH:{pilot:"miso"}, NIGHTWATCH:{pilot:"rook"}, STARFALL:{pilot:"nova"},
     TINSELTOES:{pilot:"tinsel"}, ICEDOUT:{pilot:"rime"}, DEADCHANNEL:{pilot:"staticjack"}, CINDERWINGS:{pilot:"ashhydra"},
-    GREGTHEGREAT:{pilot:"brine",bundle:"pickle"}, GOLDENHELM:{pilot:"goldknight"}
+    GREGTHEGREAT:{pilot:"brine",bundle:"pickle"}, GOLDENHELM:{pilot:"goldknight"}, GOLDENPICKLE:{pilot:"goldgreg"}
   };
   let profile=base(),tab="pilots",pending=null,storeOK=true,screen="mode";
   try{const old=localStorage.getItem(key);if(old)profile=valid(JSON.parse(old))}catch{}
@@ -692,6 +706,7 @@ const Locker = (() => {
     3000, 4100, 5600, 7500, 10000, 13500, 18000, 24000,
     32000, 50000, 65000, 85000, 115000, 160000, 250000, 500000
   ];
+  const giftPilots=new Map(ART.pilots.filter(p=>p.giftDay).map(p=>[p.giftDay,p]));
   function depositGift(p,day,schedule=day>=8?"rising":"small"){
     if(p.december2026.includes(day))return;
     let tokens;
@@ -704,7 +719,8 @@ const Locker = (() => {
     }
     p.december2026.push(day);p.cells+=tokens;
     if(day===12&&!p.accessories.includes("parcelcap"))p.accessories.push("parcelcap");
-    if(day===25&&!p.pilots.includes("noelpost"))p.pilots.push("noelpost");
+    const pilot=giftPilots.get(day);
+    if(pilot&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
     return tokens;
   }
   function creatorGift(now=new Date()){
@@ -739,15 +755,16 @@ const Locker = (() => {
       $("wallet").textContent=recipient.cells;$("lockerBalance").textContent=recipient.cells;
       if(!saved){message.textContent="Your gift could not be saved. Check the save warning in the lobby.";button.focus();return}
       const c=art.getContext("2d");c.clearRect(0,0,art.width,art.height);
+      const pilot=giftPilots.get(day);
       if(day===12)Cargo.icon(c,"parcelcap",choice("pilots"));
-      else if(day===25)ART.sprite(c,ART.pilots.find(p=>p.id==="noelpost"),34,50,2.4);
+      else if(pilot)ART.sprite(c,pilot,34,50,2.4);
       else{
         c.fillStyle="#c0803e";c.fillRect(23,17,22,25);c.fillStyle="#f2c56b";c.fillRect(20,20,28,18);
         c.fillStyle="#ffdfa0";c.fillRect(24,18,20,4);c.fillStyle="#b67a36";c.fillRect(31,24,6,11);
       }
       parcel.hidden=true;art.hidden=false;
       const reward=tokens.toLocaleString("en-US")+" tokens";
-      message.textContent=day===12?"Parcel Post Cap + "+reward:day===25?"Noel Express + "+reward:reward;
+      message.textContent=day===12?"Parcel Post Cap + "+reward:pilot?pilot.name+" + "+reward:reward;
       button.focus();
     };
     dialog.showModal();button.focus();
@@ -1514,6 +1531,24 @@ const Effects = (() => {
   let cameraX=0,ride=null,grabAfter=0,footing=null,strideTime=0;
   let detours=[],surfaces=[],flags=[],cables=[],endlessSteps=[],endlessIndex=0;
   let boxes=[],chute=false,rescue=null,boosts=0,packItem=null,usedRibbons=new Set();
+  let bootJumps=0,pickleReady=false;
+  const springBoots={id:"springboots"},emergencyPickle={id:"emergencypickle"};
+  function paintBoots(cx,cy,scale,dir){
+    c.save();c.translate(cx,cy);c.scale(dir*scale,scale);
+    for(const dx of [-5,2]){
+      ART.rect(c,dx,-3,4,2,"#dd8b43");ART.rect(c,dx+1,-1,2,1,"#d7f5ee");
+      ART.rect(c,dx,0,2,1,"#83bfb8");ART.rect(c,dx+1,1,2,1,"#d7f5ee");
+      ART.rect(c,dx,2,5,1,"#495c6e");
+    }
+    c.restore();
+  }
+  function paintPickle(cx,cy,scale){
+    c.save();c.translate(cx,cy);c.scale(scale,scale);
+    ART.rect(c,-3,-4,5,8,"#426539");ART.rect(c,-2,-5,3,10,"#6b943e");
+    ART.rect(c,-2,-3,1,3,"#d9da65");ART.rect(c,0,1,1,2,"#a8bd55");
+    ART.rect(c,-3,-1,5,2,"#f5dfb7");ART.rect(c,-1,-2,1,4,"#d9514e");
+    c.restore();
+  }
   const goldPack={id:"auric",name:"Auric Drive",type:4,body:"#edb642",fire:"#ffe9a4"};
   const tankSeconds=6,boostInputs=new Set();
   let fuelSeconds=0,tapBurn=0;
@@ -1527,6 +1562,8 @@ const Effects = (() => {
     Cargo.accessory(c,Locker.data.companion,p,cx,cy,scale,direction,time);
     Cargo.accessory(c,Locker.data.wear,p,cx,cy,scale,direction,time);
     if(inRun&&packItem)Cargo.pack(c,packItem,cx-direction*7*scale,cy-5*scale,scale*.85,packItem===goldPack?mode==="play"&&wantsBurn()&&!ride&&!rescue:fx>0,time,Locker.data.packCover,Locker.data.goldCoverStyle);
+    if(inRun&&bootJumps)paintBoots(cx,cy,scale,direction);
+    if(inRun&&(pickleReady||rescue?.pickle))paintPickle(cx+direction*7*scale,cy-6*scale,scale*.8);
     if(inRun&&ride){
       const grip=cy-15,sleeve=p.colors[1],glove=p.colors[3];
       for(const side of [-1,1]){
@@ -1535,8 +1572,12 @@ const Effects = (() => {
       }
     }
   }
-  function crateJet(pad){
-    return variation(pad.i,19)<1/8?goldPack:ART.jets[1+Math.floor(variation(pad.i,6)*3)];
+  function crateDrop(pad){
+    const roll=variation(pad.i,19);
+    if(roll<.125)return goldPack;
+    if(roll<.145)return emergencyPickle;
+    if(roll<.345)return springBoots;
+    return ART.jets[1+Math.floor(variation(pad.i,6)*3)];
   }
   function openBox(box){
     landingHeight=Math.max(landingHeight,box.pad.z);box.open=true;Locker.advance("crates");Effects.play("crate");const pilot=Locker.choice("pilots"),[body,fireColour]=Cargo.palette(pilot);
@@ -1547,7 +1588,13 @@ const Effects = (() => {
     }
     z=box.pad.z+16;vz=390;charges=1;
     if(box.rare){Effects.play("rare");
-      const variant=crateJet(box.pad);
+      const variant=crateDrop(box.pad);
+      if(variant===springBoots){bootJumps=3;say("Spring Boots · next 3 landings launch higher");hud();return}
+      if(variant===emergencyPickle){
+        if(pickleReady){earn(40);say("Spare pickle · +40 tokens")}
+        else{pickleReady=true;say("Greg’s Emergency Pickle · fall rescue ready")}
+        hud();return;
+      }
       if(variant===goldPack){
         Locker.advance("goldFinds");packItem=goldPack;boosts=0;fuelSeconds=tankSeconds;
         say("Legendary Auric Drive · hold Boost");hud();return;
@@ -1560,16 +1607,18 @@ const Effects = (() => {
     if(found)say(found.name+" · added to Locker");
     else if(!chute){chute=true;say("Rescue chute packed")}else{earn(40);say("Crate · +40 tokens")}
   }
-  function beginRescue(){
-    Effects.play("chute");chute=false;const candidates=surfaces.filter(p=>!p.broken&&["pad","save","spring"].includes(p.kind)&&p.z<=z-10&&Math.abs(p.x-x)<w*.55);
+  function beginRescue(pickle=false){
+    if(pickle){pickleReady=false;Effects.play("spring");spark(x,z,"#c4e26e",18)}
+    else{chute=false;Effects.play("chute")}
+    const candidates=surfaces.filter(p=>!p.broken&&["pad","save","spring"].includes(p.kind)&&p.z<=z-10&&Math.abs(p.x-x)<w*.55);
     const target=candidates[candidates.length-1]||(map===endless?pads.find(p=>!p.broken&&p.kind==="pad")||pads[0]:pads[checkpoint]);
-    rescue={fromX:x,fromZ:Math.max(z,target.z+32),fromCam:cam,target,t:0};vx=0;vz=0;fx=0;say("Parachute deployed");hud();
+    rescue={fromX:x,fromZ:Math.max(z,target.z+32),fromCam:cam,target,t:0,pickle};vx=0;vz=0;fx=0;say(pickle?"Greg’s Emergency Pickle · rescue!":"Parachute deployed");hud();
   }
   function glide(dt){
     const r=rescue;r.t=Math.min(1,r.t+dt*.82);const ease=r.t*r.t*(3-2*r.t),target=r.target;
-    x=r.fromX+(target.x-r.fromX)*ease;z=r.fromZ+(target.z-r.fromZ)*r.t;
+    x=r.fromX+(target.x-r.fromX)*ease;z=r.fromZ+(target.z-r.fromZ)*r.t+(r.pickle?Math.sin(Math.PI*r.t)*48:0);
     const dest=Math.max(0,target.z-h*.30);cam=r.fromCam+(dest-r.fromCam)*ease;
-    if(r.t===1){Locker.advance("rescues");rescue=null;landingHeight=target.z;land(target);say("Safe landing")}
+    if(r.t===1){if(!r.pickle)Locker.advance("rescues");rescue=null;landingHeight=target.z;land(target);say("Safe landing")}
   }
   function size(){
     const b=canvas.getBoundingClientRect();if(!b.width||!b.height)return;
@@ -1677,13 +1726,13 @@ const Effects = (() => {
   function hud(){
     const cells=charges?"●".repeat(charges):"○",gust=map>=4?(wind()>=0?"  ›":"  ‹"):"";
     const gold=packItem===goldPack,percent=gold?fuelPercent():-1;
-    const key=[meters(peak),earnings,cells,gust,boosts,chute,percent].join("|");if(key===lastHud)return;lastHud=key;
+    const key=[meters(peak),earnings,cells,gust,boosts,chute,percent,bootJumps,pickleReady].join("|");if(key===lastHud)return;lastHud=key;
     $("alt").textContent=meters(peak);$("earned").textContent=earnings;
     const gauge=$("fuel");
     gauge.classList.toggle("gold-fuel",gold);
     if(gold)gauge.style.setProperty("--remaining",percent+"%");
-    gauge.textContent=(gold?"ROCKET FUEL "+percent+"%":boosts?"PACK ×"+boosts:"BOOST "+cells)+(chute?" · CHUTE":"")+gust;
-    $("fuel").setAttribute("aria-label",(gold?"Rocket fuel "+percent+" percent":boosts?boosts+" jetpack shots":charges+" air boosts")+(chute?", parachute ready":"")+(gust?" · wind "+(wind()>=0?"right":"left"):""));
+    gauge.textContent=(gold?"ROCKET FUEL "+percent+"%":boosts?"PACK ×"+boosts:"BOOST "+cells)+(chute?" · CHUTE":"")+(bootJumps?" · BOOTS ×"+bootJumps:"")+(pickleReady?" · PICKLE":"")+gust;
+    $("fuel").setAttribute("aria-label",(gold?"Rocket fuel "+percent+" percent":boosts?boosts+" jetpack shots":charges+" air boosts")+(chute?", parachute ready":"")+(bootJumps?", "+bootJumps+" spring jumps":"")+(pickleReady?", emergency pickle ready":"")+(gust?" · wind "+(wind()>=0?"right":"left"):""));
   }
   let clockOpen=false,playClock=null,wasRunning=false,unsavedTime=0;
   function updatePlayClock(playing,stop=false){
@@ -1738,7 +1787,7 @@ const Effects = (() => {
     previewMap=-1;
     expand();
     Effects.unlock();
-    chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
+    bootJumps=0;pickleReady=false;chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
     if(!retry){cam=0;build();checkpoint=0;peak=0;creditedPeak=0;earnings=0;savedFlags.clear();runTime=0;Locker.beginRun()}
     for(const pad of surfaces){pad.hit=0;pad.broken=false}
     const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
@@ -1795,7 +1844,12 @@ const Effects = (() => {
     }else if(p.kind==="save"&&p.i>checkpoint){
       checkpoint=p.i;if(!savedFlags.has(p.i)){savedFlags.add(p.i);Locker.advance("checkpoints");earn(30)}say((p.chapter||"Checkpoint")+" · +30 tokens");
     }
-    if(!spring&&p.kind!=="break"&&(keyState.has("left")||keyState.has("right")||[...fingers.values()].some(v=>v==="left"||v==="right"))){
+    const boots=!spring&&p.kind!=="break"&&bootJumps>0;
+    if(boots){
+      bootJumps--;vz=565;footing=null;Effects.play("spring");spark(x,z,"#b5efe0",12);
+      say("Spring Boots · "+bootJumps+" jumps left");hud();
+    }
+    if(!spring&&!boots&&p.kind!=="break"&&(keyState.has("left")||keyState.has("right")||[...fingers.values()].some(v=>v==="left"||v==="right"))){
       footing={pad:p,time:.15};vz=0;
     }
     spark(x,z,spring?"#ffad72":"#9eb0b3",spring?12:5);
@@ -1884,6 +1938,7 @@ const Effects = (() => {
     }
     peak=Math.max(peak,z);followHeight(dt);
     if(chute&&vz<0&&z<cam+3){beginRescue();return}
+    if(pickleReady&&vz<0&&z<cam-35){beginRescue(true);return}
     if(z<cam-47){record();overlay("lost","Missed the pad",meters(peak)+" m · "+earnings+" tokens banked",checkpoint?"From checkpoint":"Try again");return}
     if(fx>0){fx-=dt;if(Math.random()<.56)spark(x,z,jet().fire,1,25)}
     surfaces.forEach(p=>p.hit=Math.max(0,p.hit-dt));
@@ -1925,9 +1980,9 @@ const Effects = (() => {
     }
     const cratesByPad=new Map(demoCrates.map(q=>[q.pad,q]));
     demoTokens=cells.filter(q=>demoLoose.includes(q.pad)&&!cratesByPad.has(q.pad)).map(q=>({...q,at:Infinity}));
-    let pack=null,shots=0;
+    let pack=null,shots=0,demoBoots=0,demoPickle=false;
     function segment(ax,az,bx,bz,kind,dir,seconds,height=0){
-      demo.push({ax,az,bx,bz,kind,dir,seconds,height,pack,start:duration});duration+=seconds;
+      demo.push({ax,az,bx,bz,kind,dir,seconds,height,pack,boots:demoBoots>0,pickle:demoPickle,start:duration});duration+=seconds;
     }
     for(let i=first;i<last;i++){
       const a=pads[i],b=pads[i+1],dir=Math.sign(b.x-a.x)||a.heading||1;
@@ -1939,14 +1994,20 @@ const Effects = (() => {
         continue;
       }
       const crate=cratesByPad.get(b),top=b.z+(crate?16:0);
-      const spring=a.kind==="spring";
+      const spring=a.kind==="spring"||demoBoots>0;
       const seconds=pack ? .60 : spring ? .53 : .40;
       const height=pack ? 84 : spring ? 69 : 38;
       segment(a.x,a.z,b.x,top,pack?"boost":"jump",dir,seconds,height);
       if(pack&&--shots===0)pack=null;
+      if(demoBoots&&a.kind!=="spring")demoBoots--;
       if(crate){
         crate.at=duration;
-        if(crate.rare){pack=crateJet(b);shots=pack===goldPack?6:pack.id==="twin"?5:3}
+        if(crate.rare){
+          const drop=crateDrop(b);
+          if(drop===springBoots)demoBoots=3;
+          else if(drop===emergencyPickle)demoPickle=true;
+          else{pack=drop;shots=pack===goldPack?6:pack.id==="twin"?5:3}
+        }
         segment(b.x,top,b.x,b.z,crate.rare?"equip":"smash",dir,crate.rare ? .30 : .13);
       }
     }
@@ -1994,6 +2055,8 @@ const Effects = (() => {
     ART.sprite(c,pilot,cx,cy,scale,leg.dir,anim,pose);
     Cargo.accessory(c,Locker.data.companion,pilot,cx,cy,scale,leg.dir,anim);
     Cargo.accessory(c,Locker.data.wear,pilot,cx,cy,scale,leg.dir,anim);
+    if(leg.boots)paintBoots(cx,cy,scale,leg.dir);
+    if(leg.pickle)paintPickle(cx+leg.dir*7*scale,cy-6*scale,scale*.8);
     if(leg.pack){
       const [body,fire]=Cargo.palette(pilot);
       const jet=leg.pack===goldPack?goldPack:{...leg.pack,body,fire};
@@ -2074,7 +2137,7 @@ const Effects = (() => {
       for(let i=0;i<7;i++){const flight=((ART.hash(i+3)*w+flow*t*.4)%w+w)%w;ART.rect(c,flight,i*h/8+12,Math.max(2,Math.abs(flow)*.2),1,"#c4d9df")}c.globalAlpha=1;
     }
     paintPilot(origin+x,sy(z),pilotScale,face,t,true);
-    if(rescue)Cargo.canopy(c,origin+x,sy(z),Locker.choice("pilots"),Locker.data.chuteCover,Locker.data.goldCoverStyle);
+    if(rescue&&!rescue.pickle)Cargo.canopy(c,origin+x,sy(z),Locker.choice("pilots"),Locker.data.chuteCover,Locker.data.goldCoverStyle);
     if(map===endless)return;
     const n=clamp(peak/goal,0,1);ART.rect(c,w-8,h*.26,1,h*.46,"#857982");ART.rect(c,w-9,h*.26+h*.46*(1-n),3,Math.max(2,h*.46*n),"#ff915b");
   }
@@ -2127,6 +2190,7 @@ const Effects = (() => {
   if(matchMedia("(pointer: coarse)").matches)$("controls").textContent="Hold an arrow to steer. Hold Grab near a cable. Tap Boost to jump off. Hold Boost for the gold jetpack.";
   const briefing=$("briefing");
   for(const pilot of ART.pilots){
+    if(pilot.holidayGift)continue;
     const item=document.createElement("figure"),pic=document.createElement("canvas"),name=document.createElement("figcaption");
     pic.width=pic.height=48;pic.setAttribute("aria-hidden","true");
     ART.sprite(pic.getContext("2d"),pilot,24,39,1.8);name.textContent=pilot.name;
