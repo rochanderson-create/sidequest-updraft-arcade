@@ -85,7 +85,19 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 #timeSummary{display:flex;flex-wrap:wrap;gap:12px 30px;padding:12px 0;border-bottom:1px solid var(--line)}#timeSummary[hidden]{display:none}#timeSummary dt{color:#b5b5b6;font-size:12px}#timeSummary dd{margin:4px 0;font:16px var(--mono);font-variant-numeric:tabular-nums}
 #creatorGift{text-align:center;width:min(360px,92vw);border:1px solid #587464;background:#1a2521;color:#faf2dc;padding:24px;border-radius:8px}
 #creatorGift h2{font-size:32px;margin:8px 0 1px;letter-spacing:-.055em}#creatorGift small{display:block;font:12px var(--mono);color:#e4c78c}#creatorGift .gift-signature{font-size:10px;letter-spacing:.1em;color:#bacbbd}
-#giftArt{display:block;width:136px;height:112px;margin:14px auto 0;image-rendering:pixelated}#giftReward{font-weight:700;margin:6px 0 16px}#creatorGift .primary{margin:auto}
+#giftScene{display:grid;place-items:center;width:136px;height:112px;margin:14px auto 0;position:relative;isolation:isolate}
+#giftArt{width:136px;height:112px;image-rendering:pixelated}#giftReward{font-weight:700;margin:6px 0 16px}#creatorGift .primary{margin:auto}
+#giftParcel{position:relative;width:64px;height:44px;margin-top:20px;background:linear-gradient(90deg,transparent 26px,#f4c865 26px 38px,transparent 38px),#ab3945;box-shadow:inset 0 -5px #0002}
+#giftLid{position:absolute;left:-4px;right:-4px;top:-7px;height:13px;background:linear-gradient(90deg,transparent 30px,#ffdb82 30px 42px,transparent 42px),#df6258;box-shadow:0 4px #54283255}
+#giftLid::before,#giftLid::after{content:"";position:absolute;bottom:100%;width:15px;height:8px;border:4px solid #ffdb82}
+#giftLid::before{right:50%;border-radius:9px 9px 0 8px;transform:skew(18deg)}#giftLid::after{left:50%;border-radius:9px 9px 8px 0;transform:skew(-18deg)}
+#giftScene.opening #giftParcel{animation:giftShake .38s ease-in-out}
+#giftScene.opening #giftLid{animation:giftUnwrap .55s .38s ease-out both}
+#giftScene.opening::before{content:"";position:absolute;top:45%;left:50%;width:4px;height:4px;background:#ffe3a2;box-shadow:-21px -12px #ffe3a2,17px -18px #fff4d3,-31px 5px #d8f0d8,30px 3px #e79174;animation:giftStars .55s .38s ease-out both}
+@keyframes giftShake{25%{transform:rotate(-7deg)}65%{transform:rotate(6deg)}85%{transform:rotate(-3deg)}}
+@keyframes giftUnwrap{0%{transform:none}65%{opacity:1}100%{transform:translate(9px,-33px) rotate(16deg);opacity:0}}
+@keyframes giftStars{from{opacity:0;transform:scale(.4)}45%{opacity:1}to{opacity:0;transform:translateY(-15px) scale(1.6)}}
+@media(prefers-reduced-motion:reduce){#giftScene.opening #giftParcel,#giftScene.opening #giftLid,#giftScene.opening::before{animation:none}}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -126,8 +138,8 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 <button type="button" id="discardTransfer" class="crew-link" hidden>Use another account</button></form></dialog>
 <dialog id="creatorGift" aria-labelledby="giftTitle" aria-describedby="giftReward">
 <small id="giftDate"></small><h2 id="giftTitle">Gift from the creator</h2><small class="gift-signature">(ROCH ANDERSON)</small>
-<canvas id="giftArt" width="68" height="56" aria-hidden="true"></canvas><p id="giftReward"></p>
-<form method="dialog"><button class="primary">Back to lobby</button></form></dialog>
+<div id="giftScene" aria-hidden="true"><div id="giftParcel"><i id="giftLid"></i></div><canvas id="giftArt" width="68" height="56" hidden></canvas></div>
+<p id="giftReward" role="status"></p><button type="button" class="primary" id="giftAction">Claim gift</button></dialog>
 <dialog id="restore"><h2>Load this locker?</h2><p id="restoreInfo"></p><p>Loading this locker replaces the progress in your signed-in account.</p><div class="actions"><button class="primary" id="loadSave">Load save</button><button class="secondary" id="keepSave">Keep current</button></div></dialog>
 <p id="saveWarning" hidden role="alert"></p><div class="sr" role="status" id="announce"></div><script>"use strict";
 if(new Date().getMonth()===11)document.documentElement.dataset.holiday="christmas";
@@ -651,27 +663,50 @@ const Locker = (() => {
     if(day===25&&!p.pilots.includes("noelpost"))p.pilots.push("noelpost");
     return tokens;
   }
-  async function creatorGift(now=new Date()){
-    if(!Accounts.id||now.getUTCFullYear()!==2026||now.getUTCMonth()!==11||document.hidden||$("restore").open||$("creatorGift").open)return;
-    const day=now.getUTCDate(),recipient=profile;
-    if(profile.december2026.some(previous=>previous>=day))return;
-    const tokens=depositGift(profile,day);
-    sync();
-    if(!await Accounts.saved()||profile!==recipient||!Accounts.id)return;
-    const dialog=$("creatorGift");
-    const reward=tokens.toLocaleString("en-US")+" tokens";
+  function creatorGift(now=new Date()){
+    const dialog=$("creatorGift"),recipient=profile,day=now.getUTCDate();
+    if(!Accounts.id||now.getUTCFullYear()!==2026||now.getUTCMonth()!==11||document.hidden||$("restore").open||dialog.open)return;
+    if(recipient.december2026.some(previous=>previous>=day))return;
+    const button=$("giftAction"),scene=$("giftScene"),parcel=$("giftParcel"),art=$("giftArt"),message=$("giftReward");
+    scene.classList.remove("opening");
+    parcel.hidden=false;art.hidden=true;
     $("giftDate").textContent="December "+day;
-    $("giftReward").textContent=day===12?"Parcel Post Cap + "+reward:day===25?"Noel Express + "+reward:reward;
-    const canvas=$("giftArt"),c=canvas.getContext("2d");c.clearRect(0,0,canvas.width,canvas.height);
-    if(day===12)Cargo.icon(c,"parcelcap",choice("pilots"));
-    else if(day===25)ART.sprite(c,ART.pilots.find(p=>p.id==="noelpost"),34,50,2.4);
-    else{
-      c.save();c.translate(12,15);c.scale(2,2);
-      ART.rect(c,1,4,20,13,"#a93844");ART.rect(c,0,2,22,4,"#d65750");ART.rect(c,9,2,4,15,"#f6ce73");
-      ART.line(c,9,2,5,-2,"#ffe19a");ART.line(c,5,-2,4,1,"#ffe19a");ART.line(c,4,1,9,2,"#ffe19a");
-      ART.line(c,12,2,16,-2,"#ffe19a");ART.line(c,16,-2,18,0,"#ffe19a");ART.line(c,18,0,12,2,"#ffe19a");c.restore();
-    }
-    if(!dialog.open)dialog.showModal();
+    message.textContent="A wrapped gift is waiting for you.";
+    button.disabled=false;button.textContent="Claim gift";
+    dialog.oncancel=null;
+    button.onclick=async()=>{
+      if(button.disabled)return;
+      const today=new Date();
+      if(profile!==recipient||!Accounts.id||today.toISOString().slice(0,10)!==now.toISOString().slice(0,10)||recipient.december2026.some(previous=>previous>=day)){
+        dialog.close();creatorGift(today);return;
+      }
+      button.disabled=true;
+      dialog.oncancel=event=>event.preventDefault();
+      const tokens=depositGift(recipient,day);
+      Accounts.save(recipient);
+      button.textContent="Opening…";message.textContent="Unwrapping your gift…";
+      scene.classList.add("opening");
+      const animation=$("giftLid").getAnimations()[0];
+      const [saved]=await Promise.all([Accounts.saved(),animation?.finished.catch(()=>{})]);
+      scene.classList.remove("opening");
+      dialog.oncancel=null;
+      button.disabled=false;button.textContent="Back to lobby";button.onclick=()=>dialog.close();
+      if(profile!==recipient||!Accounts.id){dialog.close();return}
+      $("wallet").textContent=recipient.cells;$("lockerBalance").textContent=recipient.cells;
+      if(!saved){message.textContent="Your gift could not be saved. Check the save warning in the lobby.";button.focus();return}
+      const c=art.getContext("2d");c.clearRect(0,0,art.width,art.height);
+      if(day===12)Cargo.icon(c,"parcelcap",choice("pilots"));
+      else if(day===25)ART.sprite(c,ART.pilots.find(p=>p.id==="noelpost"),34,50,2.4);
+      else{
+        c.fillStyle="#c0803e";c.fillRect(23,17,22,25);c.fillStyle="#f2c56b";c.fillRect(20,20,28,18);
+        c.fillStyle="#ffdfa0";c.fillRect(24,18,20,4);c.fillStyle="#b67a36";c.fillRect(31,24,6,11);
+      }
+      parcel.hidden=true;art.hidden=false;
+      const reward=tokens.toLocaleString("en-US")+" tokens";
+      message.textContent=day===12?"Parcel Post Cap + "+reward:day===25?"Noel Express + "+reward:reward;
+      button.focus();
+    };
+    dialog.showModal();button.focus();
   }
   function mergeRecords(local,imported){
     const p=valid(local),other=valid(imported);
