@@ -118,6 +118,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 #launchLine{position:absolute;top:66px;right:14px;z-index:2;color:#e0f8ec;background:#173b38;border:1px solid #71ac9b;border-radius:6px;min-height:38px;padding:6px 12px;font:600 12px var(--mono)}
 #chaseHud{position:absolute;left:14px;top:64px;pointer-events:none;border-left:3px solid #ff997c;background:#13212bec;color:#ffdfb3;font:600 11px/1.5 var(--mono);padding:5px 8px;white-space:pre-line}
 #hatBonus{margin-top:10px}
+#stage #message{white-space:normal;width:max-content;max-width:90%;text-align:center}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -226,15 +227,15 @@ const ART = (() => {
     shape:["       666","      12221","     6666666",...greg.shape.slice(2,5),"   16611611661","   12211211221",...greg.shape.slice(7)]};
   pilots.push(goldGreg,
     {id:"catburglar",name:"Rooftop Robber",desc:"A rooftop runner with a striped jumper, domino mask and canvas loot sack.",
-     quest:{stat:"chaseCaches",target:12,unit:"Chase caches",task:"Open 12 prototype caches in Chase Beta."},
+     quest:{stat:"chaseCaches",target:12,unit:"Chase caches",task:"Open 12 loot crates in Chase Beta."},
      colors:["#201e31","#514360","#d0bdd5","#ffcd90","#936344","#e5aa56"],
      shape:["     222222","    12222221","    14444441","    11311311","    14444441","   551222215","  56513333125","  15512222131","   113333331","    12222221","    13333331","     12 21","    122 221"]},
     {id:"nightcop",name:"Night Shift Cop",desc:"A skyway officer in a navy greatcoat with a brass star and radio.",
      quest:{stat:"chaseRelays",target:6,unit:"Chase relays",task:"Reach 6 relay rooftops across your Chase Beta runs."},
      colors:["#202535","#344d74","#6694bc","#e3b493","#ffd26e","#a7eeee"],
      shape:["     222522","    12255221","    11111111","    14414441","     144441","   112333221","  12235532221","  14122222141","   112116211","    12222221","     12 21","    111 111"]},
-    {id:"airpost",name:"Airship Mechanic",desc:"A blimp mechanic with copper goggles and a long green flight scarf.",
-     quest:{stat:"chaseBlimps",target:3,unit:"airship caches",task:"Collect 3 blimp caches in Chase Beta."},
+    {id:"airpost",name:"Airship Mechanic",desc:"A skyway mechanic with copper goggles and a long green flight scarf.",
+     quest:{stat:"chaseBlimps",target:3,unit:"vault crates",task:"Open 3 gold vault crates in Chase Beta."},
      colors:["#252c37","#9a5e49","#d69456","#ffe4b3","#58af9e","#a6ead2"],
      shape:["    2222222","   123333321","   155115511","   166116611","    1444441","   155555551","  12322522155","  141233321 55","   11233221  6","    1222221","     12 21","    133 331"]}
   );
@@ -1495,7 +1496,7 @@ const Effects = (() => {
 (() => {
   const $=id=>document.getElementById(id),canvas=$("world"),c=canvas.getContext("2d");
   const endless=ART.maps.length,chase=endless+1;
-  const maps=[...ART.maps,["Endless","OPEN FREQUENCY","Survival","Climb as far as you can. Every twelfth platform carries a relay flag."],["Chase Beta","NIGHT PURSUIT","Endless pursuit","Climb the rooftops, outrun patrol cars and board supply blimps. Lingering beside a patrol fills the capture meter."]];
+  const maps=[...ART.maps,["Endless","OPEN FREQUENCY","Survival","Climb as far as you can. Every twelfth platform carries a relay flag."],["Chase Beta","NIGHT PURSUIT","Endless pursuit","Bounce across the rooftops while officers jump after you. Break teal crates for gear and tokens. Gold vault crates carry two prizes."]];
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const keyState=new Set(),fingers=new Map(),particles=[];
   // Each summit has a fixed itinerary. Spaces mark places to catch your breath.
@@ -1656,46 +1657,86 @@ const Effects = (() => {
   }
   let patrols=[],heat=1,capture=0,smokeUntil=0,magnetUntil=0,shield=false,graceUntil=0;
   const afterburner={id:"afterburner",name:"Comet Pack",type:2,power:650,body:"#5ddac0",fire:"#ffbd75"};
-  function prototypeLoot(pad){
+  const officerSkin=ART.pilots.find(p=>p.id==="nightcop");
+  let bountyUntil=0;
+  const chasePrizes=[
+    ()=>{shield=true;return "Capture shield"},
+    ()=>{magnetUntil=Math.max(magnetUntil,runTime)+24;return "Vault magnet · 24s"},
+    ()=>{smokeUntil=Math.max(smokeUntil,runTime)+12;capture=0;return "Fog capsule · 12s"},
+    ()=>{packItem=afterburner;boosts=8;fuelSeconds=0;return "Comet Pack ×8"},
+    ()=>{lineShots+=6;return "Zipline reel +6"},
+    ()=>{pickleReady=true;chute=true;return "Double rescue kit"},
+    ()=>{bountyUntil=Math.max(bountyUntil,runTime)+18;return "Double bounty · 18s"},
+    ()=>{vz=Math.max(vz,820);charges=2;return "Skyburst + double air boost"},
+    ()=>{return "Jackpot +"+earn(2500*heat)+" tokens"}
+  ];
+  function isVault(box){return box.vault||(matchPerks.has("luck")&&variation(box.pad.i,73)<.5)}
+  function prototypeLoot(box){
+    const i=box.pad.i,vault=isVault(box);
     Locker.advance("chaseCaches");
-    const roll=Math.floor(variation(pad.i,91)*5);
-    let note;
-    if(roll===0){shield=true;note="Bumper shield · cancels one capture"}
-    if(roll===1){magnetUntil=runTime+18;note="Vault magnet · 18 seconds"}
-    if(roll===2){smokeUntil=runTime+9;capture=0;note="Fog capsule · patrols lose you for 9s"}
-    if(roll===3){packItem=afterburner;boosts=6;fuelSeconds=0;note="Comet Pack · 6 super boosts"}
-    if(roll===4){note="Vault case · +"+earn(250+50*heat)+" tokens"}
-    if(pad.blimp){Locker.advance("chaseBlimps");note+=" · blimp +"+earn(500)}
-    Effects.play("rare");spark(x,z,"#74f6d4",16);say(note);hud();
+    if(vault)Locker.advance("chaseBlimps"); // Keep existing quest progress from the airship version.
+    const first=Math.floor(variation(i,91)*chasePrizes.length);
+    const credits=earn(vault?2000+500*heat:200+100*heat+25*Math.floor(variation(i,97)*8));
+    const drops=[chasePrizes[first]()];
+    if(vault){
+      const offset=1+Math.floor(variation(i,93)*(chasePrizes.length-1));
+      drops.push(chasePrizes[(first+offset)%chasePrizes.length]());
+    }
+    Effects.play("rare");spark(x,z,vault?"#ffdf83":"#74f6d4",vault?28:16);
+    say(drops.join(" + ")+" · +"+credits.toLocaleString("en-US")+" tokens");
+    toastTime=vault?3.5:2.5;hud();
+  }
+  function placeOfficer(lane){
+    const entry=pads.filter(p=>!p.broken&&p.kind!=="break"&&p.z<z-55-lane*16).at(-1)||pads[0];
+    return {pad:entry,x:pos(entry)+(lane%2?1:-1)*entry.width*.28,z:entry.z,face:1,wait:.55+lane*.18,hop:null};
+  }
+  function moveOfficer(officer,lane,dt,screened){
+    if(!officer.hop){
+      const pad=officer.pad;
+      const goal=clamp(x,pos(pad)-pad.width*.35,pos(pad)+pad.width*.35);
+      officer.x+=clamp(goal-officer.x,-58*dt,58*dt);officer.z=pad.z;
+      officer.wait-=dt;
+      if(officer.wait>0||screened)return;
+      const direction=z>=pad.z+12?1:z<pad.z-18?-1:0;
+      if(!direction)return;
+      const step=pads.findIndex(p=>p===pad);
+      let target;
+      for(let k=1;k<=3;k++){
+        const next=pads[step+direction*k];
+        if(next&&!next.broken&&next.kind!=="break"){target=next;break}
+      }
+      if(!target)return;
+      officer.face=Math.sign(pos(target)-officer.x)||officer.face;
+      officer.hop={fromX:officer.x,fromZ:pad.z,target,t:0,duration:Math.max(.35,.78-.055*heat+lane*.018)};
+    }
+    const j=officer.hop;
+    j.t=Math.min(1,j.t+dt/j.duration);
+    officer.x=j.fromX+(pos(j.target)-j.fromX)*j.t;
+    officer.z=j.fromZ+(j.target.z-j.fromZ)*j.t+4*j.t*(1-j.t)*(35+heat*2);
+    if(j.t===1){officer.pad=j.target;officer.hop=null;officer.wait=.26-.035*heat+lane*.015}
   }
   function updatePatrols(dt){
     heat=Math.min(5,1+Math.floor(meters(peak)/80));
-    while(patrols.length<heat){
-      const lane=patrols.length,side=lane%2?-1:1;
-      patrols.push({x:x+side*(84+16*lane),z:z-88-lane*12});
-    }
+    while(patrols.length<heat)patrols.push(placeOfficer(patrols.length));
     const screened=smokeUntil>runTime;
     let close=false;
-    patrols.forEach((car,i)=>{
-      const side=i%2?-1:1;
-      // Reinforcements regroup outside the play area when the player outruns them.
-      if(z-car.z>h+160){car.x=x+side*(w*.56+22);car.z=z-35+i*10}
-      const tx=x+Math.sin(runTime*.8+i*1.7)*(12+4*i)+(screened?side*155:0);
-      const tz=z+8+(i%2?42:-9)*Math.sin(runTime*.6+i);
-      car.x+=clamp(tx-car.x,-1,1)*Math.min(Math.abs(tx-car.x),(48+heat*8+i*4)*dt);
-      car.z+=clamp(tz-car.z,-1,1)*Math.min(Math.abs(tz-car.z),(48+heat*9+i*3)*dt);
-      if(Math.hypot(car.x-x,car.z-z-8)<24)close=true;
-    });
+    for(let i=0;i<patrols.length;i++){
+      let officer=patrols[i];
+      if(!pads.includes(officer.pad)||z-officer.z>h+160)officer=patrols[i]=placeOfficer(i);
+      moveOfficer(officer,i,dt,screened);
+      if(Math.hypot(officer.x-x,officer.z-z)<22)close=true;
+    }
     capture=clamp(capture+(close&&!screened&&runTime>graceUntil&&!rescue?dt*.72:-dt*.48),0,1);
     if(capture>=1){
       if(shield){shield=false;smokeUntil=runTime+4;capture=0;spark(x,z,"#80ead6",18);say("Shield broke · patrols scattered")}
       else{record();overlay("lost","Caught by the patrol",meters(peak)+" m climbed · "+earnings+" tokens banked","Run again")}
     }
-    const effect=screened?" · FOG":shield?" · SHIELD":magnetUntil>runTime?" · MAGNET":"";
+    const effect=bountyUntil>runTime?" · 2× BOUNTY":screened?" · FOG":shield?" · SHIELD":magnetUntil>runTime?" · MAGNET":"";
     const status="HEAT "+heat+"/5 · "+patrols.length+(heat===1?" COP":" COPS")+effect+"\nCAPTURE "+Math.round(capture*100)+"%";
     if($("chaseHud").textContent!==status)$("chaseHud").textContent=status;
   }
   function openBox(box){
+    if(box.open)return;
     landingHeight=Math.max(landingHeight,box.pad.z);box.open=true;Locker.advance("crates");Effects.play("crate");const pilot=Locker.choice("pilots"),[body,fireColour]=Cargo.palette(pilot);
     for(let i=0;i<8;i++){
       particles.push({x:pos(box.pad)+(i%4-1.5)*4,z:box.pad.z+4+Math.floor(i/4)*7,
@@ -1703,7 +1744,7 @@ const Effects = (() => {
         width:i%3+3,color:i%2?"#637d90":"#425b70"});
     }
     z=box.pad.z+16;vz=390;charges=1;
-    if(map===chase&&box.prototype){prototypeLoot(box.pad);return}
+    if(map===chase){prototypeLoot(box);return}
     if(rareBox(box)){Effects.play("rare");
       const variant=crateDrop(box.pad);
       if(variant===zipLauncher){lineShots=3;say("Portable Zipline Launcher · press Q or tap Launch");hud();return}
@@ -1788,19 +1829,25 @@ const Effects = (() => {
   function extendChase(){
     let last=pads[pads.length-1];
     for(let n=0;n<28;n++){
-      const i=last.i+1,tier=Math.min(10,Math.floor(i/12)),dir=Math.floor(i/4)%2?1:-1;
-      const blimp=i%16===8,relay=i%12===0;
-      const kind=relay?"save":blimp?"pad":i%7===4?"spring":tier>1&&i%6===3?"break":tier&&i%8===1?"move":"pad";
-      const pad={i,x:last.x+dir*(42+variation(i,82)*22+tier*2),z:last.z+34+tier*1.8+variation(i,83)*12,
-        width:blimp?98:relay?75:67-tier*2,kind,blimp,hit:0,broken:false,heading:dir};
+      const i=last.i+1,tier=Math.min(10,Math.floor(i/12));
+      const route=Math.floor(variation(Math.floor(i/8),109)*3);
+      const dir=(Math.floor(i/(route+2))%2?1:-1),span=[50,68,36][route],rise=[35,27,46][route];
+      const vault=i%12===8,relay=i%12===0;
+      const kind=relay?"save":vault?"pad":i%7===4?"spring":tier>1&&i%6===3?"break":tier&&i%8===1?"move":"pad";
+      const pad={i,x:last.x+dir*(span+variation(i,82)*18+tier*1.5),z:last.z+rise+tier*1.5+variation(i,83)*12,
+        width:vault?73:relay?75:67-tier*2,kind,hit:0,broken:false,heading:dir};
       if(i%14===11){last.zipTo=pad;last.heading=dir;last.cableType="D"}
+      if(i%10===5){
+        const side={i:-i,x:last.x-dir*65,z:last.z+20,width:52,kind:"pad",branch:true,broken:false,hit:0};
+        detours.push(side);boxes.push({pad:side,rare:true,vault:false,open:false});
+      }
       pads.push(pad);last=pad;
-      if(blimp||i%3===1){boxes.push({pad,rare:true,prototype:blimp||i%6===1,open:false})}
+      if(vault||i%3===1){boxes.push({pad,rare:true,vault,open:false})}
       else cells.push({pad,z:pad.z+20,got:false,value:i%3===0?5:1});
     }
     const floor=cam-Math.max(700,h*2);
-    pads=pads.filter(p=>p.z>=floor);boxes=boxes.filter(b=>b.pad.z>=floor);cells=cells.filter(q=>q.pad.z>=floor);
-    indexSurfaces();
+    pads=pads.filter(p=>p.z>=floor);detours=detours.filter(p=>p.z>=floor);
+    boxes=boxes.filter(b=>b.pad.z>=floor);cells=cells.filter(q=>q.pad.z>=floor);indexSurfaces();
   }
   function extendEndless(){
     if(map===chase){extendChase();return}
@@ -1906,7 +1953,7 @@ const Effects = (() => {
     Locker.record(map,height,Math.max(0,height-creditedPeak));
     creditedPeak=Math.max(creditedPeak,height);$("best").textContent=Locker.data.best[map]+" m";
   }
-  function earn(n){const amount=matchPerks.has("triple")?3*n:n;earnings+=amount;Locker.earn(amount);return amount}
+  function earn(n){const amount=n*(matchPerks.has("triple")?3:1)*(map===chase&&bountyUntil>runTime?2:1);earnings+=amount;Locker.earn(amount);return amount}
   const stage=$("stage");
   const fullElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
   function expand(){
@@ -1926,7 +1973,7 @@ const Effects = (() => {
     previewMap=-1;
     expand();
     Effects.unlock();
-    patrols=[];heat=1;capture=0;shield=false;smokeUntil=0;magnetUntil=0;graceUntil=5;
+    bountyUntil=0;patrols=[];heat=1;capture=0;shield=false;smokeUntil=0;magnetUntil=0;graceUntil=5;
     matchPerks=Locker.takeHatPerks();lineShots=0;pickleReady=false;chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
     if(!retry){cam=0;build();checkpoint=0;peak=0;creditedPeak=0;earnings=0;savedFlags.clear();runTime=0;Locker.beginRun()}
     for(const pad of surfaces){pad.hit=0;pad.broken=false}
@@ -2157,7 +2204,9 @@ const Effects = (() => {
       if(portable)demoLines--;
       if(crate){
         crate.at=duration;
-        if(crate.rare){
+        if(map===chase){
+          if(Math.floor(variation(b.i,91)*chasePrizes.length)===3){pack=afterburner;shots=8}
+        }else if(crate.rare){
           const drop=crateDrop(b);
           if(drop===zipLauncher)demoLines=3;
           else if(drop===emergencyPickle)demoPickle=true;
@@ -2178,7 +2227,7 @@ const Effects = (() => {
     const {x:px,z:pz,base,arc}=previewPose(leg,u);
     const left=w*(w<395?.66:.65)-px,floor=h*.69+base+arc*.14;
     const theme=map===endless?Math.floor(base/1800)%endless:map,anim=previewTime;
-    if(map===chase)cityBackdrop(base,anim,px);else ART.scenery(c,w,h,theme,base,anim,px);
+    ART.scenery(c,w,h,map===chase?0:theme,base,anim,px);
     for(const p of demoLoose){
       const xx=left+p.x,yy=floor-p.z;
       if(p.zipTo){
@@ -2187,7 +2236,7 @@ const Effects = (() => {
         for(const [sx,sy,deck] of [[ax,ay,yy],[bx,by,floor-p.zipTo.z]]){ART.rect(c,sx-1,sy,3,deck-sy,"#77918b");ART.rect(c,sx-4,sy-2,8,4,"#ffdca8")}
       }
       if(xx< -80||xx>w+80||yy< -20||yy>h+20)continue;
-      if(map===chase)roofArt(xx,yy,p);else ART.pad(c,xx-p.width/2,yy,p.width,p.kind,0);if(p.branch)ART.rect(c,xx-6,yy+2,12,2,"#75d9c9");
+      ART.pad(c,xx-p.width/2,yy,p.width,p.kind,0);if(p.branch)ART.rect(c,xx-6,yy+2,12,2,"#75d9c9");
     }
     for(const q of demoCrates){
       const age=anim-q.at,xx=left+q.pad.x,yy=floor-q.pad.z;
@@ -2205,7 +2254,11 @@ const Effects = (() => {
       const radius=2+age*35,color=q.value===5?"#e5c5ff":"#ffda98";
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])ART.rect(c,xx+dx*radius,yy+dy*radius,2,1,color);
     }
-    if(map===chase)patrolArt(left+px-72,floor-pz+22,0,anim);
+    if(map===chase){
+      const lag=(anim+duration-.46)%duration,trail=demo.find(q=>lag<q.start+q.seconds)||leg;
+      const u=clamp((lag-trail.start)/trail.seconds,0,1),p=previewPose(trail,u);
+      ART.sprite(c,officerSkin,left+p.x-4,floor-p.z,1.45,trail.dir,anim,u<.5?"rise":"fall");
+    }
     const pilot=Locker.choice("pilots"),cx=left+px,cy=floor-pz,scale=1.8;
     const pose=leg.kind==="ride"?"ride":u<.48?"rise":"fall";
     ART.sprite(c,pilot,cx,cy,scale,leg.dir,anim,pose);
@@ -2272,44 +2325,12 @@ const Effects = (() => {
     ART.rect(c,px-3,py-2,6,4,"#37424e");ART.rect(c,px-1,py+2,2,5,"#ded1ae");ART.rect(c,px-4,py+6,8,2,"#ffad63");
     if(ride&&ride.pad===p&&!reduce){const phase=(runTime*12)%1;ART.rect(c,px-dir*(4+phase*7),py+phase*4,2,1,"#ffce85")}
   }
-  function cityBackdrop(height,time,pan){
-    const r=(x,y,ww,hh,col)=>ART.rect(c,x,y,ww,hh,col);
-    const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#112334");sky.addColorStop(.62,"#405a6a");sky.addColorStop(1,"#e39976");
-    c.fillStyle=sky;c.fillRect(0,0,w,h);
-    const moonY=h*.22+8*Math.sin(height/2500);ART.disc(c,w*.73,moonY,18,"#ffe3b4");
-    for(let layer=0;layer<2;layer++){
-      const off=pan*(layer ? .17 : .08),span=layer?43:32;
-      for(let i=Math.floor(off/span)-1;i<Math.ceil((off+w)/span)+1;i++){
-        const xx=i*span-off,yy=h*(layer ? .71 : .49)-ART.hash(i+layer*91)*58+10*Math.sin(height/650+i*.2);
-        r(xx,yy,span-4,h,layer?"#263644":"#425564");
-        for(let j=0;j<4;j++){r(xx+5+j*6,yy+6,2,4,j%3?"#678487":"#d7b88e");r(xx+6+j*6,yy+16,2,2,"#55727c")}
-        if(i%4===0){r(xx+8,yy-15,1,15,"#253847");r(xx+7,yy-16,3,2,"#ff9971")}
-      }
-    }
-    const bridge=h*.85;r(0,bridge,w,5,"#172a39");
-    for(let i=0;i<5;i++){const xx=((i*99+time*17-pan*.07)%(w+32)+w+32)%(w+32)-16;r(xx,bridge-3,13,3,"#b78066");r(xx+11,bridge-3,3,1,"#ffe2a8")}
-  }
-  function roofArt(xx,yy,pad){
-    const w=pad.width,left=xx-w/2,r=(a,b,d,e,col)=>ART.rect(c,a,b,d,e,col);
-    if(pad.blimp){
-      r(left+9,yy,w-18,3,"#ffe0a9");r(left+4,yy+3,w-8,5,"#e4a16e");r(left,yy+8,w,9,"#be6956");r(left+7,yy+17,w-14,5,"#83475a");
-      for(const f of [.2,.5,.8])r(left+w*f,yy+3,3,18,"#e9b784");
-      r(left-8,yy+8,10,4,"#704d5c");r(xx-12,yy+23,25,5,"#354958");r(xx-8,yy+24,4,2,"#a6ede3");return;
-    }
-    const edge={save:"#7ef4ce",spring:"#ffd878",break:"#ed977a",move:"#98bbe2"}[pad.kind]||"#bccacf";
-    r(left,yy,w,3,edge);r(left+2,yy+3,w-4,11,"#314556");r(left+5,yy+14,w-10,3,"#243541");
-    for(let i=7;i<w-6;i+=12)r(left+i,yy+6,5,3,pad.i%2?"#afc8bc":"#e2bb86");
-    if(pad.kind==="spring"||pad.kind==="break")for(let i=3;i<w-3;i+=9)r(left+i,yy,3,3,"#665261");
-  }
-  function patrolArt(xx,yy,i,time){
-    const r=(a,b,d,e,col)=>ART.rect(c,xx+a,yy+b,d,e,col);
-    r(-14,-6,27,7,"#152538");r(-9,-10,17,4,"#294d69");r(-6,-9,9,3,"#acdbde");r(-13,-4,24,3,"#d7e2d7");
-    r(-11,1,5,3,"#152331");r(6,1,5,3,"#152331");r(-4,-12,4,2,"#ff826f");r(0,-12,4,2,"#76d8ff");r(10,-5,3,2,"#ffe9b9");
-    r(-10,4,4,2+Math.floor(2*(1+Math.sin(time*5+i))),"#78cfde");r(6,4,4,2,"#78cfde");
-  }
   function drawBox(box,xx,yy,rare){
     Cargo.crate(c,xx,yy,rare);
-    if(box.prototype){ART.rect(c,xx-7,yy-12,14,4,"#2c706a");ART.rect(c,xx-2,yy-13,4,6,"#9ffbe1")}
+    if(map!==chase)return;
+    const gold=isVault(box),metal=gold?"#ffc564":"#6ad8c6",glint=gold?"#ffedac":"#baffeb";
+    ART.rect(c,xx-8,yy-13,16,2,metal);ART.rect(c,xx-5,yy-11,2,9,metal);ART.rect(c,xx+4,yy-11,2,9,metal);
+    ART.rect(c,xx-2,yy-10,4,4,glint);ART.rect(c,xx,yy-8,1,2,"#343642");
   }
   function draw(t){
     if(mode==="idle"){idle(t);return}
@@ -2320,10 +2341,10 @@ const Effects = (() => {
     viewBaseline=locked?z+h/2+Locker.choice("pilots").shape.length*pilotScale/2:h-inset+cam;
     const viewHeight=viewBaseline-h+inset;
     const origin=w/2-viewX;
-    if(map===chase)cityBackdrop(viewHeight,t,viewX);else ART.scenery(c,w,h,map===endless?Math.floor(Math.max(0,cam)/2500)%endless:map,viewHeight,t,viewX);
+    ART.scenery(c,w,h,map===chase?0:map===endless?Math.floor(Math.max(0,cam)/2500)%endless:map,viewHeight,t,viewX);
     for(const p of cables)drawCable(p,origin);
     if(ride?.pad.portable)drawCable(ride.pad,origin);
-    for(const p of surfaces){const y=sy(p.z);if(p.broken||y< -20||y>h+5)continue;if(map===chase)roofArt(origin+pos(p),y,p);else ART.pad(c,origin+pos(p)-p.width/2,y,p.width,map===7&&!p.branch&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0?"spring":p.kind,p.hit);
+    for(const p of surfaces){const y=sy(p.z);if(p.broken||y< -20||y>h+5)continue;ART.pad(c,origin+pos(p)-p.width/2,y,p.width,map===7&&!p.branch&&p.kind==="pad"&&Math.sin(runTime*2+p.i)>0?"spring":p.kind,p.hit);
       if(p.branch){ART.rect(c,origin+p.x-6,y+2,12,2,"#75d9c9")}
       if(map===6&&p.i%5===3&&!usedRibbons.has(p.i)){const cx=origin+pos(p);for(let i=-1;i<=1;i++){const lift=(runTime*12)%8;ART.line(c,cx+i*9-3,y-28-lift,cx+i*9,y-32-lift,"#a2dccc");ART.line(c,cx+i*9,y-32-lift,cx+i*9+3,y-28-lift,"#a2dccc")}}}
     for(const b of boxes){const y=sy(b.pad.z);if(!b.open&&y>=0&&y<h+20)drawBox(b,origin+pos(b.pad),y,rareBox(b))}
@@ -2333,7 +2354,10 @@ const Effects = (() => {
       const flow=wind();c.globalAlpha=.42;
       for(let i=0;i<7;i++){const flight=((ART.hash(i+3)*w+flow*t*.4)%w+w)%w;ART.rect(c,flight,i*h/8+12,Math.max(2,Math.abs(flow)*.2),1,"#c4d9df")}c.globalAlpha=1;
     }
-    if(map===chase)patrols.forEach((car,i)=>patrolArt(origin+car.x,sy(car.z),i,t));
+    if(map===chase)for(const cop of patrols){
+      const pose=cop.hop?(cop.hop.t<.5?"rise":"fall"):"walk";
+      ART.sprite(c,officerSkin,origin+cop.x,sy(cop.z),pilotScale,cop.face,t,pose,runTime*17);
+    }
     paintPilot(origin+x,sy(z),pilotScale,face,t,true);
     if(rescue&&!rescue.pickle)Cargo.canopy(c,origin+x,sy(z),Locker.choice("pilots"),Locker.data.chuteCover,Locker.data.goldCoverStyle);
     if(map>=endless)return;
