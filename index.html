@@ -261,6 +261,7 @@ const ART = (() => {
   function line(c,x,y,a,b,col){const steps=Math.max(Math.abs(a-x),Math.abs(b-y),1);for(let j=0;j<=steps;j++)rect(c,x+(a-x)*j/steps,y+(b-y)*j/steps,1,1,col)}
   function hash(i){const n=Math.sin(i*37.719+27.49)*45367.341;return n-Math.floor(n)}
   function sprite(c,item,x,y,scale=1,face=1,t=0,pose="",stride=0){
+    if(item.id==="nightcop")scale*=1.16;
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale*face,scale);
     const n=item.shape.length;
     for(let i=0;item.cost>=20000&&i<3;i++){
@@ -1496,7 +1497,7 @@ const Effects = (() => {
 (() => {
   const $=id=>document.getElementById(id),canvas=$("world"),c=canvas.getContext("2d");
   const endless=ART.maps.length,chase=endless+1;
-  const maps=[...ART.maps,["Endless","OPEN FREQUENCY","Survival","Climb as far as you can. Every twelfth platform carries a relay flag."],["Chase Beta","NIGHT PURSUIT","Endless pursuit","Bounce across the rooftops while officers jump after you. Break teal crates for gear and tokens. Gold vault crates carry two prizes."]];
+  const maps=[...ART.maps,["Endless","OPEN FREQUENCY","Survival","Climb as far as you can. Every twelfth platform carries a relay flag."],["Chase Beta","NIGHT PURSUIT","Endless pursuit","Outrun up to 100 cops. Watch the roofs above for intercept teams. Break teal crates for gear and tokens, or gold vault crates for two prizes."]];
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const keyState=new Set(),fingers=new Map(),particles=[];
   // Each summit has a fixed itinerary. Spaces mark places to catch your breath.
@@ -1686,15 +1687,40 @@ const Effects = (() => {
     say(drops.join(" + ")+" · +"+credits.toLocaleString("en-US")+" tokens");
     toastTime=vault?3.5:2.5;hud();
   }
-  function placeOfficer(lane){
-    const entry=pads.filter(p=>!p.broken&&p.kind!=="break"&&p.z<z-55-lane*16).at(-1)||pads[0];
-    return {pad:entry,x:pos(entry)+(lane%2?1:-1)*entry.width*.28,z:entry.z,face:1,wait:.55+lane*.18,hop:null};
+  const transportCycle=["cruiser","helicopter","bike","van","helicopter","cruiser"];
+  const eliteSkin={...officerSkin,colors:["#17283c","#294b64","#75cacc","#e3b493","#ffe29a","#a7eeee"]};
+  let arrest=null;
+  function placeOfficer(lane,reinforcement=false){
+    const vehicle=lane?transportCycle[(lane-1)%transportCycle.length]:null;
+    const elite=vehicle==="helicopter"||vehicle==="van";
+    const spread=variation(lane,84);
+    const safe=pads.filter(p=>!p.broken&&p.kind!=="break");
+    const marker=elite?z+75+spread*90:z-45-spread*135;
+    const entry=(elite?safe.find(p=>p.z>=marker):safe.filter(p=>p.z<=marker).at(-1))||(elite?safe.at(-1):safe[0]);
+    const officer={pad:entry,x:pos(entry)+(spread-.5)*entry.width*.65,z:entry.z,face:spread<.5?1:-1,
+      wait:.42+spread*.45,hop:null,elite,spread,arrival:null};
+    if(reinforcement&&vehicle){
+      officer.arrival={vehicle,time:0,duration:vehicle==="helicopter"?1.9:1.25,side:officer.face};
+      if(vehicle==="helicopter")officer.z+=112;
+    }
+    return officer;
   }
-  function moveOfficer(officer,lane,dt,screened){
+  function advanceArrival(officer,dt){
+    const a=officer.arrival;
+    a.time=Math.min(a.duration,a.time+dt);
+    const u=a.time/a.duration,air=a.vehicle==="helicopter";
+    const unload=clamp((u-.36)/.42,0,1);
+    officer.x=pos(officer.pad);
+    officer.z=officer.pad.z+(air?(1-unload)*112:0);
+    if(u===1)officer.arrival=null;
+  }
+  function moveOfficer(officer,dt,screened){
+    if(officer.arrival){advanceArrival(officer,dt);return}
     if(!officer.hop){
       const pad=officer.pad;
-      const goal=clamp(x,pos(pad)-pad.width*.35,pos(pad)+pad.width*.35);
-      officer.x+=clamp(goal-officer.x,-58*dt,58*dt);officer.z=pad.z;
+      const goal=clamp(x+(officer.spread-.5)*18,pos(pad)-pad.width*.35,pos(pad)+pad.width*.35);
+      const pace=(officer.elite?92:60)*dt;
+      officer.x+=clamp(goal-officer.x,-pace,pace);officer.z=pad.z;
       officer.wait-=dt;
       if(officer.wait>0||screened)return;
       const direction=z>=pad.z+12?1:z<pad.z-18?-1:0;
@@ -1707,33 +1733,48 @@ const Effects = (() => {
       }
       if(!target)return;
       officer.face=Math.sign(pos(target)-officer.x)||officer.face;
-      officer.hop={fromX:officer.x,fromZ:pad.z,target,t:0,duration:Math.max(.35,.78-.055*heat+lane*.018)};
+      officer.hop={fromX:officer.x,fromZ:pad.z,target,t:0,duration:Math.max(.35,.81-.048*heat+officer.spread*.10-(officer.elite ? .16 : 0))};
     }
     const j=officer.hop;
     j.t=Math.min(1,j.t+dt/j.duration);
     officer.x=j.fromX+(pos(j.target)-j.fromX)*j.t;
     officer.z=j.fromZ+(j.target.z-j.fromZ)*j.t+4*j.t*(1-j.t)*(35+heat*2);
-    if(j.t===1){officer.pad=j.target;officer.hop=null;officer.wait=.26-.035*heat+lane*.015}
+    if(j.t===1){officer.pad=j.target;officer.hop=null;officer.wait=.25-.025*heat+officer.spread*.12-(officer.elite ? .08 : 0)}
   }
   function updatePatrols(dt){
     heat=Math.min(5,1+Math.floor(meters(peak)/80));
-    while(patrols.length<heat)patrols.push(placeOfficer(patrols.length));
+    const count=Math.min(100,heat+Math.floor(runTime/6));
+    while(patrols.length<count)patrols.push(placeOfficer(patrols.length,true));
     const screened=smokeUntil>runTime;
-    let close=false;
+    let closest=null,nearest=Infinity;
     for(let i=0;i<patrols.length;i++){
       let officer=patrols[i];
       if(!pads.includes(officer.pad)||z-officer.z>h+160)officer=patrols[i]=placeOfficer(i);
-      moveOfficer(officer,i,dt,screened);
-      if(Math.hypot(officer.x-x,officer.z-z)<22)close=true;
+      moveOfficer(officer,dt,screened);
+      if(officer.arrival)continue;
+      const distance=(officer.x-x)**2+(officer.z-z)**2;
+      if(distance<nearest){nearest=distance;closest=officer}
     }
-    capture=clamp(capture+(close&&!screened&&runTime>graceUntil&&!rescue?dt*.72:-dt*.48),0,1);
+    capture=clamp(capture+(nearest<19*19&&!screened&&runTime>graceUntil&&!rescue?dt*(closest.elite?3.8:2.8):-dt*1.6),0,1);
     if(capture>=1){
       if(shield){shield=false;smokeUntil=runTime+4;capture=0;spark(x,z,"#80ead6",18);say("Shield broke · patrols scattered")}
-      else{record();overlay("lost","Caught by the patrol",meters(peak)+" m climbed · "+earnings+" tokens banked","Run again")}
+      else{
+        arrest={time:0,officer:closest,fromX:closest.x,fromZ:closest.z,side:closest.x<=x?-1:1};
+        record();mode="cuffed";vx=0;vz=0;ui();$("announce").textContent="Handcuffed by the patrol";
+        return;
+      }
     }
     const effect=bountyUntil>runTime?" · 2× BOUNTY":screened?" · FOG":shield?" · SHIELD":magnetUntil>runTime?" · MAGNET":"";
-    const status="HEAT "+heat+"/5 · "+patrols.length+(heat===1?" COP":" COPS")+effect+"\nCAPTURE "+Math.round(capture*100)+"%";
+    const status="HEAT "+heat+"/5 · "+patrols.length+(patrols.length===1?" COP":" COPS")+effect+"\nCAPTURE "+Math.round(capture*100)+"%";
     if($("chaseHud").textContent!==status)$("chaseHud").textContent=status;
+  }
+  function finishArrest(dt){
+    arrest.time+=dt;
+    const u=reduce?1:Math.min(1,arrest.time/.28);
+    arrest.officer.x=arrest.fromX+(x+arrest.side*12-arrest.fromX)*u;
+    arrest.officer.z=arrest.fromZ+(z-arrest.fromZ)*u;
+    arrest.officer.face=-arrest.side;
+    if(arrest.time>=.95)overlay("lost","Handcuffed!",meters(peak)+" m climbed · "+earnings+" tokens banked","Run again");
   }
   function openBox(box){
     if(box.open)return;
@@ -1934,8 +1975,8 @@ const Effects = (() => {
     const play=mode==="play",idle=mode==="idle";
     updatePlayClock(play);
     $("chaseHud").hidden=!play||map!==chase;
-    $("hud").hidden=!play;$("touch").hidden=!play;$("lobby").hidden=!idle;$("cover").hidden=play||idle;
-    $("stateLabel").textContent={idle:"STANDBY",play:"IN RUN",paused:"PAUSED",lost:"RUN OVER",won:"SUMMIT"}[mode];
+    $("hud").hidden=!play;$("touch").hidden=!play;$("lobby").hidden=!idle;$("cover").hidden=play||idle||mode==="cuffed";
+    $("stateLabel").textContent={idle:"STANDBY",play:"IN RUN",cuffed:"HANDCUFFED",paused:"PAUSED",lost:"RUN OVER",won:"SUMMIT"}[mode];
     $("pilotPlate").hidden=!idle;$("shopTab").disabled=!idle;$("playerMenu").disabled=!idle;$("openLocker").disabled=!idle;document.querySelectorAll("#routes button").forEach(b=>b.disabled=!idle);
     $("launchLine").hidden=!play||lineShots===0;
     if(!play){boostInputs.clear();tapBurn=0;fingers.clear();keyState.clear();$("message").hidden=true}
@@ -1973,7 +2014,7 @@ const Effects = (() => {
     previewMap=-1;
     expand();
     Effects.unlock();
-    bountyUntil=0;patrols=[];heat=1;capture=0;shield=false;smokeUntil=0;magnetUntil=0;graceUntil=5;
+    arrest=null;bountyUntil=0;patrols=[];heat=1;capture=0;shield=false;smokeUntil=0;magnetUntil=0;graceUntil=5;
     matchPerks=Locker.takeHatPerks();lineShots=0;pickleReady=false;chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
     if(!retry){cam=0;build();checkpoint=0;peak=0;creditedPeak=0;earnings=0;savedFlags.clear();runTime=0;Locker.beginRun()}
     for(const pad of surfaces){pad.hit=0;pad.broken=false}
@@ -2332,6 +2373,62 @@ const Effects = (() => {
     ART.rect(c,xx-8,yy-13,16,2,metal);ART.rect(c,xx-5,yy-11,2,9,metal);ART.rect(c,xx+4,yy-11,2,9,metal);
     ART.rect(c,xx-2,yy-10,4,4,glint);ART.rect(c,xx,yy-8,1,2,"#343642");
   }
+  const officerFrames=new Map();
+  function drawOfficer(cop,xx,yy){
+    if(xx< -20||xx>w+20||yy< -6||yy>h+28)return;
+    const pose=cop.arrival?"fall":cop.hop?(cop.hop.t<.5?"rise":"fall"):"walk";
+    const stride=reduce?0:Math.floor((runTime*4+cop.spread*8)%4);
+    const key=[cop.elite,pose,cop.face,stride].join("/");
+    let frame=officerFrames.get(key);
+    if(!frame){
+      frame=document.createElement("canvas");frame.width=34;frame.height=32;
+      ART.sprite(frame.getContext("2d"),cop.elite?eliteSkin:officerSkin,17,30,pilotScale,cop.face,0,pose,stride*6);
+      officerFrames.set(key,frame);
+    }
+    c.drawImage(frame,Math.round(xx)-17,Math.round(yy)-30);
+  }
+  function drawTransport(cop,origin){
+    const a=cop.arrival,u=a.time/a.duration,air=a.vehicle==="helicopter";
+    const travel=u<.36?(1-u/.36)**2:u>.76?-Math.pow((u-.76)/.24,2):0;
+    const xx=origin+pos(cop.pad)+a.side*travel*(w*.6+48),yy=sy(cop.pad.z)-(air?113:0);
+    if(xx< -42||xx>w+42||yy< -36||yy>h+26)return;
+    const ink="#162636",navy="#345372",glass="#94d8e3",white="#dce8e1";
+    c.save();c.translate(Math.round(xx),Math.round(yy));c.scale(-a.side,1);
+    const block=(x,y,width,height,color)=>ART.rect(c,x,y,width,height,color);
+    if(air){
+      block(-24,-11,19,3,navy);block(-26,-15,4,6,white);
+      block(-12,-16,23,15,ink);block(-14,-13,30,9,navy);block(2,-13,10,6,glass);
+      block(-9,-5,22,3,white);block(-5,-18,3,3,ink);
+      const rotor=reduce?23:9+Math.abs(Math.sin(a.time*26))*16;
+      block(-3-rotor,-19,rotor*2,2,white);
+      block(-9,0,2,3,ink);block(8,0,2,3,ink);block(-13,3,28,2,glass);
+      if(u>=.36&&u<=.76)block(0,5,1,Math.max(1,sy(cop.z)-yy-7),"#e7c78c");
+    }else{
+      const bike=a.vehicle==="bike",van=a.vehicle==="van",length=bike?22:van?43:37;
+      const wheel=bike?7:6;
+      for(const side of [-1,1]){const axle=side*(length/2-5);ART.disc(c,axle,-wheel/2,wheel/2+1,ink);block(axle-1,-wheel/2-1,2,2,glass)}
+      block(-length/2,-10,length,5,navy);block(-length/2+2,-8,length-3,2,white);
+      if(bike){block(-8,-12,8,3,ink);block(5,-16,2,7,glass);block(4,-16,6,2,white)}
+      else{
+        const roof=van?-21:-16;
+        block(-length/2+3,roof,length-12,-9-roof,ink);
+        block(2,roof+2,8,-11-roof,glass);block(-11,roof+2,9,-11-roof,navy);
+        block(-4,roof-2,4,2,"#fc817d");block(0,roof-2,4,2,glass);
+      }
+      block(length/2-2,-10,3,2,"#ffe9a7");
+    }
+    c.restore();
+  }
+  function drawCuffs(xx,yy){
+    const u=reduce?1:clamp((arrest.time-.12)/.32,0,1);
+    const gap=4+(1-u)*9,cy=Math.round(yy-9),metal="#cdf2ff";
+    for(const side of [-1,1]){
+      const cx=Math.round(xx+side*gap);
+      ART.rect(c,cx-3,cy-3,6,2,metal);ART.rect(c,cx-3,cy+2,6,2,metal);
+      ART.rect(c,cx-4,cy-2,2,5,"#8aa7bd");ART.rect(c,cx+2,cy-2,2,u>.7?5:2,metal);
+    }
+    ART.line(c,xx-gap+4,cy+1,xx,cy+4,"#adbfcf");ART.line(c,xx,cy+4,xx+gap-4,cy+1,metal);
+  }
   function draw(t){
     if(mode==="idle"){idle(t);return}
     const locked=packItem===goldPack&&fuelSeconds>0;
@@ -2354,11 +2451,12 @@ const Effects = (() => {
       const flow=wind();c.globalAlpha=.42;
       for(let i=0;i<7;i++){const flight=((ART.hash(i+3)*w+flow*t*.4)%w+w)%w;ART.rect(c,flight,i*h/8+12,Math.max(2,Math.abs(flow)*.2),1,"#c4d9df")}c.globalAlpha=1;
     }
-    if(map===chase)for(const cop of patrols){
-      const pose=cop.hop?(cop.hop.t<.5?"rise":"fall"):"walk";
-      ART.sprite(c,officerSkin,origin+cop.x,sy(cop.z),pilotScale,cop.face,t,pose,runTime*17);
+    if(map===chase){
+      for(const cop of patrols)if(cop.arrival)drawTransport(cop,origin);
+      for(const cop of patrols)if(!cop.arrival||cop.arrival.time/cop.arrival.duration>=.36)drawOfficer(cop,origin+cop.x,sy(cop.z));
     }
     paintPilot(origin+x,sy(z),pilotScale,face,t,true);
+    if(map===chase&&arrest)drawCuffs(origin+x,sy(z));
     if(rescue&&!rescue.pickle)Cargo.canopy(c,origin+x,sy(z),Locker.choice("pilots"),Locker.data.chuteCover,Locker.data.goldCoverStyle);
     if(map>=endless)return;
     const n=clamp(peak/goal,0,1);ART.rect(c,w-8,h*.26,1,h*.46,"#857982");ART.rect(c,w-9,h*.26+h*.46*(1-n),3,Math.max(2,h*.46*n),"#ff915b");
@@ -2367,7 +2465,8 @@ const Effects = (() => {
     const elapsed=last===null?0:Math.min((t-last)/1000,.065);last=t;
     updatePlayClock(mode==="play");
     if(mode==="play"){bank+=elapsed;while(bank>=1/120&&mode==="play"){step(1/120);bank-=1/120}}
-    if(mode==="play"||mode==="idle")clock+=elapsed;
+    if(mode==="cuffed")finishArrest(elapsed);
+    if(mode==="play"||mode==="idle"||mode==="cuffed")clock+=elapsed;
     if(mode==="play"&&meters(peak)>=creditedPeak+10)record();
     if(!$("modePanel").hidden)draw(clock);requestAnimationFrame(frame);
   }
