@@ -253,7 +253,21 @@ const ART = (() => {
   goldGreg.blackLabel={...goldGreg,colors:["#211e2a","#41363b","#7e644b","#ffd971","#c3913e","#f9db88"],
     shape:["       666","      12221","     6666666",...greg.shape.slice(2,5),"   16611611661","   12211211221",...greg.shape.slice(7)]};
   pilots.push(goldGreg,
-    {id:"evan",name:"Evan",previewOnly:true,desc:"Character design coming soon."},
+    {id:"evan",name:"Evan",cost:2500000,desc:"Black hoodie, beige sweats and a blue star. Includes eight styles.",
+     styleKey:"evanStyle",styles:[
+       ["classic","Classic","#4288ff"],["hood","Hood Up","#bc9cff"],["phones","Stereo","#7fe8e0"],
+       ["cap","All-Star","#4786ff"],["snow","Snow Day","#e74959"],["shades","Sunset","#ff9665"],
+       ["varsity","Varsity","#69c592"],["royal","Royal","#ffcf5b"]
+     ],
+     colors:["#10111a","#242531","#555568","#f2b18d","#dfc8a4","#faf6e7"],
+     shape:[
+       "      hh hh","    hhhhhhhh","   hbbbhhhbhh","  hbbhbhhhhhhh",
+       "  hbhhshhshhhh","  hhsshhssshhh","   ssbssssshhh","   skksssdshh",
+       "  sssssssdshh","   swwbsssdh","    dsssssdd","      ddkkggk",
+       "    kwwkgggggk","   kgaagkkgggk","   kaaakgggkk","   kgagkgggk",
+       "   kggkkgggk","   kkkkkkkkk","    ppppppp","    ppppppp",
+       "    pp   pp","    pp   pp","    ww   ww","    ww   ww"
+     ]},
     {id:"catburglar",name:"Rooftop Robber",desc:"A rooftop runner with a striped jumper, domino mask and canvas loot sack.",
      quest:{stat:"chaseCaches",target:12,unit:"crates",task:"Open 12 loot crates on any route."},
      colors:["#201e31","#514360","#d0bdd5","#ffcd90","#936344","#e5aa56"],
@@ -318,15 +332,69 @@ const ART = (() => {
   function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h))}
   function line(c,x,y,a,b,col){const steps=Math.max(Math.abs(a-x),Math.abs(b-y),1);for(let j=0;j<=steps;j++)rect(c,x+(a-x)*j/steps,y+(b-y)*j/steps,1,1,col)}
   function hash(i){const n=Math.sin(i*37.719+27.49)*45367.341;return n-Math.floor(n)}
-  function sprite(c,item,x,y,scale=1,face=1,t=0,pose="",stride=0){
-    if(item.previewOnly){
-      c.save();c.translate(x,y);c.scale(scale,scale);
-      for(let halo=3;halo>=0;halo--){
-        c.globalAlpha=halo ? .1 : .48;
-        disc(c,0,-11,3+halo,"#a3adb7");disc(c,0,-4,5+halo,"#8795a2");
-      }
-      c.restore();return;
+  function pilotStyle(item,id){
+    if(!item.styles)return id==="black"&&item.blackLabel?item.blackLabel:item;
+    const [style,,accent]=item.styles.find(option=>option[0]===id)||item.styles[0];
+    return {...item,style,accent};
+  }
+  function drawEvan(c,item,x,y,scale,face,pose,stride){
+    const accent=item.accent||item.styles[0][2],style=item.style||"classic";
+    const ink={k:"#10121b",g:"#252832",l:"#484b58",h:"#2c1c19",b:"#503329",s:"#f5ba96",
+      d:"#cc8567",w:"#fff6e5",p:"#e0c8a3",t:"#b39979",a:accent};
+    const walking=pose==="walk",swing=walking?Math.sin(stride*.26):1;
+    const bob=walking&&Math.abs(swing)<.46?1:0;
+    c.save();c.translate(Math.round(x),Math.round(y));c.scale(-face*scale,scale);
+    const box=(left,top,width,height,key)=>rect(c,left-8,top-24,width,height,ink[key]);
+    function stamp(rows,left,top){
+      rows.forEach((row,j)=>{
+        for(let i=0;i<row.length;i++)if(ink[row[i]])box(left+i,top+j,1,1,row[i]);
+      });
     }
+    // The far leg passes behind the near one. Each sole stays planted through its contact frame.
+    for(const side of [-1,1]){
+      const forward=side*swing;
+      const lift=walking?Math.max(0,Math.round(side*Math.cos(stride*.26)*2)):0;
+      const reach=pose==="ride"?3+side:pose==="rise"?2+side:Math.round(3*forward);
+      const foot=7+reach,sole=23-lift-(pose==="rise"||pose==="ride"?2:0);
+      const cloth=side===1?"p":"t";
+      for(let row=18;row<sole;row++){
+        const progress=(row-18)/(sole-18);
+        const leg=Math.round(7+side+progress*(reach-side));
+        box(leg-1,row,4,1,"k");box(leg,row,3,1,cloth);
+      }
+      box(foot-1,sole-1,4,1,"g");box(foot-2,sole,5,1,"w");box(foot+1,sole-1,1,1,"a");
+    }
+    c.translate(0,bob);
+    stamp(item.shape.slice(0,18),0,0);
+    box(4,18,7,1,"p");box(9,18,2,1,"t");
+    const arm=8+Math.round(2*swing);
+    box(8,13,3,2,"l");box(8,14,3,2,"g");
+    box(Math.round((arm+8)/2),15,3,2,"l");box(arm,16,3,2,"g");
+    box(arm,17,3,1,"k");box(arm,18,2,1,"s");
+    switch(style){
+      case "hood":
+        stamp(["    llllllll","   lggggggggk","  lggkkkkkgggk"," lggk     kgggk"," lgk       kggk"," gk        kggk","           kggk","           kggk","           kggk","          kggk","         kgggk","       kggggk"],0,0);
+        box(5,12,1,4,"a");break;
+      case "phones":
+        stamp(["   aaa","  agggk"," ag  ggk","     kgk","    kaaa","    kalak","    kaaa","     kk"],5,0);break;
+      case "cap":
+        stamp(["     aaaaaa","   aaaaawaaa","  aaaaawwwaaa","  aaaaaawaaaa","kaaaaaaaakkkk","kkkkkk"],0,0);break;
+      case "snow":
+        stamp(["       ww","      wwww","    aaaaaaa","   aaaaaaaaa","  wwwwwwwwwww"],0,-1);
+        box(4,11,9,2,"a");box(11,13,4,2,"a");box(14,14,2,2,"w");break;
+      case "shades":
+        stamp(["kkkkkkkkkk","kawaak"," kaak"],2,6);break;
+      case "varsity":
+        box(8,13,3,2,"w");box(arm,16,3,1,"a");box(4,17,7,1,"a");
+        box(4,6,8,1,"a");box(12,5,2,2,"a");box(14,7,2,1,"a");break;
+      case "royal":
+        stamp(["a   w   a","aa aaa aa","aaaaaaaaa","aawaaawaa"],4,-2);
+        box(5,12,1,2,"a");box(6,14,2,1,"a");box(8,12,1,2,"a");break;
+    }
+    c.restore();
+  }
+  function sprite(c,item,x,y,scale=1,face=item.id==="evan"?-1:1,t=0,pose="",stride=0){
+    if(item.id==="evan"){drawEvan(c,item,x,y,scale,face,pose,stride);return}
     if(item.id==="nightcop")scale*=1.16;
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale*face,scale);
     const n=item.shape.length;
@@ -481,7 +549,7 @@ const ART = (() => {
       rect(c,x-1,y-3,2,5,"#ffe2a1");
     }
   }
-  return {pilots,jets,maps,rect,line,disc,hash,pilot,sprite,pack,scenery,pad,cell};
+  return {pilots,jets,maps,rect,line,disc,hash,pilot,pilotStyle,sprite,pack,scenery,pad,cell};
 })();
 </script><script>"use strict";
 const Cargo = (() => {
@@ -528,7 +596,7 @@ const Cargo = (() => {
     const rows=patterns[id],scale=Math.min(3.5,44/rows[0].length);
     pixels(c,id,p,(68-rows[0].length*scale)/2,(56-rows.length*scale)/2,scale);
   }
-  function palette(p){return p.id==="goldgreg"?[p.colors[2],p.colors[5]]:palettes[p.id]||palettes.fern}
+  function palette(p){if(p.id==="evan")return [p.colors[1],p.accent||"#4288ff"];return p.id==="goldgreg"?[p.colors[2],p.colors[5]]:palettes[p.id]||palettes.fern}
   function accessory(c,id,p,x,y,s=1,face=1,t=0){
     if(!id)return;
     const [a,b]=palette(p);c.save();c.translate(Math.round(x),Math.round(y));c.scale(s*face,s);
@@ -560,11 +628,14 @@ const Cargo = (() => {
       box(-17,dy-2,2,2,b);box(-20,dy+2,2,3,b);box(-22,dy+5,2,2,a);
     }
     if(id==="backpack"){pixels(c,id,p,-12,-12,.82);box(-6,-10,3,2,b)}
-    if(id==="goggles"||id==="radarvisor")pixels(c,id,p,-7,-n+3,.95);
-    if(id==="scarf"){box(-5,-8,11,3,a);box(-10,-9,7,2,b);box(-15,-11+Math.round(Math.sin(t*7)) ,6,2,a)}
+    if(id==="goggles"||id==="radarvisor")pixels(c,id,p,-7,-n+(p.id==="evan"?6:3),.95);
+    if(id==="scarf"){
+      const neck=p.id==="evan"?-13:-8;
+      box(-5,neck,11,3,a);box(-10,neck-1,7,2,b);box(-15,neck-3+Math.round(Math.sin(t*7)),6,2,a);
+    }
     if(id==="parcelcap")pixels(c,id,p,-6,-n-4,1);
     if(id==="crown"){box(-5,-n,10,3,a);for(const i of [-5,-1,3])box(i,-n-3,2,4,b)}
-    if(id==="phones")pixels(c,id,p,-7,-n-1,1);
+    if(id==="phones"&&p.style!=="phones")pixels(c,id,p,-7,-n-1,1);
     if(id==="star"){box(2,-9,2,6,b);box(0,-7,6,2,b);box(2,-7,2,2,"#fff2bb")}
     if(id==="halo"){const yo=-n-4;box(-6,yo,12,1,b);box(-7,yo+1,2,2,a);box(5,yo+1,2,2,a);box(-5,yo+3,10,1,b);box(Math.round(Math.cos(t*2)*6),yo-1,2,2,"#fff4dc")}
     c.restore();
@@ -784,13 +855,13 @@ const Locker = (() => {
     }
     return unlocked;
   }
-  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.previewOnly&&!x.summit&&!x.cost&&!x.quest&&!x.holidayGift).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",summited:[],best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",goldPilotStyle:"karat",goldCoverStyle:"karat",redeemed:[],december2026:[],smallGiftDays:[],risingGiftDays:[],hatClaims:[],hatSpent:[]});
+  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.summit&&!x.cost&&!x.quest&&!x.holidayGift).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",summited:[],best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",evanStyle:"classic",goldPilotStyle:"karat",goldCoverStyle:"karat",redeemed:[],december2026:[],smallGiftDays:[],risingGiftDays:[],hatClaims:[],hatSpent:[]});
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
     const p=base();p.cells=number(raw.cells,Number.MAX_SAFE_INTEGER);p.map=number(raw.map,ART.maps.length+1);p.nickname=nickname(raw.nickname);
     for(const group of ["pilots","jets"]){
-      p[group]=ART[group].filter(x=>(!x.previewOnly&&!x.summit&&!x.cost&&!x.quest&&!x.holidayGift)||(!x.previewOnly&&Array.isArray(raw[group])&&raw[group].includes(x.id))).map(x=>x.id);
+      p[group]=ART[group].filter(x=>(!x.summit&&!x.cost&&!x.quest&&!x.holidayGift)||(Array.isArray(raw[group])&&raw[group].includes(x.id))).map(x=>x.id);
     }
     if(p.pilots.includes(raw.pilot))p.pilot=raw.pilot;if(p.jets.includes(raw.jet))p.jet=raw.jet;
     p.accessories=Cargo.accessories.filter(a=>Array.isArray(raw.accessories)&&raw.accessories.includes(a.id)).map(a=>a.id);
@@ -800,10 +871,14 @@ const Locker = (() => {
     }
     // Older saves may have paid for a pilot before redeeming its voucher.
     for(const pilot of ART.pilots){
-      if(!pilot.previewOnly&&!pilot.summit&&!pilot.quest&&!pilot.holidayGift&&Array.isArray(raw.tickets)&&raw.tickets.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
+      if(!pilot.summit&&!pilot.quest&&!pilot.holidayGift&&Array.isArray(raw.tickets)&&raw.tickets.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
     }
     p.bundles=Cargo.bundles.filter(b=>Array.isArray(raw.bundles)&&raw.bundles.includes(b.id)).map(b=>b.id);
     for(const slot of ["packCover","chuteCover"])if(p.bundles.includes(raw[slot]))p[slot]=raw[slot];
+    if(p.pilots.includes("evan")){
+      const evan=ART.pilots.find(item=>item.id==="evan");
+      p.evanStyle=ART.pilotStyle(evan,raw.evanStyle).style;
+    }
     if(p.pilots.includes("goldgreg")&&raw.goldPilotStyle==="black")p.goldPilotStyle="black";
     if(p.bundles.includes("goldcovers")&&raw.goldCoverStyle==="black")p.goldCoverStyle="black";
     p.playMs=number(raw.playMs,Number.MAX_SAFE_INTEGER);
@@ -839,7 +914,7 @@ const Locker = (() => {
     return p;
   }
   const promos={UPDRAFT600:600, SKYHIGH900:900, GREG2800K:2800000, TOTALITY7M:7000000, UPDRAFT10M:10000000,
-    ROOFTOPPAYDAY:250000,
+    ROOFTOPPAYDAY:250000, EVAN:{pilot:"evan"},
     COPPERCOIL:{pilot:"volt"}, MOONLITMOTH:{pilot:"miso"}, NIGHTWATCH:{pilot:"rook"}, STARFALL:{pilot:"nova"},
     TINSELTOES:{pilot:"tinsel"}, ICEDOUT:{pilot:"rime"}, DEADCHANNEL:{pilot:"staticjack"}, CINDERWINGS:{pilot:"ashhydra"},
     GREGTHEGREAT:{pilot:"brine",bundle:"pickle"}, GOLDENHELM:{pilot:"goldknight"}, GOLDENPICKLE:{pilot:"goldgreg"}
@@ -988,6 +1063,10 @@ const Locker = (() => {
       if(other.timeClaims.includes(q.id)&&!p.timeClaims.includes(q.id)){p.timeClaims.push(q.id);p.cells+=q.tokens}
     }
     copyGifts(p,other);
+    if(other.pilots.includes("evan")&&!p.pilots.includes("evan")){
+      p.pilots.push("evan");p.evanStyle=other.evanStyle;
+    }
+    if(other.redeemed.includes("EVAN")&&!p.redeemed.includes("EVAN"))p.redeemed.push("EVAN");
     p.runs=Math.max(p.runs,other.runs);p.altitude=Math.max(p.altitude,other.altitude);
     for(const pilot of ART.pilots){
       if(pilot.quest&&other.pilots.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
@@ -1017,7 +1096,7 @@ const Locker = (() => {
   }
   function choice(group){
     const item=ART[group].find(x=>x.id===profile[group==="pilots"?"pilot":"jet"]);
-    return item?.blackLabel&&profile.goldPilotStyle==="black"?item.blackLabel:item;
+    return ART.pilotStyle(item,profile[item.styleKey||"goldPilotStyle"]);
   }
   const deadline=item=>Date.UTC(2026,11,item.leaves);
   const available=item=>!item.leaves||Date.now()<deadline(item);
@@ -1035,11 +1114,12 @@ const Locker = (() => {
     badge.append(clock,"Leaving soon",date);card.append(badge);
   }
   function addStyles(card,item,isCover,owned,paint){
-    const key=isCover?"goldCoverStyle":"goldPilotStyle";
-    let selected=owned?profile[key]:"karat";
+    const key=item.styleKey||(isCover?"goldCoverStyle":"goldPilotStyle");
+    const styles=item.styles||[["karat","24 Karat"],["black","Black Label"]];
+    let selected=owned?profile[key]:styles[0][0];
     const options=document.createElement("div"),buttons=[];
     options.className="style-options";options.setAttribute("role","group");options.setAttribute("aria-label",item.name+" styles");
-    for(const [id,label] of [["karat","24 Karat"],["black","Black Label"]]){
+    for(const [id,label] of styles){
       const button=document.createElement("button"),sample=document.createElement("canvas");
       sample.width=isCover?90:48;sample.height=48;sample.setAttribute("aria-hidden","true");
       paint(sample,id);button.append(sample,label);button.setAttribute("aria-pressed",String(id===selected));
@@ -1223,7 +1303,19 @@ const Locker = (() => {
       card.append(title,desc,bar,count,button);grid.append(card);
     }
   }
+  let walkingPreview=null;
+  const stillPreview=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function animatePreview(time){
+    if(!walkingPreview||stillPreview||screen==="mode")return;
+    const frame=Math.floor(time/100);
+    if(frame===walkingPreview.frame)return;
+    walkingPreview.frame=frame;
+    const ctx=walkingPreview.view.getContext("2d");
+    ctx.clearRect(0,0,48,48);
+    ART.sprite(ctx,walkingPreview.pilot,24,43,1.55,-1,0,"walk",frame*3);
+  }
   function drawStore(){
+    walkingPreview=null;
     refreshRotation();
     $("accountOwner").textContent=Accounts.id?"Signed in as "+Accounts.id:"Guest locker";
     $("saveHint").textContent=Accounts.id?"Open your save link on another device and enter your player password. If your account is already there, the higher score for each course is kept.":"Copy a guest save link to carry your locker and best heights to another device.";
@@ -1256,7 +1348,7 @@ const Locker = (() => {
     const quests=!shopping&&tab==="quests";
     if(quests){shelfTitle("Playtime rewards");drawPilotStats(grid);drawTimeQuests(grid,feedback);shelfTitle("Pilot rewards")}
     const catalog=wearables?Cargo.accessories:ART.pilots;
-    const items=catalog.filter(item=>quests?item.quest:shopping?!item.previewOnly&&!item.summit&&!item.quest&&!item.holidayGift&&available(item):item.previewOnly||profile[wearables?"accessories":"pilots"].includes(item.id));
+    const items=catalog.filter(item=>quests?item.quest:shopping?!item.summit&&!item.quest&&!item.holidayGift&&available(item):profile[wearables?"accessories":"pilots"].includes(item.id));
     if(!items.length){feedback.textContent="Land on blue crates to collect accessories. Choose one here to equip it.";return}
     if(shopping)items.sort((a,b)=>Number(Boolean(b.winter))-Number(Boolean(a.winter)));
     let shelf="";
@@ -1276,9 +1368,6 @@ const Locker = (() => {
       const h=document.createElement("h3");h.textContent=item.name;
       const desc=document.createElement("p");desc.textContent=item.desc+(shopping&&item.bundle?" Includes the full "+Cargo.bundles.find(b=>b.id===item.bundle).name+" bundle.":"");
       const button=document.createElement("button");button.className="gear-action";
-      if(item.previewOnly){
-        button.textContent="Coming soon";button.disabled=true;card.append(view,h,desc,button);grid.append(card);continue;
-      }
       if(quests){
         const {stat,target,unit,task}=item.quest;
         const meter=document.createElement("progress");meter.max=target;
@@ -1300,9 +1389,13 @@ const Locker = (() => {
         card.append(view,h,desc,meter,count,button);grid.append(card);continue;
       }
       card.append(view,h,desc);
-      const pilotStyle=item.blackLabel&&addStyles(card,item,false,owned,(sample,style)=>{
+      const pilotStyle=(item.styles||item.blackLabel)&&addStyles(card,item,false,owned,(sample,style)=>{
         const target=sample||view,c=target.getContext("2d");c.clearRect(0,0,target.width,target.height);
-        ART.sprite(c,style==="black"?item.blackLabel:item,24,40,1.65);
+        const preview=ART.pilotStyle(item,style);
+        if(item.id==="evan"){
+          ART.sprite(c,preview,24,43,1.55,-1);
+          if(!sample)walkingPreview={view:target,pilot:preview,frame:-1};
+        }else ART.sprite(c,preview,24,40,1.65);
       });
       button.textContent=active?(wearables?"Remove":"Equipped"):owned?"Equip":wearables?"Find in crates": "Buy · "+item.cost.toLocaleString("en-US")+" tokens";
       button.disabled=(active&&!wearables)||(wearables&&!owned);
@@ -1314,7 +1407,7 @@ const Locker = (() => {
           if(profile.cells<item.cost){feedback.textContent="Earn "+(item.cost-profile.cells).toLocaleString("en-US")+" more tokens for "+item.name+".";return}
           profile.cells-=item.cost;
           profile.pilots.push(item.id);
-          if(pilotStyle)profile.goldPilotStyle=pilotStyle();
+          if(pilotStyle)profile[item.styleKey||"goldPilotStyle"]=pilotStyle();
         }
         if(wearables)profile[slot]=active?"":item.id;else profile.pilot=item.id;
         sync();drawStore();feedback.textContent=item.name+(active?" removed.":" equipped.");
@@ -1379,7 +1472,7 @@ const Locker = (() => {
     try{const old=localStorage.getItem(key);if(old)return valid(JSON.parse(old))}catch{}return base();
   }
   function use(data){profile=valid(data);tab="pilots";pending=null;$("codeInput").value="";$("saveURL").value="";$("saveURL").hidden=true}
-  return {mount,navigate,creatorGift,takeHatPerks,addPlayTime,beginRun,advance,bonusOpen,clearSummit,mergeRecords,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
+  return {mount,navigate,animatePreview,creatorGift,takeHatPerks,addPlayTime,beginRun,advance,bonusOpen,clearSummit,mergeRecords,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
 })();
 </script><script>"use strict";
 const Radio=(()=>{
@@ -2077,7 +2170,7 @@ const Effects = (() => {
     matchPerks=Locker.takeHatPerks();lineShots=0;pickleReady=false;chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
     if(!retry){cam=0;build();checkpoint=0;peak=0;creditedPeak=0;earnings=0;savedFlags.clear();runTime=0;Locker.beginRun()}
     for(const pad of surfaces){pad.hit=0;pad.broken=false}
-    const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
+    const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=Locker.data.pilot==="evan"?-1:1;charges=1;fx=0;chain=0;lastSpring=-1;
     keyState.clear();fingers.clear();particles.length=0;bank=0;mode="play";ui();hud();$("stage").focus({preventScroll:true});Radio.gameStart();
     $("pilotHandle").textContent=Locker.data.nickname;
     const perkNames={purple:"Purple tokens",luck:"Lucky crates",triple:"Triple tokens"};
@@ -2491,7 +2584,9 @@ const Effects = (() => {
     if(mode==="play"){bank+=elapsed;while(bank>=1/120&&mode==="play"){step(1/120);bank-=1/120}}
     if(mode==="play"||mode==="idle")clock+=elapsed;
     if(mode==="play"&&meters(peak)>=creditedPeak+10)record();
-    if(!$("modePanel").hidden)draw(clock);requestAnimationFrame(frame);
+    if($("modePanel").hidden)Locker.animatePreview(t);
+    else draw(clock);
+    requestAnimationFrame(frame);
   }
   maps.forEach((m,i)=>{const b=document.createElement("button");const name=document.createElement("strong"),grade=document.createElement("small");
     b.dataset.route=String(i);name.textContent=m[0];grade.textContent=m[2];b.append(name,grade);b.setAttribute("aria-label",m[0]+", "+m[2]);b.onclick=()=>{if(mode==="idle")select(i)};$("routes").append(b)});
@@ -2539,7 +2634,7 @@ const Effects = (() => {
     if(pilot.holidayGift||pilot.summit)continue;
     const item=document.createElement("figure"),pic=document.createElement("canvas"),name=document.createElement("figcaption");
     pic.width=pic.height=48;pic.setAttribute("aria-hidden","true");
-    ART.sprite(pic.getContext("2d"),pilot,24,39,1.8);name.textContent=pilot.name;
+    ART.sprite(pic.getContext("2d"),pilot,24,pilot.id==="evan"?43:39,pilot.id==="evan"?1.55:1.8);name.textContent=pilot.name;
     item.append(pic,name);$("lineup").append(item);
   }
   $("enterArcade").onclick=()=>briefing.close();
