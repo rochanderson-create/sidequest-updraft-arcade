@@ -393,7 +393,7 @@ const ART = (() => {
     }
     c.restore();
   }
-  function sprite(c,item,x,y,scale=1,face=item.id==="evan"?-1:1,t=0,pose="",stride=0){
+  function sprite(c,item,x,y,scale=1,face=1,t=0,pose="",stride=0){
     if(item.id==="evan"){drawEvan(c,item,x,y,scale,face,pose,stride);return}
     if(item.id==="nightcop")scale*=1.16;
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale*face,scale);
@@ -1312,7 +1312,7 @@ const Locker = (() => {
     walkingPreview.frame=frame;
     const ctx=walkingPreview.view.getContext("2d");
     ctx.clearRect(0,0,48,48);
-    ART.sprite(ctx,walkingPreview.pilot,24,43,1.55,-1,0,"walk",frame*3);
+    ART.sprite(ctx,walkingPreview.pilot,24,43,1.55,1,0,"walk",frame*3);
   }
   function drawStore(){
     walkingPreview=null;
@@ -1393,7 +1393,7 @@ const Locker = (() => {
         const target=sample||view,c=target.getContext("2d");c.clearRect(0,0,target.width,target.height);
         const preview=ART.pilotStyle(item,style);
         if(item.id==="evan"){
-          ART.sprite(c,preview,24,43,1.55,-1);
+          ART.sprite(c,preview,24,43,1.55);
           if(!sample)walkingPreview={view:target,pilot:preview,frame:-1};
         }else ART.sprite(c,preview,24,40,1.65);
       });
@@ -2170,7 +2170,7 @@ const Effects = (() => {
     matchPerks=Locker.takeHatPerks();lineShots=0;pickleReady=false;chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
     if(!retry){cam=0;build();checkpoint=0;peak=0;creditedPeak=0;earnings=0;savedFlags.clear();runTime=0;Locker.beginRun()}
     for(const pad of surfaces){pad.hit=0;pad.broken=false}
-    const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=Locker.data.pilot==="evan"?-1:1;charges=1;fx=0;chain=0;lastSpring=-1;
+    const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
     keyState.clear();fingers.clear();particles.length=0;bank=0;mode="play";ui();hud();$("stage").focus({preventScroll:true});Radio.gameStart();
     $("pilotHandle").textContent=Locker.data.nickname;
     const perkNames={purple:"Purple tokens",luck:"Lucky crates",triple:"Triple tokens"};
@@ -2287,7 +2287,7 @@ const Effects = (() => {
     if(candidate){ride=candidate;footing=null;Effects.play("lift");say(candidate.pad.special&&map!==endless?specials[map][0]+" · boost to jump off":"Zipline · boost to jump off")}
     return Boolean(candidate);
   }
-  function slide(dt){
+  function slide(dt,aim=0){
     const p=ride.pad,to=p.zipTo,startX=handleX(p),distance=Math.hypot(endX(p)-startX,to.z-p.z);
     let speed=p.portable?400:285;
     if(p.special&&map!==endless){
@@ -2307,7 +2307,7 @@ const Effects = (() => {
       }
     }
     ride.u=Math.min(1,ride.u+dt*speed/distance);
-    const u=ride.u;face=p.heading;x=startX+(endX(p)-startX)*u;z=cableHeight(p,u)-20;
+    const u=ride.u;face=(Locker.data.pilot==="evan"&&aim)||p.heading;x=startX+(endX(p)-startX)*u;z=cableHeight(p,u)-20;
     vx=0;vz=0;peak=Math.max(peak,z);followHeight(dt);hud();
     if(u===1){Locker.advance("zips");ride=null;grabAfter=runTime+.45;vz=-60;charges=1}
   }
@@ -2329,9 +2329,13 @@ const Effects = (() => {
   function step(dt){
     runTime+=dt;
     cameraX+=(x-cameraX)*Math.min(1,dt*8);
-    if(map>=endless&&pads[pads.length-1].z<cam+h+400)extendEndless();if(rescue){glide(dt);return}if(ride){slide(dt);return}const prev=z;
+    if(map>=endless&&pads[pads.length-1].z<cam+h+400)extendEndless();
     const dirs=new Set([...keyState,...fingers.values()]);
-    const dir=Number(dirs.has("right"))-Number(dirs.has("left"));if(dir)face=dir;
+    const dir=Number(dirs.has("right"))-Number(dirs.has("left"));
+    if(rescue){glide(dt);return}
+    if(ride){slide(dt,dir);return}
+    const prev=z;
+    if(dir)face=dir;
     const target=dir*223+wind();vx+=(target-vx)*Math.min(1,dt*(dir?14:16));x+=vx*dt;
     if(packItem===goldPack&&wantsBurn())footing=null;
     if(footing){
@@ -2342,7 +2346,7 @@ const Effects = (() => {
       footing=null;vz=390;
     }
     const slow=jet().id==="glide"&&vz<0;vz-=(slow?520:738)*dt;const burning=rocketThrust(dt);z+=vz*dt;
-    if((!burning||dirs.has("grab"))&&runTime>=grabAfter&&catchCable(dirs.has("grab"))){slide(dt);return}
+    if((!burning||dirs.has("grab"))&&runTime>=grabAfter&&catchCable(dirs.has("grab"))){slide(dt,dir);return}
     if(map===6&&vz>0){for(const p of pads){if(p.i%5!==3||usedRibbons.has(p.i))continue;
       const gate=p.z+30;if(prev<gate&&z>=gate&&Math.abs(x-pos(p))<20){usedRibbons.add(p.i);vz=485;spark(x,z,"#b2e3d4",14);say("Updraft!")}}}
     if(vz<=0)for(let i=surfaces.length-1;i>=0;i--){const p=surfaces[i];if(p.z>prev||p.z+16<z)continue;const box=boxes.find(b=>b.pad===p&&!b.open);
@@ -2605,13 +2609,22 @@ const Effects = (() => {
   $("pause").onclick=pause;
   $("again").onclick=()=>{if(mode==="paused")pause();else if(mode==="won"){select(nextSummit);launchCourse()}else if(checkpoint>0)start(true);else launchCourse()};
   $("menu").onclick=()=>{record();mode="idle";collapse();ui();$("play").focus({preventScroll:true})};
+  function aimEvan(input){
+    if(Locker.data.pilot!=="evan")return;
+    if(input==="right")face=1;
+    if(input==="left")face=-1;
+  }
   const move={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",KeyE:"grab"};
   window.addEventListener("keydown",e=>{
     if(mode!=="play"&&mode!=="paused")return;
     if(e.code==="Escape"||e.code==="KeyP"){e.preventDefault();if(!e.repeat)pause();return}
     if(mode!=="play")return;
     if(e.code==="KeyQ"){e.preventDefault();if(!e.repeat)launchLine();return}
-    if(move[e.code]){e.preventDefault();keyState.add(move[e.code]);return}
+    if(move[e.code]){
+      e.preventDefault();
+      if(!e.repeat)aimEvan(move[e.code]);
+      keyState.add(move[e.code]);return;
+    }
     const focused=e.target.closest("button");
     const boostKey=["Space","ArrowUp","KeyW"].includes(e.code)||(e.code==="Enter"&&focused?.dataset.move==="jet");
     if(boostKey&&!(e.code==="Space"&&focused&&focused.dataset.move!=="jet")){
@@ -2624,7 +2637,12 @@ const Effects = (() => {
   window.addEventListener("pagehide",()=>{if(mode==="play")pause();updatePlayClock(false,true)});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&mode==="play")pause();updatePlayClock(mode==="play")});
   document.querySelectorAll("[data-move]").forEach(b=>{
-    b.onpointerdown=e=>{if(mode!=="play")return;e.preventDefault();b.setPointerCapture(e.pointerId);if(b.dataset.move==="jet")pressBoost(e.pointerId);else fingers.set(e.pointerId,b.dataset.move)};
+    b.onpointerdown=e=>{
+      if(mode!=="play")return;
+      e.preventDefault();b.setPointerCapture(e.pointerId);
+      if(b.dataset.move==="jet")pressBoost(e.pointerId);
+      else{aimEvan(b.dataset.move);fingers.set(e.pointerId,b.dataset.move)}
+    };
     for(const ev of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(ev,e=>{fingers.delete(e.pointerId);boostInputs.delete(e.pointerId)});
     b.onclick=e=>{if(e.detail!==0||mode!=="play")return;if(b.dataset.move==="jet"){if(packItem===goldPack)tapBurn=.15;fire()}if(b.dataset.move==="grab"&&!ride&&!rescue&&runTime>=grabAfter)catchCable(true)};
   });
