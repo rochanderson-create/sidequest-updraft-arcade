@@ -109,6 +109,7 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 .style-icon{width:15px;height:11px;transform:rotate(-13deg);border:1.5px solid currentColor;border-radius:2px;box-shadow:2px 3px #25292b,3px 4px currentColor;background:linear-gradient(90deg,transparent 48%,currentColor 50%)}
 .style-options{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0}
 .style-options button{background:#191d1f;border:1px solid #50514b;color:#e8e3d7;border-radius:4px;padding:4px 2px;font:600 11px/1.3 var(--mono)}
+.style-options .gear-action{grid-column:1/-1;min-height:30px}
 .style-options button[aria-pressed=true]{border-color:#e6bf68;color:#ffde91}
 .collection .item .style-options canvas{display:block;width:100%;height:42px;object-fit:contain;background:none;border:0;margin:0}
 .brand{position:relative}.brand #hatButton{display:none}
@@ -253,7 +254,7 @@ const ART = (() => {
   goldGreg.blackLabel={...goldGreg,colors:["#211e2a","#41363b","#7e644b","#ffd971","#c3913e","#f9db88"],
     shape:["       666","      12221","     6666666",...greg.shape.slice(2,5),"   16611611661","   12211211221",...greg.shape.slice(7)]};
   pilots.push(goldGreg,
-    {id:"evan",name:"Evan",cost:2500000,desc:"Black hoodie, beige sweats and a blue star. Includes eight styles.",
+    {id:"evan",name:"Evan",cost:2500000,leaves:"2027-01-05",desc:"Eight styles with a matching glider, Star Drive jetpack cover, scarf and Starling companion.",
      styleKey:"evanStyle",styles:[
        ["classic","Classic","#4288ff"],["hood","Hood Up","#bc9cff"],["phones","Stereo","#7fe8e0"],
        ["cap","All-Star","#4786ff"],["snow","Snow Day","#e74959"],["shades","Sunset","#ff9665"],
@@ -310,6 +311,67 @@ const ART = (() => {
      colors:["#192a46","#374867","#8acfe8","#fff7de","#ffb359","#de79ae"],
      shape:["     3 4 3","     33333","    1222221","   124422441","   141444141","   144455441","    1444441","   166666661","  12134443621"," 1213444431621"," 11 1344431 11","    1222221","    155 551","   3333 3333"]}
   );
+  // Each outgoing shop slot has one successor. Both sides use the same UTC boundary.
+  function leavesAt(item){
+    return typeof item.leaves==="string"?Date.parse(item.leaves+"T00:00:00Z"):Date.UTC(2026,11,item.leaves);
+  }
+  const uniforms={
+    courier:["  155555555551","  132222553321","  131225521331","  141255221141","   112222211","     12 21","    133 331"],
+    aviator:["   116666611","  13233332331","  14135553141","   113232311","    1222221","    131 131","    111 111"],
+    ranger:["  13333333331","  12154451221","  12155551221","  14112221141","    1222221","    12   21","   133   331"]
+  };
+  const colors={
+    sea:["#152635","#245078","#50bebc","#FFF5D0","#f8a36a","#e5dc95"],
+    dusk:["#201935","#52346c","#9b82cf","#fff2e1","#feb05d","#fb758d"],
+    leaf:["#162637","#22584d","#69ba81","#fff2bf","#f48566","#b3dbee"],
+    ember:["#341d2c","#833a42","#e45642","#ffedb9","#ffbf5a","#fff3cf"],
+    ice:["#172339","#345279","#89bfd4","#f9fbff","#e0696c","#a3ecd9"]
+  };
+  function rotate(outgoing,day,id,name,uniform,palette,head,desc){
+    const old=pilots.find(p=>p.id===outgoing);
+    if(day)old.leaves=day;
+    pilots.push({id,name,desc,cost:old.cost,startsAt:leavesAt(old),colors:colors[palette],shape:[...head,...uniforms[uniform]]});
+  }
+  rotate("drift",null,"sundrop","Sundrop","courier","ember",
+    ["       5","    5 555 5","     54445","   554141455","     54445","    5 555 5"],"A pocket sun with a cross-body mailbag.");
+  rotate("clove",null,"switch","Switch","aviator","sea",
+    ["     6   6","     1   1","   133333331","   121111121","   124114121","   133333331","     11111"],"A radio robot with twin aerials.");
+  rotate("rime",null,"floe","Floe","ranger","ice",
+    ["    33    33","   3443333443","   3444444443","   3414444143","   3444114443","    34444443"],"An arctic bear with round ears and a rescue vest.");
+  rotate("miso",17,"acorn","Acorn","courier","leaf",
+    ["       3","      13","    1222221","   133333331","  12222222221","    14144141","     144441"],"A forest messenger in an acorn cap.");
+  rotate("latch",18,"buzzer","Buzzer","aviator","ember",
+    ["   5       5","    1     1","    1555551","   151111151","   155555551","   151555151","    1555551"],"A honeybee with a striped flight helmet.");
+  rotate("pippin",19,"beep","Beep","ranger","dusk",
+    ["          4","         1","   122222221","   136666631","   131661131","   136666631","   122525221"],"A tiny arcade cabinet with a neon screen.");
+  rotate("wick",20,"tulip","Tulip","courier","leaf",
+    ["    5  5  5","    5555555","    5555555","     35553","   133333331","    14144141","     144441"],"A rooftop gardener with a coral tulip crown.");
+  rotate("nova",21,"galatea","Galatea","aviator","dusk",
+    ["     133331","    13433331","   1343222331","  555555555555","   1331221331","    13333331","     111111"],"A ringed planet in a flight suit.");
+  rotate("berry",22,"gill","Gill","ranger","sea",
+    ["       55","      3553","  1 13333331 1","  133413314331","   133333331","    1335531","     13331"],"A reef runner with orange fins.");
+  rotate("staticjack",23,"nightmeter","Night Meter","aviator","ice",
+    ["     122221","   1233333321","   1341441431","   1344144431","   1344414431","    12333321","      1551"],"A clockwork navigator with a ticking dial.");
+  rotate("goldgreg",null,"rubybrine","Greg’s Ruby Pickle","ranger","ember",
+    ["       4","     54345","    1333331","   134333321","   131331321","   133333321","    1355531","     13331"],"A ruby-red rind cut like a gemstone.");
+  rotate("volt",26,"inkjet","Inkjet","courier","dusk",
+    ["     133331","    13433331","   1333333331","   1313333131","    13333331","   13 1331 31","  13   11   31"],"A squid who delivers messages in violet ink.");
+  rotate("spruceling",null,"citrus","Citrus","courier","ember",
+    ["      3 55","       35","    15555551","   1545555551","   1515555151","    15555551","     155551"],"A mandarin with a tiny leaf and bright peel.");
+  rotate("cocoabear",null,"pebble","Pebble","ranger","sea",
+    ["   11     11","   131   131","   133333331","   131333131","   134414431","    1344431","     13331"],"A slate-blue mountain pup.");
+  rotate("hollydash",null,"slalom","Slalom","aviator","ice",
+    ["      555","     15551","    1333331","   155555551","   1166116611","    1444441","     15551"],"A downhill racer in mirrored snow goggles.");
+  rotate("glace",null,"quasar","Quasar","ranger","dusk",
+    ["   6   4   6","    6 444 6","    1336331","   133333331","   126666621","    1222221","     13331"],"A comet pilot with a rose visor.");
+  rotate("tinsel",29,"marmalade","Marmalade","aviator","ember",
+    ["   11     11","   151555151","   155353551","   151555151","  44445154444","    1544451","     15551"],"A ginger tabby with cream whiskers.");
+  rotate("ashhydra",31,"tempest","Tempest","ranger","ice",
+    ["  3  1   1  3","   313333313","   133666331","  13211111231","   136166131","    1333331","     16661"],"A storm dragon with forked horns.");
+  rotate("reeforgan","2027-01-02","willow","Willow","courier","leaf",
+    ["    33  33","   333333333","  33233323333","  33144441333","  33141414333","  3 144441 33","     13331"],"A wandering tree with trailing leaves.");
+  rotate("evan",null,"daybreak","Daybreak","aviator","ember",
+    ["     5 4 5","    5554555","   135555531","   134444431","   121551121","   133555331","    1222221","     15551"],"A sunrise knight with a burning gold crest.");
   const jets=[
     {id:"pulse",name:"Pulse",desc:"One strong shot per landing.",cost:0,power:465,charges:1,body:"#879b95",fire:"#ff9560",type:0},
     {id:"twin",name:"Twin Fin",desc:"Two shorter shots per landing.",cost:18,power:360,charges:2,body:"#a7afd2",fire:"#9ddfff",type:1},
@@ -549,11 +611,14 @@ const ART = (() => {
       rect(c,x-1,y-3,2,5,"#ffe2a1");
     }
   }
-  return {pilots,jets,maps,rect,line,disc,hash,pilot,pilotStyle,sprite,pack,scenery,pad,cell};
+  return {pilots,jets,maps,rect,line,disc,hash,pilot,pilotStyle,sprite,leavesAt,pack,scenery,pad,cell};
 })();
 </script><script>"use strict";
 const Cargo = (() => {
+  const evan=ART.pilots.find(p=>p.id==="evan");
   const accessories=[
+    {id:"starling",name:"Starling",slot:"companion",bundle:"skywing",desc:"A floating star with a tiny comet tail. Matches Evan’s gear style."},
+    {id:"flightscarf",name:"Flight Scarf",bundle:"skywing",desc:"A double-striped scarf that flutters as you fly. Matches Evan’s gear style."},
     {id:"radarvisor",name:"Radio Ghost Visor",holidayGift:true,desc:"A mint radar sweep glows across the smoked lens."},
     {id:"parcelcap",name:"Parcel Post Cap",holidayGift:true,desc:"A scarlet stocking cap with a snowy brim and a brass jingle bell."},
     {id:"moonlet",name:"Pocket Eclipse",slot:"companion",bundle:"totality",desc:"A tiny ringed moon with a comet tail."},
@@ -571,6 +636,8 @@ const Cargo = (() => {
   ];
   const palettes={noelpost:["#d66155","#f1d59b"],goldknight:["#edb749","#fff0a5"],rivets:["#f29162","#ffe6ae"],lumen:["#cb7adb","#ffe6a8"],shuttle:["#999ed0","#f5d582"],thistle:["#add183","#fff4cf"],pogo:["#94c970","#feefa0"],bullion:["#c69847","#fff0a4"],pennant:["#d2b792","#fff3d1"],beacon:["#d35e52","#ffe8a5"],orrery:["#a88ae3","#ffe0a2"],turnstile:["#586677","#ffc969"],cirrus:["#829fc0","#7ae2d8"],brine:["#56883c","#d6ea80"],tinsel:["#61a376","#ffc752"],clove:["#d84e51","#fff0ca"],drift:["#5985ac","#dcfaff"],rime:["#89b6dd","#ffc583"],ashhydra:["#d55136","#ffec9d"],reeforgan:["#49baaa","#ffe7ad"],staticjack:["#ff69ba","#6dffee"],umbra:["#9776cd","#ffcb73"],latch:["#507d99","#c3e0dc"],wick:["#5d9380","#ffe18a"],fern:["#dc7143","#ffc98f"],miso:["#9878ba","#e9cafe"],pippin:["#a6c7ca","#e9fcff"],berry:["#8981be","#ffdd8a"],volt:["#ce9c32","#fff292"],rook:["#61667e","#f3a769"],nova:["#9a7fce","#99ffe3"]};
   const patterns={
+    starling:["......4......",".....444.....",".....454.....","4444445444444",".44455555444.","..445151544..","...4555554...","...4455544...","..4444.4444..","..44.....44.."],
+    flightscarf:[".4444444444.","433333333334","444444444444",".4444444444.","..3454.4543.","..3454.4543.","..4444.4444.","..4545.5454."],
     radarvisor:["..1111111111..","12222222222221","13333433344331",".133433343331.","..1111111111.."],
     parcelcap:["......3333.....","....33333333...","...3333333333..","..3333333..33..",".33333333...44.","5555555555..44.",".555555555....."],
     moonlet:[".......555..","....11114...","...133344...","..13322341..","523322244455",".4444443221.","..12233321..","...122221...","....1111...."],
@@ -587,7 +654,7 @@ const Cargo = (() => {
     kite:[".....4.....","....343....","...34443...","..3445443..",".334444433.","12223332221","...12221...","....131....",".....31....","......23..."]
   };
   function pixels(c,id,p,x,y,scale){
-    const rows=patterns[id],[a,b]=id==="radarvisor"?["#24585c","#8dffe0"]:id==="parcelcap"?["#be4148","#efc067"]:id==="moonlet"?palettes.orrery:palette(p),ink=["","#232834","#525466",a,b,"#fff5d8"];
+    const rows=patterns[id],[a,b]=id==="radarvisor"?["#24585c","#8dffe0"]:id==="parcelcap"?["#be4148","#efc067"]:id==="moonlet"?palettes.orrery:(id==="starling"||id==="flightscarf")?["#24283a",p.accent||"#4288ff"]:palette(p),ink=["","#232834","#525466",a,b,"#fff5d8"];
     c.save();c.translate(x,y);c.scale(scale,scale);
     rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]!==".")ART.rect(c,i,j,1,1,ink[Number(row[i])])});
     c.restore();
@@ -599,9 +666,22 @@ const Cargo = (() => {
   function palette(p){if(p.id==="evan")return [p.colors[1],p.accent||"#4288ff"];return p.id==="goldgreg"?[p.colors[2],p.colors[5]]:palettes[p.id]||palettes.fern}
   function accessory(c,id,p,x,y,s=1,face=1,t=0){
     if(!id)return;
-    const [a,b]=palette(p);c.save();c.translate(Math.round(x),Math.round(y));c.scale(s*face,s);
+    const [a,b]=id==="starling"||id==="flightscarf"?["#24283a",p.accent]:palette(p);c.save();c.translate(Math.round(x),Math.round(y));c.scale(s*face,s);
     const n=p.shape.length, box=(x,y,w,h,col)=>ART.rect(c,x,y,w,h,col);
     const ink="#26303b",wave=Math.round(Math.sin(t*7));
+    if(id==="starling"){
+      const lift=-19+wave;
+      for(let i=0;i<3;i++)box(-23-i*3,lift+4+i+wave,2,1,i===1?"#ffefcb":b);
+      pixels(c,id,p,-22,lift,.8);
+    }
+    if(id==="flightscarf"){
+      const neck=p.id==="evan"?-13:-8;
+      box(-5,neck,10,3,b);box(-4,neck+1,9,1,"#252b3a");
+      for(let i=0;i<11;i++){
+        const y=neck-1+Math.round(Math.sin(i*.5-t*6)*i*.17);
+        box(-5-i,y,1,3,i===7||i===9?"#fff4da":b);
+      }
+    }
     if(id==="kestrel"){
       for(let i=0;i<4;i++){
         const dx=-5-i*2,dy=-10+i+wave;
@@ -656,6 +736,9 @@ const Cargo = (() => {
     if(rare)ART.rect(c,x-1,y-12,3,2,"#9388a5");
   }
   const bundles=[
+    {id:"skywing",name:"Evan’s Skywing",included:true,styleKey:"wingStyle",styles:evan.styles,
+     desc:"Start each fresh run with a rescue glider. Its style also colours Star Drive, Starling and the Flight Scarf.",
+     badge:["...33...","...33...","33333333",".344443.","..3443..",".334433.",".33..33.","3......3"]},
     {id:"sleighclub",name:"Sleigh Club",pilot:"hollydash",cost:8500,leaves:27,festive:true,
       desc:"Holly Dash, a holly jetpack and a striped peppermint parachute.",
       colors:["#305944","#39aa76","#fff0c9","#e8464d"],
@@ -687,14 +770,52 @@ const Cargo = (() => {
   function coverBadge(c,b,x,y,rows=b.badge){
     rows.forEach((row,j)=>{for(let i=0;i<row.length;i++)if(row[i]!==".")ART.rect(c,x+i,y+j,1,1,b.colors[Number(row[i])-1])});
   }
+  const wings=Object.fromEntries(evan.styles.map(([style,,accent],index)=>{
+    const lining=["#162c62","#402965","#155265","#17498d","#782338","#853947","#20483b","#62411d"][index];
+    return [style,{...bundles.find(item=>item.id==="skywing"),colors:["#131926",lining,accent,"#fff1d5"],index}];
+  }));
+  function coverFor(id,style){
+    if(id==="skywing")return wings[style]||wings.classic;
+    const base=bundles.find(b=>b.id===id);
+    return style==="black"&&base?.blackLabel?base.blackLabel:base;
+  }
+  function drawWing(c,x,y,wing,progress){
+    const [edge,lining,accent,trim]=wing.colors;
+    const spread=Math.min(1,progress*6),span=Math.round(8+spread*16);
+    const tip=y-31,top=y-44;
+    for(const side of [-1,1]){
+      ART.line(c,x+side*(span-3),tip-2,x+side*4,y-14,trim);
+      ART.line(c,x+side*7,top+10,x+side*4,y-14,edge);
+      for(let d=0;d<=span;d++){
+        const u=d/span,xx=x+side*d;
+        const ridge=top+Math.round(9*u*u);
+        const depth=Math.round(4+7*Math.sin(Math.PI*u));
+        const stripe=(d+wing.index*2)%11;
+        ART.rect(c,xx,ridge,1,depth,stripe<3?accent:lining);
+        ART.rect(c,xx,ridge,1,2,accent);ART.rect(c,xx,ridge+depth,1,1,edge);
+        if(stripe===3)ART.rect(c,xx,ridge+2,1,depth-2,trim);
+      }
+      ART.rect(c,x+side*span,tip-5,1,6,accent);
+      ART.rect(c,x+side*span,tip,1,1,trim);
+    }
+    ART.rect(c,x-4,top+1,9,8,edge);coverBadge(c,wing,x-4,top+1);
+  }
   function pack(c,jet,x,y,scale,lit,time,id,style){
     ART.pack(c,jet,x,y,scale,lit,time);
-    const base=bundles.find(b=>b.id===id),cover=style==="black"&&base?.blackLabel?base.blackLabel:base;if(!cover)return;
+    const cover=coverFor(id,style);if(!cover)return;
     c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);
+    if(id==="skywing"){
+      ART.rect(c,-6,-11,12,12,cover.colors[1]);
+      for(const dx of [-6,5]){
+        ART.rect(c,dx,-10,2,10,cover.colors[2]);
+        if(lit)ART.rect(c,dx,1,2,4+Math.sin(time*30)*2,cover.colors[3]);
+      }
+    }
     coverBadge(c,cover,-4,-9);c.restore();
   }
-  function canopy(c,x,y,p,id,style){
-    const base=bundles.find(b=>b.id===id),cover=style==="black"&&base?.blackLabel?base.blackLabel:base;
+  function canopy(c,x,y,p,id,style,progress=1){
+    const cover=coverFor(id,style);
+    if(id==="skywing"){drawWing(c,x,y,cover,progress);return}
     if(cover){
       const [edge,cloth,stitch,trim]=cover.colors;
       for(let i=-15;i<=15;i++){
@@ -710,7 +831,7 @@ const Cargo = (() => {
     }
     for(const dx of [-15,-6,6,15])ART.line(c,x+dx,y-31,x+dx*.24,y-14,"#eadfca");
   }
-  return {accessories,bundles,palette,accessory,icon,crate,canopy,pack};
+  return {accessories,bundles,palette,accessory,icon,crate,canopy,pack,wingAccent:style=>wings[style].colors[2]};
 })();
 </script><script>"use strict";
 const Accounts=(()=>{
@@ -855,7 +976,16 @@ const Locker = (() => {
     }
     return unlocked;
   }
-  const base=()=>({v:2,...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.summit&&!x.cost&&!x.quest&&!x.holidayGift).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",summited:[],best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",evanStyle:"classic",goldPilotStyle:"karat",goldCoverStyle:"karat",redeemed:[],december2026:[],smallGiftDays:[],risingGiftDays:[],hatClaims:[],hatSpent:[]});
+  function grantFlightGear(data){
+    if(!data.pilots.includes("evan"))return;
+    if(!data.bundles.includes("skywing")){
+      data.bundles.push("skywing");
+      if(!data.chuteCover)data.chuteCover="skywing";
+      if(!data.packCover)data.packCover="skywing";
+    }
+    for(const id of ["starling","flightscarf"])if(!data.accessories.includes(id))data.accessories.push(id);
+  }
+  const base=()=>({v:2,wingStyle:"",...Object.fromEntries(Object.keys(eventGoals).map(stat=>[stat,0])),cells:0,runs:0,altitude:0,playMs:0,totalMs:0,timeClaims:[],pilots:ART.pilots.filter(x=>!x.summit&&!x.cost&&!x.quest&&!x.holidayGift).map(x=>x.id),jets:["pulse"],pilot:"fern",jet:"pulse",summited:[],best:Array(ART.maps.length+1).fill(0),nickname:"",companion:"",map:0,accessories:[],wear:"",bundles:[],packCover:"",chuteCover:"",evanStyle:"classic",goldPilotStyle:"karat",goldCoverStyle:"karat",redeemed:[],december2026:[],smallGiftDays:[],risingGiftDays:[],hatClaims:[],hatSpent:[]});
   function nickname(value){return typeof value==="string"?value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,"").trim().slice(0,16):""}
   function valid(raw){
     if(raw?.v!==2)throw Error("version");
@@ -873,11 +1003,13 @@ const Locker = (() => {
     for(const pilot of ART.pilots){
       if(!pilot.summit&&!pilot.quest&&!pilot.holidayGift&&Array.isArray(raw.tickets)&&raw.tickets.includes(pilot.id)&&!p.pilots.includes(pilot.id))p.pilots.push(pilot.id);
     }
-    p.bundles=Cargo.bundles.filter(b=>Array.isArray(raw.bundles)&&raw.bundles.includes(b.id)).map(b=>b.id);
+    p.bundles=Cargo.bundles.filter(b=>Array.isArray(raw.bundles)&&raw.bundles.includes(b.id)&&(!b.included||p.pilots.includes("evan"))).map(b=>b.id);
     for(const slot of ["packCover","chuteCover"])if(p.bundles.includes(raw[slot]))p[slot]=raw[slot];
     if(p.pilots.includes("evan")){
       const evan=ART.pilots.find(item=>item.id==="evan");
       p.evanStyle=ART.pilotStyle(evan,raw.evanStyle).style;
+      if(evan.styles.some(([id])=>id===raw.wingStyle))p.wingStyle=raw.wingStyle;
+      grantFlightGear(p);
     }
     if(p.pilots.includes("goldgreg")&&raw.goldPilotStyle==="black")p.goldPilotStyle="black";
     if(p.bundles.includes("goldcovers")&&raw.goldCoverStyle==="black")p.goldCoverStyle="black";
@@ -1064,7 +1196,7 @@ const Locker = (() => {
     }
     copyGifts(p,other);
     if(other.pilots.includes("evan")&&!p.pilots.includes("evan")){
-      p.pilots.push("evan");p.evanStyle=other.evanStyle;
+      p.pilots.push("evan");p.evanStyle=other.evanStyle;p.wingStyle=other.wingStyle;
     }
     if(other.redeemed.includes("EVAN")&&!p.redeemed.includes("EVAN"))p.redeemed.push("EVAN");
     p.runs=Math.max(p.runs,other.runs);p.altitude=Math.max(p.altitude,other.altitude);
@@ -1094,12 +1226,22 @@ const Locker = (() => {
     if(gain===0&&m<=profile.best[i])return;
     profile.best[i]=Math.max(profile.best[i],m);profile.altitude+=gain;sync();
   }
+  function coverStyleFor(id){
+    return id==="skywing"?profile.wingStyle||profile.evanStyle:profile.goldCoverStyle;
+  }
+  function gearPilot(pilot,id){
+    if(id!=="starling"&&id!=="flightscarf")return pilot;
+    return {...pilot,accent:Cargo.wingAccent(coverStyleFor("skywing"))};
+  }
   function choice(group){
     const item=ART[group].find(x=>x.id===profile[group==="pilots"?"pilot":"jet"]);
     return ART.pilotStyle(item,profile[item.styleKey||"goldPilotStyle"]);
   }
-  const deadline=item=>Date.UTC(2026,11,item.leaves);
-  const available=item=>!item.leaves||Date.now()<deadline(item);
+  const deadline=ART.leavesAt;
+  function available(item){
+    const now=Date.now();
+    return (!item.startsAt||now>=item.startsAt)&&(!item.leaves||now<deadline(item));
+  }
   function checkSale(item,feedback){
     if(available(item))return true;
     drawStore();feedback.textContent=item.name+" has left the shop.";return false;
@@ -1109,14 +1251,16 @@ const Locker = (() => {
     card.classList.add("limited");
     const badge=document.createElement("span"),clock=document.createElement("i");
     badge.className="shop-deadline";clock.className="shop-clock";clock.setAttribute("aria-hidden","true");
-    badge.title="Leaves December "+item.leaves+" at 00:00 UTC";
-    const date=document.createElement("time");date.dateTime=new Date(deadline(item)).toISOString();date.textContent=item.leaves+" Dec";
+    const expires=new Date(deadline(item));
+    badge.title="Leaves "+expires.toLocaleDateString("en-GB",{dateStyle:"long",timeZone:"UTC"})+" at 00:00 UTC";
+    const date=document.createElement("time");date.dateTime=expires.toISOString();
+    date.textContent=expires.toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
     badge.append(clock,"Leaving soon",date);card.append(badge);
   }
   function addStyles(card,item,isCover,owned,paint){
     const key=item.styleKey||(isCover?"goldCoverStyle":"goldPilotStyle");
     const styles=item.styles||[["karat","24 Karat"],["black","Black Label"]];
-    let selected=owned?profile[key]:styles[0][0];
+    let selected=owned?(isCover?coverStyleFor(item.id):profile[key]):styles[0][0];
     const options=document.createElement("div"),buttons=[];
     options.className="style-options";options.setAttribute("role","group");options.setAttribute("aria-label",item.name+" styles");
     for(const [id,label] of styles){
@@ -1127,11 +1271,17 @@ const Locker = (() => {
         selected=id;
         for(const [value,b] of buttons)b.setAttribute("aria-pressed",String(value===id));
         paint(null,id);
-        if(owned){profile[key]=id;sync()}
+        if(owned){
+          profile[key]=id;sync();
+          if(item.id==="skywing"){
+            const link=options.querySelector(".gear-action");
+            link.disabled=false;link.textContent="Match Evan’s style";
+          }
+        }
       };
       buttons.push([id,button]);options.append(button);
     }
-    if(!isCover){
+    if(!isCover||item.styles){
       card.classList.add("styled");options.hidden=true;
       const toggle=document.createElement("button"),icon=document.createElement("i");
       toggle.className="style-toggle";icon.className="style-icon";icon.setAttribute("aria-hidden","true");
@@ -1151,8 +1301,9 @@ const Locker = (() => {
     const canvas=$("winterCrew"),ctx=canvas.getContext("2d"),crew=ART.pilots.filter(p=>p.winter&&available(p));
     $("shopSeason").textContent=crew.some(p=>p.leaves===27)?"Christmas specials · through 26 Dec":"Flight gear";
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    crew.forEach((p,i)=>ART.sprite(ctx,p,(i+.5)*canvas.width/crew.length,53,2.1));
-    canvas.setAttribute("aria-label",crew.map(p=>p.name).join(", "));
+    const display=crew.length?crew:ART.pilots.filter(p=>p.startsAt&&available(p)).slice(-5);
+    display.forEach((p,i)=>ART.sprite(ctx,p,(i+.5)*canvas.width/display.length,53,2.1));
+    canvas.setAttribute("aria-label",display.map(p=>p.name).join(", "));
   }
   const tabIds={mode:"modeTab",locker:"openLocker",shop:"shopTab"};
   function navigate(next){
@@ -1182,7 +1333,7 @@ const Locker = (() => {
   }
   function drawBundles(grid,feedback,shopping){
     const pilot=choice("pilots");
-    const items=Cargo.bundles.filter(bundle=>shopping?available(bundle):profile.bundles.includes(bundle.id));
+    const items=Cargo.bundles.filter(bundle=>shopping?!bundle.included&&available(bundle):profile.bundles.includes(bundle.id));
     if(shopping)items.sort((a,b)=>Number(!!b.festive)-Number(!!a.festive));
     if(!items.length)feedback.textContent="Find matching jetpack and parachute covers in Shop → Bundles.";
     for(const bundle of items){
@@ -1210,13 +1361,20 @@ const Locker = (() => {
         }
       }
       const title=document.createElement("h3");title.textContent=bundle.name;
-      const desc=document.createElement("p");desc.textContent=bundle.pilot?bundle.desc:bundle.desc+" Includes both gear covers.";
+      const desc=document.createElement("p");desc.textContent=bundle.pilot||bundle.included?bundle.desc:bundle.desc+" Includes both gear covers.";
       card.append(view,title,desc);
-      const coverStyle=bundle.blackLabel&&addStyles(card,bundle,true,profile.bundles.includes(bundle.id),(sample,style)=>{
+      const coverStyle=(bundle.blackLabel||bundle.styles)&&addStyles(card,bundle,true,profile.bundles.includes(bundle.id),(sample,style)=>{
         const target=sample||view,ctx=target.getContext("2d");ctx.clearRect(0,0,target.width,target.height);
         Cargo.pack(ctx,ART.jets[1],18,31,1.6,false,0,bundle.id,style);
         Cargo.canopy(ctx,61,52,pilot,bundle.id,style);
       });
+      if(bundle.id==="skywing"){
+        const link=document.createElement("button");link.className="gear-action";
+        link.textContent=profile.wingStyle?"Match Evan’s style":"Matching Evan’s style";
+        link.disabled=!profile.wingStyle;
+        link.onclick=()=>{profile.wingStyle="";sync();drawStore()};
+        card.querySelector(".style-options").append(link);
+      }
       if(shopping){
         const button=document.createElement("button");button.className="gear-action";
         button.disabled=profile.bundles.includes(bundle.id);
@@ -1225,10 +1383,10 @@ const Locker = (() => {
         button.onclick=()=>buyBundle(bundle,feedback,false,coverStyle?coverStyle():"karat");
         card.append(button);
       }else{
-        for(const [slot,label] of [["packCover","jetpack"],["chuteCover","parachute"]]){
+        for(const [slot,label] of [["packCover","jetpack"],["chuteCover",bundle.id==="skywing"?"glider":"parachute"]]){
           const button=document.createElement("button");button.className="gear-action";
           const active=profile[slot]===bundle.id;
-          button.textContent=(active?"Remove ":"Equip ")+label+" cover";
+          button.textContent=(active?"Remove ":"Equip ")+label+(label==="glider"?"":" cover");
           button.setAttribute("aria-label",bundle.name+" "+label+" cover");button.setAttribute("aria-pressed",String(active));
           button.onclick=()=>{
             profile[slot]=active?"":bundle.id;sync();drawStore();
@@ -1350,11 +1508,12 @@ const Locker = (() => {
     const catalog=wearables?Cargo.accessories:ART.pilots;
     const items=catalog.filter(item=>quests?item.quest:shopping?!item.summit&&!item.quest&&!item.holidayGift&&available(item):profile[wearables?"accessories":"pilots"].includes(item.id));
     if(!items.length){feedback.textContent="Land on blue crates to collect accessories. Choose one here to equip it.";return}
-    if(shopping)items.sort((a,b)=>Number(Boolean(b.winter))-Number(Boolean(a.winter)));
+    const shelfOrder=item=>item.startsAt?0:item.winter?1:2;
+    if(shopping)items.sort((a,b)=>shelfOrder(a)-shelfOrder(b)||(b.startsAt||0)-(a.startsAt||0));
     let shelf="";
     for(const item of items){
       if(shopping){
-        const section=item.winter?"Seasonal skins":"Other pilots";
+        const section=item.startsAt?"New arrivals":item.winter?"Seasonal skins":"Other pilots";
         if(section!==shelf){shelfTitle(section);shelf=section}
       }
       const slot=item.slot||"wear",owned=profile[wearables?"accessories":"pilots"].includes(item.id),active=(wearables?profile[slot]:profile.pilot)===item.id;
@@ -1364,7 +1523,7 @@ const Locker = (() => {
       const view=document.createElement("canvas");view.width=wearables?68:48;view.height=wearables?56:48;view.setAttribute("aria-hidden","true");
       const ctx=view.getContext("2d");
       const pilot=wearables?choice("pilots"):item;
-      if(wearables)Cargo.icon(ctx,item.id,pilot);else ART.sprite(ctx,pilot,24,40,1.65);
+      if(wearables)Cargo.icon(ctx,item.id,gearPilot(pilot,item.id));else ART.sprite(ctx,pilot,24,40,1.65);
       const h=document.createElement("h3");h.textContent=item.name;
       const desc=document.createElement("p");desc.textContent=item.desc+(shopping&&item.bundle?" Includes the full "+Cargo.bundles.find(b=>b.id===item.bundle).name+" bundle.":"");
       const button=document.createElement("button");button.className="gear-action";
@@ -1408,6 +1567,7 @@ const Locker = (() => {
           profile.cells-=item.cost;
           profile.pilots.push(item.id);
           if(pilotStyle)profile[item.styleKey||"goldPilotStyle"]=pilotStyle();
+          if(item.id==="evan")grantFlightGear(profile);
         }
         if(wearables)profile[slot]=active?"":item.id;else profile.pilot=item.id;
         sync();drawStore();feedback.textContent=item.name+(active?" removed.":" equipped.");
@@ -1420,6 +1580,9 @@ const Locker = (() => {
     $("redeemForm").onsubmit=e=>{
       e.preventDefault();const code=$("codeInput").value.trim().toUpperCase();
       let message;
+      if(code==="EVAN"&&!available(ART.pilots.find(p=>p.id==="evan"))){
+        $("lockerNote").textContent="The Evan code expired on 5 January 2027.";return;
+      }
       if(Object.prototype.hasOwnProperty.call(promos,code)&&!profile.redeemed.includes(code)){
         const reward=promos[code];
         if(typeof reward==="number"){
@@ -1427,8 +1590,9 @@ const Locker = (() => {
         }else{
           const pilot=ART.pilots.find(p=>p.id===reward.pilot);
           if(!profile.pilots.includes(pilot.id))profile.pilots.push(pilot.id);
+          if(pilot.id==="evan")grantFlightGear(profile);
           if(reward.bundle&&!profile.bundles.includes(reward.bundle))profile.bundles.push(reward.bundle);
-          message=reward.bundle?"Greg’s Ultimate Bundle redeemed. Find Greg in Pilots and both pickle covers in Covers.":pilot.name+" redeemed. Equip this skin in Locker → Pilots.";
+          message=pilot.id==="evan"?"Evan unlocked with Skywing, Star Drive, Starling and Flight Scarf. Find them in your locker.":reward.bundle?"Greg’s Ultimate Bundle redeemed. Find Greg in Pilots and both pickle covers in Covers.":pilot.name+" redeemed. Equip this skin in Locker → Pilots.";
         }
         profile.redeemed.push(code);
       }else{message=profile.redeemed.includes(code)?"This code was already redeemed.":"Unknown reward code."}
@@ -1472,7 +1636,7 @@ const Locker = (() => {
     try{const old=localStorage.getItem(key);if(old)return valid(JSON.parse(old))}catch{}return base();
   }
   function use(data){profile=valid(data);tab="pilots";pending=null;$("codeInput").value="";$("saveURL").value="";$("saveURL").hidden=true}
-  return {mount,navigate,animatePreview,creatorGift,takeHatPerks,addPlayTime,beginRun,advance,bonusOpen,clearSummit,mergeRecords,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
+  return {mount,navigate,coverStyleFor,gearPilot,animatePreview,creatorGift,takeHatPerks,addPlayTime,beginRun,advance,bonusOpen,clearSummit,mergeRecords,earn,record,choice,discover,base,guest,use,setNickname(value){profile.nickname=nickname(value)||"Rookie";sync()},get data(){return profile},select(n){profile.map=n;sync()}};
 })();
 </script><script>"use strict";
 const Radio=(()=>{
@@ -1884,13 +2048,17 @@ const Effects = (() => {
   const wantsBurn=()=>boostInputs.size>0||tapBurn>0;
   const fuelPercent=()=>Math.max(0,Math.ceil(100*fuelSeconds/tankSeconds-1e-7));
   const jet=()=>packItem||ART.jets[0];
+  function paintAccessories(pilot,cx,cy,scale,direction,time){
+    for(const id of [Locker.data.companion,Locker.data.wear]){
+      if(id)Cargo.accessory(c,id,Locker.gearPilot(pilot,id),cx,cy,scale,direction,time);
+    }
+  }
   function paintPilot(cx,cy,scale,direction,time,inRun){
     const p=Locker.choice("pilots");
     const pose=reduce||!inRun?"":ride?"ride":footing?"walk":vz>40?"rise":vz< -35?"fall":"";
     ART.sprite(c,p,cx,cy,scale,direction,reduce?0:time,pose,strideTime);
-    Cargo.accessory(c,Locker.data.companion,p,cx,cy,scale,direction,time);
-    Cargo.accessory(c,Locker.data.wear,p,cx,cy,scale,direction,time);
-    if(inRun&&packItem)Cargo.pack(c,packItem,cx-direction*7*scale,cy-5*scale,scale*.85,packItem===goldPack?mode==="play"&&wantsBurn()&&!ride&&!rescue:fx>0,time,Locker.data.packCover,Locker.data.goldCoverStyle);
+    paintAccessories(p,cx,cy,scale,direction,time);
+    if(inRun&&packItem)Cargo.pack(c,packItem,cx-direction*7*scale,cy-5*scale,scale*.85,packItem===goldPack?mode==="play"&&wantsBurn()&&!ride&&!rescue:fx>0,time,Locker.data.packCover,Locker.coverStyleFor(Locker.data.packCover));
     if(inRun&&lineShots)paintLauncher(cx,cy,scale,direction);
     if(inRun&&(pickleReady||rescue?.pickle))paintPickle(cx+direction*7*scale,cy-6*scale,scale*.8);
     if(inRun&&ride){
@@ -1942,7 +2110,7 @@ const Effects = (() => {
     else{chute=false;Effects.play("chute")}
     const candidates=surfaces.filter(p=>!p.broken&&["pad","save","spring"].includes(p.kind)&&p.z<=z-10&&Math.abs(p.x-x)<w*.55);
     const target=candidates[candidates.length-1]||(map>=endless?pads.find(p=>!p.broken&&p.kind==="pad")||pads[0]:pads[checkpoint]);
-    rescue={fromX:x,fromZ:Math.max(z,target.z+32),fromCam:cam,target,t:0,pickle};vx=0;vz=0;fx=0;say(pickle?"Greg’s Emergency Pickle · rescue!":"Parachute deployed");hud();
+    rescue={fromX:x,fromZ:Math.max(z,target.z+32),fromCam:cam,target,t:0,pickle};vx=0;vz=0;fx=0;say(pickle?"Greg’s Emergency Pickle · rescue!":Locker.data.chuteCover==="skywing"?"Skywing deployed":"Parachute deployed");hud();
   }
   function glide(dt){
     const r=rescue;r.t=Math.min(1,r.t+dt*.82);const ease=r.t*r.t*(3-2*r.t),target=r.target;
@@ -1953,7 +2121,8 @@ const Effects = (() => {
   function size(){
     const b=canvas.getBoundingClientRect();if(!b.width||!b.height)return;
     const baseScale=Math.min(b.width/320,Math.max(1.6,b.height/280));
-    const scale=document.body.classList.contains("in-run")?baseScale/1.34:baseScale;
+    // Show 10% more world in each direction, with the HUD at its normal size.
+    const scale=baseScale/(1.10*(document.body.classList.contains("in-run")?1.34:1));
     w=Math.max(320,Math.round(b.width/scale));h=Math.max(140,Math.round(b.height/scale));canvas.width=w;canvas.height=h;
     c.imageSmoothingEnabled=false;
   }
@@ -2097,8 +2266,8 @@ const Effects = (() => {
     const gauge=$("fuel");
     gauge.classList.toggle("gold-fuel",gold);
     if(gold)gauge.style.setProperty("--remaining",percent+"%");
-    gauge.textContent=(gold?"ROCKET FUEL "+percent+"%":boosts?"PACK ×"+boosts:"BOOST "+cells)+(chute?" · CHUTE":"")+(pickleReady?" · PICKLE":"")+gust;
-    $("fuel").setAttribute("aria-label",(gold?"Rocket fuel "+percent+" percent":boosts?boosts+" jetpack shots":charges+" air boosts")+(chute?", parachute ready":"")+(pickleReady?", emergency pickle ready":"")+(gust?" · wind "+(wind()>=0?"right":"left"):""));
+    gauge.textContent=(gold?"ROCKET FUEL "+percent+"%":boosts?"PACK ×"+boosts:"BOOST "+cells)+(chute?(Locker.data.chuteCover==="skywing"?" · GLIDER":" · CHUTE"):"")+(pickleReady?" · PICKLE":"")+gust;
+    $("fuel").setAttribute("aria-label",(gold?"Rocket fuel "+percent+" percent":boosts?boosts+" jetpack shots":charges+" air boosts")+(chute?(Locker.data.chuteCover==="skywing"?", glider ready":", parachute ready"):"")+(pickleReady?", emergency pickle ready":"")+(gust?" · wind "+(wind()>=0?"right":"left"):""));
   }
   let clockOpen=false,playClock=null,wasRunning=false,unsavedTime=0;
   function updatePlayClock(playing,stop=false){
@@ -2167,7 +2336,7 @@ const Effects = (() => {
     expand();
     Effects.unlock();
     starUntil=0;
-    matchPerks=Locker.takeHatPerks();lineShots=0;pickleReady=false;chute=false;rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
+    matchPerks=Locker.takeHatPerks();lineShots=0;pickleReady=false;chute=!retry&&Locker.data.chuteCover==="skywing";rescue=null;ride=null;footing=null;strideTime=0;grabAfter=0;boosts=0;fuelSeconds=0;tapBurn=0;boostInputs.clear();packItem=null;usedRibbons.clear();
     if(!retry){cam=0;build();checkpoint=0;peak=0;creditedPeak=0;earnings=0;savedFlags.clear();runTime=0;Locker.beginRun()}
     for(const pad of surfaces){pad.hit=0;pad.broken=false}
     const p=pads[checkpoint];x=p.x;cameraX=x;z=p.z;landingHeight=z;vx=0;vz=390;cam=Math.max(0,z-h*.4);face=1;charges=1;fx=0;chain=0;lastSpring=-1;
@@ -2491,8 +2660,7 @@ const Effects = (() => {
     const pilot=Locker.choice("pilots"),cx=left+px,cy=floor-pz,scale=1.8;
     const pose=leg.kind==="ride"?"ride":u<.48?"rise":"fall";
     ART.sprite(c,pilot,cx,cy,scale,leg.dir,anim,pose);
-    Cargo.accessory(c,Locker.data.companion,pilot,cx,cy,scale,leg.dir,anim);
-    Cargo.accessory(c,Locker.data.wear,pilot,cx,cy,scale,leg.dir,anim);
+    paintAccessories(pilot,cx,cy,scale,leg.dir,anim);
     if(leg.kind==="portable"){c.strokeStyle="#acd7c6";c.beginPath();c.moveTo(left+leg.ax,floor-leg.az-18);c.lineTo(left+leg.bx,floor-leg.bz-18);c.stroke()}
     if(leg.launcher)paintLauncher(cx,cy,scale,leg.dir);
     if(leg.pickle)paintPickle(cx+leg.dir*7*scale,cy-6*scale,scale*.8);
@@ -2503,7 +2671,7 @@ const Effects = (() => {
       // The pack pops out beside the broken crate, then snaps onto the pilot's back.
       const packX=cx-leg.dir*scale*(7+(1-ease)*9);
       const packY=cy+scale*(4-9*ease)-(taking?Math.sin(u*Math.PI)*12:0);
-      Cargo.pack(c,jet,packX,packY,scale*.85,leg.kind==="boost"&&u<.65,anim,Locker.data.packCover,Locker.data.goldCoverStyle);
+      Cargo.pack(c,jet,packX,packY,scale*.85,leg.kind==="boost"&&u<.65,anim,Locker.data.packCover,Locker.coverStyleFor(Locker.data.packCover));
     }
     if(leg.kind==="ride"){
       ART.rect(c,cx-3,cy-21,6,4,"#ffad63");
@@ -2578,7 +2746,7 @@ const Effects = (() => {
       for(let i=0;i<7;i++){const flight=((ART.hash(i+3)*w+flow*t*.4)%w+w)%w;ART.rect(c,flight,i*h/8+12,Math.max(2,Math.abs(flow)*.2),1,"#c4d9df")}c.globalAlpha=1;
     }
     paintPilot(origin+x,sy(z),pilotScale,face,t,true);
-    if(rescue&&!rescue.pickle)Cargo.canopy(c,origin+x,sy(z),Locker.choice("pilots"),Locker.data.chuteCover,Locker.data.goldCoverStyle);
+    if(rescue&&!rescue.pickle)Cargo.canopy(c,origin+x,sy(z),Locker.choice("pilots"),Locker.data.chuteCover,Locker.coverStyleFor(Locker.data.chuteCover),reduce?1:rescue.t);
     if(map>=endless)return;
     const n=clamp(peak/goal,0,1);ART.rect(c,w-8,h*.26,1,h*.46,"#857982");ART.rect(c,w-9,h*.26+h*.46*(1-n),3,Math.max(2,h*.46*n),"#ff915b");
   }
