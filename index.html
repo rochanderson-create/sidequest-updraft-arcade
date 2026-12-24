@@ -1271,7 +1271,7 @@ const Locker = (() => {
         selected=id;
         for(const [value,b] of buttons)b.setAttribute("aria-pressed",String(value===id));
         paint(null,id);
-        if(owned){
+        if(profile[isCover?"bundles":"pilots"].includes(item.id)){
           profile[key]=id;sync();
           if(item.id==="skywing"){
             const link=options.querySelector(".gear-action");
@@ -1317,6 +1317,12 @@ const Locker = (() => {
     if(screen!=="mode")drawStore();
     $("lobbyPilot").textContent=choice("pilots").name;
   }
+  // Keep the shop grid mounted so purchases preserve scrolling and open style panels.
+  const shopActions=[];
+  function refreshGear(){
+    if(screen!=="shop"){drawStore();return}
+    for(const update of shopActions)update();
+  }
   function buyBundle(bundle,feedback,equipPilot=false,style="karat"){
     if(!checkSale(bundle,feedback))return;
     if(profile.bundles.includes(bundle.id))return;
@@ -1329,7 +1335,7 @@ const Locker = (() => {
     if(bundle.pilot&&!profile.pilots.includes(bundle.pilot))profile.pilots.push(bundle.pilot);
     if(bundle.companion&&!profile.accessories.includes(bundle.companion))profile.accessories.push(bundle.companion);
     if(equipPilot)profile.pilot=bundle.pilot;
-    sync();drawStore();feedback.textContent=bundle.name+" unlocked. "+(bundle.pilot?"Find the pilot and gear in your locker.":"Equip either cover in Locker → Covers.");
+    sync();refreshGear();feedback.textContent=bundle.name+" unlocked. "+(bundle.pilot?"Find the pilot and gear in your locker.":"Equip either cover in Locker → Covers.");
   }
   function drawBundles(grid,feedback,shopping){
     const pilot=choice("pilots");
@@ -1377,9 +1383,14 @@ const Locker = (() => {
       }
       if(shopping){
         const button=document.createElement("button");button.className="gear-action";
-        button.disabled=profile.bundles.includes(bundle.id);
-        button.textContent=button.disabled?"Owned":"Buy · "+bundle.cost.toLocaleString("en-US")+" tokens";
-        button.setAttribute("aria-label",bundle.name+" — "+button.textContent);
+        const update=()=>{
+          const owned=profile.bundles.includes(bundle.id);
+          if(button.textContent&&button.disabled===owned)return;
+          button.disabled=owned;
+          button.textContent=button.disabled?"Owned":"Buy · "+bundle.cost.toLocaleString("en-US")+" tokens";
+          button.setAttribute("aria-label",bundle.name+" — "+button.textContent);
+        };
+        update();shopActions.push(update);
         button.onclick=()=>buyBundle(bundle,feedback,false,coverStyle?coverStyle():"karat");
         card.append(button);
       }else{
@@ -1473,6 +1484,7 @@ const Locker = (() => {
     ART.sprite(ctx,walkingPreview.pilot,24,43,1.55,1,0,"walk",frame*3);
   }
   function drawStore(){
+    shopActions.length=0;
     walkingPreview=null;
     refreshRotation();
     $("accountOwner").textContent=Accounts.id?"Signed in as "+Accounts.id:"Guest locker";
@@ -1516,8 +1528,10 @@ const Locker = (() => {
         const section=item.startsAt?"New arrivals":item.winter?"Seasonal skins":"Other pilots";
         if(section!==shelf){shelfTitle(section);shelf=section}
       }
-      const slot=item.slot||"wear",owned=profile[wearables?"accessories":"pilots"].includes(item.id),active=(wearables?profile[slot]:profile.pilot)===item.id;
-      const card=document.createElement("article");card.className="item"+(active?" equipped":"");
+      const slot=item.slot||"wear",group=wearables?"accessories":"pilots";
+      const isOwned=()=>profile[group].includes(item.id);
+      const isActive=()=>(wearables?profile[slot]:profile.pilot)===item.id;
+      const card=document.createElement("article");card.className="item";
       if(shopping)addDeadline(card,item);
       if(item.winter&&item.leaves===27)card.classList.add("festive");
       const view=document.createElement("canvas");view.width=wearables?68:48;view.height=wearables?56:48;view.setAttribute("aria-hidden","true");
@@ -1528,7 +1542,8 @@ const Locker = (() => {
       const desc=document.createElement("p");desc.textContent=item.desc+(shopping&&item.bundle?" Includes the full "+Cargo.bundles.find(b=>b.id===item.bundle).name+" bundle.":"");
       const button=document.createElement("button");button.className="gear-action";
       if(quests){
-        const {stat,target,unit,task}=item.quest;
+        const {stat,target,unit,task}=item.quest,owned=isOwned();
+        card.classList.toggle("equipped",isActive());
         const meter=document.createElement("progress");meter.max=target;
         meter.setAttribute("aria-label",item.name+" quest progress");meter.style.width="100%";
         const count=document.createElement("p");
@@ -1548,7 +1563,7 @@ const Locker = (() => {
         card.append(view,h,desc,meter,count,button);grid.append(card);continue;
       }
       card.append(view,h,desc);
-      const pilotStyle=(item.styles||item.blackLabel)&&addStyles(card,item,false,owned,(sample,style)=>{
+      const pilotStyle=(item.styles||item.blackLabel)&&addStyles(card,item,false,isOwned(),(sample,style)=>{
         const target=sample||view,c=target.getContext("2d");c.clearRect(0,0,target.width,target.height);
         const preview=ART.pilotStyle(item,style);
         if(item.id==="evan"){
@@ -1556,12 +1571,21 @@ const Locker = (() => {
           if(!sample)walkingPreview={view:target,pilot:preview,frame:-1};
         }else ART.sprite(c,preview,24,40,1.65);
       });
-      button.textContent=active?(wearables?"Remove":"Equipped"):owned?"Equip":wearables?"Find in crates": "Buy · "+item.cost.toLocaleString("en-US")+" tokens";
-      button.disabled=(active&&!wearables)||(wearables&&!owned);
-      button.setAttribute("aria-label",item.name+" — "+button.textContent);
+      const update=()=>{
+        const active=isActive(),owned=isOwned();
+        const label=active?(wearables?"Remove":"Equipped"):owned?"Equip":wearables?"Find in crates": "Buy · "+item.cost.toLocaleString("en-US")+" tokens";
+        if(button.textContent===label)return;
+        card.classList.toggle("equipped",active);
+        button.textContent=label;
+        button.disabled=(active&&!wearables)||(wearables&&!owned);
+        button.setAttribute("aria-label",item.name+" — "+button.textContent);
+      };
+      update();
+      if(shopping)shopActions.push(update);
       button.onclick=()=>{
-        if(!owned&&!wearables){
-          if(!checkSale(item,feedback)||profile.pilots.includes(item.id))return;
+        const active=isActive();
+        if(!isOwned()&&!wearables){
+          if(!checkSale(item,feedback))return;
           if(item.bundle){buyBundle(Cargo.bundles.find(b=>b.id===item.bundle),feedback,true);return}
           if(profile.cells<item.cost){feedback.textContent="Earn "+(item.cost-profile.cells).toLocaleString("en-US")+" more tokens for "+item.name+".";return}
           profile.cells-=item.cost;
@@ -1570,7 +1594,7 @@ const Locker = (() => {
           if(item.id==="evan")grantFlightGear(profile);
         }
         if(wearables)profile[slot]=active?"":item.id;else profile.pilot=item.id;
-        sync();drawStore();feedback.textContent=item.name+(active?" removed.":" equipped.");
+        sync();refreshGear();feedback.textContent=item.name+(active?" removed.":" equipped.");
       };
       card.append(button);grid.append(card);
     }
