@@ -3018,4 +3018,16 @@ const Effects = (() => {
   Dashboard.init(()=>mode==="play");
   enterLobby();
 })();
-</script></body></html>
+</script>
+<script>
+  // Keep player and locker transfers out of page-view URLs.
+  window.va = window.va || function () {
+    (window.vaq = window.vaq || []).push(arguments);
+  };
+  window.va("beforeSend", event => {
+    if (event.type !== "pageview") return null;
+    return { ...event, url: location.origin + location.pathname };
+  });
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body></html>
