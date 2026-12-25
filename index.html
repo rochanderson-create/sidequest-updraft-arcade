@@ -143,6 +143,17 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 }
 .collection .item.festive{background:linear-gradient(155deg,#17413a,#1d2729 72%);border-color:#39615a}
 .collection .item.summit-stat{background:linear-gradient(135deg,#3c2952,#282334);border-color:#624577}
+#creatorPanel{margin:20px 0 24px;padding:clamp(14px,2.2vw,26px);background:#101213;border:1px solid #394044;border-radius:12px}
+#creatorPanel .statsHead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+#creatorPanel h3{margin:0;font-size:24px;letter-spacing:-.04em}
+#creatorPanel h4{margin:18px 0 9px;text-transform:uppercase;letter-spacing:.1em;font:600 12px var(--mono);color:#ff906d}
+#creatorPanel p{margin:8px 0 0;font-size:13px;color:#bdc2c6;line-height:1.5}
+#creatorPanel dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(139px,100%),1fr));gap:8px;margin:0}
+#creatorPanel dl>div{background:#1e2124;border:1px solid #303437;padding:13px;border-radius:8px}
+#creatorPanel dt{font-size:13px;color:#c3c8cc}
+#creatorPanel dd{margin:7px 0 0;overflow-wrap:anywhere;font:600 clamp(18px,2vw,25px) var(--mono);letter-spacing:-.04em}
+#creatorPanel .liveStat{color:#79edbd}
+#savePanel .dialogtop{flex-wrap:wrap}
 </style></head>
 <body><svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
 <symbol id="play-icon" viewBox="0 0 256 256"><path d="M232.4 114.49 88.32 26.35a16 16 0 0 0-16.2-.3A15.86 15.86 0 0 0 64 39.87v176.26A15.94 15.94 0 0 0 80 232a16.07 16.07 0 0 0 8.36-2.35L232.4 141.51a15.81 15.81 0 0 0 0-27ZM80 215.94V40l143.83 88Z"/></symbol>
@@ -170,7 +181,22 @@ body.in-run{overflow:hidden}body.in-run #stage{position:fixed;inset:0;width:100%
 
 <section class="collection" id="locker" role="tabpanel" aria-labelledby="openLocker" hidden><div class="dialogtop"><h2>Your locker</h2><span class="wallet"><i class="cell"></i><b id="lockerBalance">0</b> tokens</span></div>
 <nav class="tabs" aria-label="Locker sections"><button data-tab="pilots">Pilots</button><button data-tab="quests">Quests</button><button data-tab="accessories">Accessories</button><button data-tab="covers">Covers</button><button data-tab="codes">Codes</button><button data-tab="save">Save</button></nav>
-<dl id="timeSummary" hidden><div><dt>Total game time</dt><dd id="totalTime"></dd></div><div><dt>Time in runs</dt><dd id="runTime"></dd></div></dl><div id="lockerShelf"><div id="merch" class="merch"></div></div><section id="codePanel" hidden><h3>Redeem a reward</h3><form id="redeemForm"><label for="codeInput">Reward code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><div class="dialogtop"><strong id="accountOwner"></strong><button id="switchPilot" class="secondary">Switch player</button></div><h3>Personal bests</h3><ul id="scoreList"></ul><h3 id="saveTitle">Take your locker with you</h3><p id="saveHint">Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></section>
+<dl id="timeSummary" hidden><div><dt>Total game time</dt><dd id="totalTime"></dd></div><div><dt>Time in runs</dt><dd id="runTime"></dd></div></dl><div id="lockerShelf"><div id="merch" class="merch"></div></div><section id="codePanel" hidden><h3>Redeem a reward</h3><form id="redeemForm"><label for="codeInput">Reward code</label><input id="codeInput" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"><button class="secondary">Redeem</button></form></section><div id="savePanel" hidden><div class="dialogtop"><strong id="accountOwner"></strong><button id="switchPilot" class="secondary">Switch player</button></div><section id="creatorPanel" aria-labelledby="statsTitle" hidden>
+<div class="statsHead"><h3 id="statsTitle">Admin panel</h3><button id="statsReload" type="button" class="secondary">Refresh</button></div>
+<div id="globalPanel" hidden></div>
+<h4>This browser</h4>
+<dl><div><dt>Saved accounts</dt><dd id="browserCount">—</dd></div>
+<div><dt>Active players</dt><dd class="liveStat" id="localActive">—</dd></div>
+<div><dt>In a run</dt><dd id="localRun">—</dd></div></dl>
+<p id="statsStamp" role="status"></p>
+<h4>creator001 · All time</h4>
+<dl><div><dt>Games started</dt><dd id="statRuns"></dd></div>
+<div><dt>Summits</dt><dd id="statWins"></dd></div>
+<div><dt>Climbed</dt><dd id="statMetres"></dd></div>
+<div><dt>Highest run</dt><dd id="statTop"></dd></div>
+<div><dt>Tokens</dt><dd id="statTokens"></dd></div>
+<div><dt>Pilots owned</dt><dd id="statSkins"></dd></div></dl>
+</section><h3>Personal bests</h3><ul id="scoreList"></ul><h3 id="saveTitle">Take your locker with you</h3><p id="saveHint">Copy a save link and open it on your other device. It carries your current tokens, gear, codes, and best heights.</p><button id="export" class="secondary">Copy save link</button><textarea id="saveURL" readonly hidden aria-label="Save link"></textarea></div><div id="lockerNote" role="status" class="note"></div></section>
 <section id="shop" class="collection" role="tabpanel" aria-labelledby="shopTab" hidden><div class="shop-head"><div><span class="routeid" id="shopSeason">Flight gear</span><h2>Shop<span>.</span></h2></div><canvas id="winterCrew" width="210" height="64" aria-label="Tinsel, Clove, Drift and Rime Walker"></canvas></div><div id="shopShelf"></div><p id="shopNote" class="note" role="status"></p></section>
 <section class="foot" id="lobbyFoot"><div class="radio"><div class="artwork" aria-hidden="true"></div><div><span class="micro">RADIO <span id="channel">01/06</span></span><strong id="track">Window Seat</strong></div><div class="transport"><button id="sfxToggle" aria-label="Game sound effects" aria-pressed="true">SFX on</button><button class="square" id="music" aria-label="Play music"><svg><use href="#play-icon"/></svg></button><button class="square" id="next" aria-label="Next music track"><svg><use href="#next-icon"/></svg></button></div></div><div class="controls"><div class="micro">CONTROLS</div><div id="controls"><kbd>←</kbd> <kbd>→</kbd> steer <kbd>E</kbd> grab <kbd>SPACE</kbd> boost · hold for gold pack <kbd>ESC</kbd> pause</div><small id="mechanic">Bounce between rooftops. Orange springs launch you higher.</small></div></section>
 </main>
@@ -952,7 +978,74 @@ const Accounts=(()=>{
     const row=await seal(active,JSON.stringify(profile));return "pilot="+btoa(JSON.stringify(row));
   }
   async function leave(){await tail;if(active)await remember(null);active=null;failed=false;warn("")}
-  return {enter,save,backup,leave,incoming,resume,readBackup,async saved(){await tail;return !failed},get id(){return active?.id||""}};
+  async function localCount(){
+    if(active?.id!=="creator001")throw Error("Creator only");
+    const conn=await database();
+    return new Promise((resolve,reject)=>{
+      const req=conn.transaction("players").objectStore("players").getAllKeys();
+      req.onsuccess=()=>resolve(req.result.filter(id=>/^[a-z0-9_]{2,16}$/.test(id)).length);
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  return {localCount,enter,save,backup,leave,incoming,resume,readBackup,async saved(){await tail;return !failed},get id(){return active?.id||""}};
+})();
+const Dashboard=(()=>{
+  const el=id=>document.getElementById(id),panel=el("creatorPanel");
+  const format=n=>n.toLocaleString("en-US");
+  let generation=0,readMode=()=>false,interval,channel;
+  const peers=new Map(),nonce=crypto.randomUUID();
+  function visible(){return !!Accounts.id&&!document.hidden&&!el("account").open}
+  function share(){
+    channel?.postMessage({type:"state",nonce,account:visible()?Accounts.id:"",run:readMode()});
+  }
+  function count(){
+    if(panel.hidden||Accounts.id!=="creator001")return;
+    const online=new Set(),running=new Set();
+    if(visible()){online.add(Accounts.id);if(readMode())running.add(Accounts.id)}
+    for(const [key,peer] of peers){
+      if(Date.now()-peer.time>15000){peers.delete(key);continue}
+      online.add(peer.account);if(peer.run)running.add(peer.account);
+    }
+    el("localActive").textContent=format(online.size);
+    el("localRun").textContent=format(running.size);
+  }
+  function init(mode){
+    readMode=mode;
+    try{channel=new BroadcastChannel("sidequest-local-presence-v1")}catch{}
+    if(channel)channel.onmessage=({data})=>{
+      if(data?.type==="ping"){share();return}
+      if(data?.type!=="state"||panel.hidden||Accounts.id!=="creator001")return;
+      if(data.account)peers.set(data.nonce,{...data,time:Date.now()});else peers.delete(data.nonce);
+      count();
+    };
+    window.addEventListener("pagehide",()=>channel?.postMessage({type:"state",nonce,account:""}));
+    document.addEventListener("visibilitychange",()=>{share();if(!document.hidden&&!panel.hidden)refresh()});
+    setInterval(()=>{if(visible())share()},5000);
+  }
+  async function refresh(){
+    if(panel.hidden||Accounts.id!=="creator001"||document.hidden)return;
+    const id=++generation,p=Locker.data;
+    const stats={Runs:p.runs,Wins:p.summits,Metres:p.altitude,Top:Math.max(0,...p.best),Tokens:p.cells,Skins:p.pilots.length};
+    for(const [key,value] of Object.entries(stats))
+      el("stat"+key).textContent=format(value)+(["Metres","Top"].includes(key)?" m":"");
+    count();channel?.postMessage({type:"ping"});
+    try{
+      const n=await Accounts.localCount();
+      if(id!==generation||Accounts.id!=="creator001")return;
+      el("browserCount").textContent=format(n);
+      el("statsStamp").textContent=(channel?"Active counts distinct players in visible tabs in this browser.":"Activity covers this tab only.")+" Updated "+new Date().toLocaleTimeString()+".";
+    }catch{if(id===generation){el("browserCount").textContent="—";el("statsStamp").textContent="Saved account count unavailable."}}
+  }
+  function show(open){
+    ++generation;clearInterval(interval);panel.hidden=!open||Accounts.id!=="creator001";
+    if(panel.hidden){
+      peers.clear();panel.querySelectorAll("dd").forEach(n=>n.textContent="—");el("statsStamp").textContent="";
+      return;
+    }
+    refresh();interval=setInterval(refresh,15000);
+  }
+  el("statsReload").onclick=refresh;
+  return {show,init,share};
 })();
 const Locker = (() => {
   const $=id=>document.getElementById(id), key="sidequest.updraft.v2";
@@ -1314,7 +1407,7 @@ const Locker = (() => {
       $(page==="mode"?"modePanel":page).hidden=!selected;
     }
     $("lobbyFoot").hidden=screen!=="mode";$("lockerNote").textContent="";$("shopNote").textContent="";
-    if(screen!=="mode")drawStore();
+    if(screen!=="mode")drawStore();else Dashboard.show(false);
     $("lobbyPilot").textContent=choice("pilots").name;
   }
   // Keep the shop grid mounted so purchases preserve scrolling and open style panels.
@@ -1495,7 +1588,7 @@ const Locker = (() => {
     grid.replaceChildren();grid.hidden=save||codes;$("savePanel").hidden=!save;$("codePanel").hidden=!codes;
     document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
     timeViews=[];
-    $("timeSummary").hidden=!save;
+    $("timeSummary").hidden=!save;Dashboard.show(save&&screen==="locker");
     if(save){
       const render=()=>{$("totalTime").textContent=timeText(profile.totalMs);$("runTime").textContent=timeText(profile.playMs)};
       timeViews.push(render);render();
@@ -2308,7 +2401,7 @@ const Effects = (() => {
   function ui(){
     const play=mode==="play",idle=mode==="idle";
     $("starTime").hidden=!play||runTime>=starUntil;
-    updatePlayClock(play);
+    updatePlayClock(play);Dashboard.share();
     $("hud").hidden=!play;$("touch").hidden=!play;$("lobby").hidden=!idle;$("cover").hidden=play||idle;
     $("stateLabel").textContent={idle:"STANDBY",play:"IN RUN",paused:"PAUSED",lost:"RUN OVER",won:"SUMMIT"}[mode];
     $("pilotPlate").hidden=!idle;$("shopTab").disabled=!idle;$("playerMenu").disabled=!idle;$("openLocker").disabled=!idle;refreshRoutes();
@@ -2852,7 +2945,7 @@ const Effects = (() => {
   $("crewButton").onclick=()=>briefing.showModal();
   let mounted=false;
   function openArcade(){
-    clockOpen=true;
+    clockOpen=true;Dashboard.share();
     $("playerMenu").textContent=Accounts.id||"Guest";
     $("switchPilot").textContent=Accounts.id?"Switch player / sign out":"Sign in";
     document.querySelector("main").inert=false;
@@ -2900,8 +2993,8 @@ const Effects = (() => {
   };
   $("switchPilot").onclick=async()=>{
     $("switchPilot").disabled=true;
-    clockOpen=false;updatePlayClock(false,true);
-    try{await Accounts.leave();Locker.use(Locker.guest());Locker.navigate("mode");showAccount()}
+    Dashboard.show(false);clockOpen=false;updatePlayClock(false,true);
+    try{await Accounts.leave();Dashboard.share();Locker.use(Locker.guest());Locker.navigate("mode");showAccount()}
     catch(err){clockOpen=true;$("lockerNote").textContent=err.message||"Could not sign out. Please try again."}
     finally{$("switchPilot").disabled=false}
   };
@@ -2922,6 +3015,7 @@ const Effects = (() => {
     }
     if(Accounts.id)openArcade();else showAccount();
   }
+  Dashboard.init(()=>mode==="play");
   enterLobby();
 })();
 </script></body></html>
